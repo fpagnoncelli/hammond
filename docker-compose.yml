@@ -1,7 +1,7 @@
 version: "2.1"
 services:
   hammond:
-    image: alfhou/hammond
+    image: ghcr.io/fpagnoncelli/hammond
     container_name: hammond
     # Optional: JWT_SECRET. If unset, a random secret is generated in /config/jwt_secret.
     # environment:

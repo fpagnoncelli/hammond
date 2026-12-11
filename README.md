@@ -4,12 +4,12 @@
   <p align="center">
     A self-hosted vehicle expense tracking system with support for multiple users.
     <br />
-    <a href="https://github.com/AlfHou/hammond"><strong>Explore the docs »</strong></a>
+    <a href="https://github.com/fpagnoncelli/hammond"><strong>Explore the docs »</strong></a>
     <br />
     <br />
-    <a href="https://github.com/AlfHou/hammond/issues">Report Bug</a>
+    <a href="https://github.com/fpagnoncelli/hammond/issues">Report Bug</a>
     ·
-    <a href="https://github.com/AlfHou/hammond/issues">Request Feature</a>
+    <a href="https://github.com/fpagnoncelli/hammond/issues">Request Feature</a>
         ·
     <a href="Screenshots.md">Screenshots</a>
   </p>
@@ -37,14 +37,13 @@ Hammond is a self hosted vehicle management system to track fuel and other
 expenses related to all of your vehicles. 
 It supports multiple users sharing multiple vehicles. 
 It is the logical successor to Clarkson which has not been updated for quite some time now. 
-This repo is again a fork of akhilrex's great [project](https://github.com/akhilrex/hammond).
+This repo is a maintained fork of [AlfHou/hammond](https://github.com/AlfHou/hammond), itself a fork of akhilrex's great [project](https://github.com/akhilrex/hammond).
 
 ### Motivation and Developer Notes
 
-As mentioned, this project is a fork of 
-akhilrex's [project](https://github.com/akhilrex/hammond) which is no longer active. 
-To prevent the same from happeing to this project, we are seeking to add more 
-maintainers/collaborators who have access to merge PRs.
+Both upstream projects ([akhilrex/hammond](https://github.com/akhilrex/hammond) and
+[AlfHou/hammond](https://github.com/AlfHou/hammond)) are no longer active. This fork keeps
+Hammond working: security fixes, dependency updates and small improvements.
 
 We are trying our best to update with new features and feedback is very welcome.
 
@@ -83,25 +82,25 @@ The easiest way to run Hammond is to run it as a docker container.
 Simple setup without mounted volumes (for testing and evaluation)
 
 ```sh
-  docker run -d -p 3000:3000 --name=hammond alfhou/hammond
+  docker run -d -p 3000:3000 --name=hammond ghcr.io/fpagnoncelli/hammond
 ```
 
 Binding local volumes to the container
 
 ```sh
-   docker run -d -p 3000:3000 --name=hammond -v "/host/path/to/assets:/assets" -v "/host/path/to/config:/config"  alfhou/hammond
+   docker run -d -p 3000:3000 --name=hammond -v "/host/path/to/assets:/assets" -v "/host/path/to/config:/config"  ghcr.io/fpagnoncelli/hammond
 ```
 
 ### Using Docker-Compose
 
-Modify the docker compose file provided [here](https://github.com/alfhou/hammond/blob/master/docker-compose.yml) 
+Modify the docker compose file provided [here](https://github.com/fpagnoncelli/hammond/blob/master/docker-compose.yml) 
 to update the volume and port binding and run the following command
 
 ```yaml
 version: '2.1'
 services:
   hammond:
-    image: alfhou/hammond
+    image: ghcr.io/fpagnoncelli/hammond
     container_name: hammond
     volumes:
       - /path/to/config:/config
@@ -197,7 +196,7 @@ Now, simply follow the instructions in order to set up your fresh install.
 
 ## License
 
-Distributed under the GPL-3.0 License. See `LICENSE` for more information.
+Distributed under the AGPL-3.0 License. See `LICENSE` for more information.
 
 ## Roadmap
 
@@ -209,6 +208,6 @@ Distributed under the GPL-3.0 License. See `LICENSE` for more information.
 
 ## Contact
 
-Project Link: [https://github.com/AlfHou/hammond](https://github.com/AlfHou/hammond)
+Project Link: [https://github.com/fpagnoncelli/hammond](https://github.com/fpagnoncelli/hammond)
 
 [product-screenshot]: images/screenshot.jpg
