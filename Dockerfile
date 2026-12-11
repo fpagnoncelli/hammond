@@ -9,10 +9,12 @@ RUN go mod download
 COPY ./server .
 RUN go build -o ./app ./main.go
 
-FROM node:16-alpine as build-stage
+FROM node:24-alpine AS build-stage
+# Vue CLI 4 / webpack 4 hash with MD4, which needs the legacy OpenSSL provider
+ENV NODE_OPTIONS=--openssl-legacy-provider
 WORKDIR /app
 COPY ./ui/package*.json ./
-RUN apk add --no-cache autoconf automake build-base nasm libc6-compat python3 py3-pip make g++ libpng-dev zlib-dev pngquant
+RUN apk add --no-cache autoconf automake build-base nasm libc6-compat python3 py3-pip py3-setuptools make g++ libpng-dev zlib-dev pngquant
 
 RUN npm install
 COPY ./ui .
@@ -20,7 +22,7 @@ RUN npm run build
 
 
 FROM alpine:latest
-LABEL org.opencontainers.image.source="https://github.com/alfhou/hammond"
+LABEL org.opencontainers.image.source="https://github.com/fpagnoncelli/hammond"
 ENV CONFIG=/config
 ENV DATA=/assets
 ENV UID=998

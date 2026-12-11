@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { applyUserLanguage } from '@src/i18n'
 
 export const state = {
   cached: [],
@@ -13,6 +14,7 @@ export const mutations = {
   },
   CACHE_MY_USER(state, newUser) {
     state.me = newUser
+    applyUserLanguage(newUser && newUser.language)
   },
 }
 

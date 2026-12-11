@@ -1,10 +1,11 @@
 version: "2.1"
 services:
   hammond:
-    image: alfhou/hammond
+    image: ghcr.io/fpagnoncelli/hammond
     container_name: hammond
-    environment:
-      - JWT_SECRET=somethingverystrong
+    # Optional: JWT_SECRET. If unset, a random secret is generated in /config/jwt_secret.
+    # environment:
+    #   - JWT_SECRET=<a long random string>
     volumes:
       - /path/to/config:/config
       - /path/to/data:/assets

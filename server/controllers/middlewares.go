@@ -1,10 +1,11 @@
 package controllers
 
 import (
+	"fmt"
 	"net/http"
-	"os"
 	"strings"
 
+	"hammond/common"
 	"hammond/db"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -15,7 +16,7 @@ import (
 // Strips 'BEARER ' prefix from token string
 func stripBearerPrefixFromTokenString(tok string) (string, error) {
 	// Should be a bearer token
-	if len(tok) > 6 && strings.ToUpper(tok[0:6]) == "BEARER " {
+	if len(tok) > 7 && strings.ToUpper(tok[0:7]) == "BEARER " {
 		return tok[7:], nil
 	}
 	return tok, nil
@@ -54,8 +55,10 @@ func AuthMiddleware(auto401 bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		UpdateContextUserModel(c, "")
 		token, err := request.ParseFromRequest(c.Request, MyAuth2Extractor, func(token *jwt.Token) (interface{}, error) {
-			b := ([]byte(os.Getenv("JWT_SECRET")))
-			return b, nil
+			if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+				return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
+			}
+			return common.JWTSecret(), nil
 		})
 		if err != nil {
 			if auto401 {
@@ -64,7 +67,7 @@ func AuthMiddleware(auto401 bool) gin.HandlerFunc {
 			return
 		}
 		if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
-			my_user_id := claims["id"].(string)
+			my_user_id, _ := claims["id"].(string)
 			//fmt.Println(my_user_id,claims["id"])
 			UpdateContextUserModel(c, my_user_id)
 		}
