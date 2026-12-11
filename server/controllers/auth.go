@@ -127,7 +127,7 @@ func refresh(c *gin.Context) {
 	tokenReq := tokenReqBody{}
 	c.Bind(&tokenReq)
 
-	token, _ := jwt.Parse(tokenReq.RefreshToken, func(token *jwt.Token) (interface{}, error) {
+	token, err := jwt.Parse(tokenReq.RefreshToken, func(token *jwt.Token) (interface{}, error) {
 		// Don't forget to validate the alg is what you expect:
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
@@ -136,10 +136,15 @@ func refresh(c *gin.Context) {
 		// hmacSampleSecret is a []byte containing your secret, e.g. []byte("my_secret_key")
 		return common.JWTSecret(), nil
 	})
+	if err != nil || token == nil {
+		c.JSON(http.StatusUnauthorized, gin.H{})
+		return
+	}
 	if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
+		id, _ := claims["id"].(string)
 		// Get the user record from database or
 		// run through your business logic to verify if the user can log in
-		user, err := service.GetUserById(claims["id"].(string))
+		user, err := service.GetUserById(id)
 		if err == nil {
 
 			token, refreshToken := common.GenToken(user.ID, user.Role)
