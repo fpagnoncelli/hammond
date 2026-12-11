@@ -1,5 +1,7 @@
 package models
 
+import "strings"
+
 type CurrencyModel struct {
 	Symbol        string `json:"symbol"`
 	SymbolNative  string `json:"symbolNative"`
@@ -846,4 +848,24 @@ func GetCurrencyMasterList() []CurrencyModel {
 			NamePlural:    "Zimbabwean Dollar",
 		},
 	}
+}
+
+// NormalizeCurrency turns the value sent by the UI into a bare ISO 4217 code.
+// Older UI versions saved the display label ("Euros (EUR)") instead of the
+// code; this accepts both forms. It returns false when the result is not a
+// known currency code.
+func NormalizeCurrency(value string) (string, bool) {
+	code := strings.TrimSpace(value)
+	if open := strings.LastIndex(code, "("); open != -1 {
+		if end := strings.Index(code[open:], ")"); end != -1 {
+			code = code[open+1 : open+end]
+		}
+	}
+	code = strings.ToUpper(strings.TrimSpace(code))
+	for _, c := range GetCurrencyMasterList() {
+		if c.Code == code {
+			return code, true
+		}
+	}
+	return code, false
 }

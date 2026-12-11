@@ -27,6 +27,26 @@ var migrations = []localMigration{
 		Name:  "2022_03_08_13_16_AddVIN",
 		Query: "ALTER TABLE vehicles ADD COLUMN vin text",
 	},
+	{
+		// Older UIs stored the currency label, e.g. "Euros (EUR)", instead of the code.
+		Name:  "2026_12_11_00_00_CurrencyCode_Users",
+		Query: "UPDATE users SET currency = UPPER(SUBSTR(currency, INSTR(currency, '(') + 1, 3)) WHERE currency LIKE '%(___)%'",
+	},
+	{
+		// Older UIs stored the currency label, e.g. "Euros (EUR)", instead of the code.
+		Name:  "2026_12_11_00_00_CurrencyCode_Settings",
+		Query: "UPDATE settings SET currency = UPPER(SUBSTR(currency, INSTR(currency, '(') + 1, 3)) WHERE currency LIKE '%(___)%'",
+	},
+	{
+		// Older UIs stored the currency label, e.g. "Euros (EUR)", instead of the code.
+		Name:  "2026_12_11_00_00_CurrencyCode_Fillups",
+		Query: "UPDATE fillups SET currency = UPPER(SUBSTR(currency, INSTR(currency, '(') + 1, 3)) WHERE currency LIKE '%(___)%'",
+	},
+	{
+		// Older UIs stored the currency label, e.g. "Euros (EUR)", instead of the code.
+		Name:  "2026_12_11_00_00_CurrencyCode_Expenses",
+		Query: "UPDATE expenses SET currency = UPPER(SUBSTR(currency, INSTR(currency, '(') + 1, 3)) WHERE currency LIKE '%(___)%'",
+	},
 }
 
 func RunMigrations() {
