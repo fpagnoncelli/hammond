@@ -143,7 +143,7 @@ Follow the link below to get a guide on how to build hammond from source.
 
 | Name | Description                                                                                                                | Default |
 | ---- | -------------------------------------------------------------------------------------------------------------------------- | ------- |
-| JWT_SECRET | The secret used to sign the JWT token. There is a default value but it is important that you change it to something else| A super strong secret that needs to be changed | 
+| JWT_SECRET | The secret used to sign login tokens. If it is not set (or still set to one of the old example values), Hammond generates a random secret on first start and keeps it in `/config/jwt_secret`. | (generated) |
 | PORT | Change the internal port of the application. If you change this you might have to change your docker configuration as well | (empty) |
 
 ### Setup
