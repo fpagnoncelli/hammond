@@ -1,30 +1,24 @@
 <script>
-import { mapState } from 'vuex'
-import store from '@state/store'
 import axios from 'axios'
+import { mapState } from 'pinia'
+import { useUtilsStore } from '@state/utils'
+import { useVehiclesStore } from '@state/vehicles'
+import { toastError, toastSuccess } from '@utils/notify'
+
 export default {
-  data: function() {
+  data() {
     return {
       file: null,
       tryingToCreate: false,
     }
   },
   computed: {
-    ...mapState('utils', ['isMobile']),
+    ...mapState(useUtilsStore, ['isMobile']),
     uploadButtonLabel() {
-      if (this.isMobile) {
-        if (this.file == null) {
-          return 'Upload/Click Photo'
-        } else {
-          return ''
-        }
-      } else {
-        if (this.file == null) {
-          return this.$t('uploadphoto')
-        } else {
-          return ''
-        }
+      if (this.file != null) {
+        return ''
       }
+      return this.isMobile ? 'Upload/Click Photo' : this.$t('uploadphoto')
     },
   },
   methods: {
@@ -37,24 +31,13 @@ export default {
       formData.append('file', this.file, this.file.name)
       axios
         .post(`/api/quickEntries`, formData)
-        .then((data) => {
-          this.$buefy.toast.open({
-            message: this.$t('quickentrycreatedsuccessfully'),
-            type: 'is-success',
-            duration: 3000,
-          })
+        .then(() => {
+          toastSuccess(this.$t('quickentrycreatedsuccessfully'))
           this.file = null
-          store.dispatch('vehicles/fetchQuickEntries', { force: true }).then((data) => {
-            this.quickEntries = data
-          })
+          useVehiclesStore().fetchQuickEntries({ force: true })
         })
         .catch((ex) => {
-          this.$buefy.toast.open({
-            duration: 5000,
-            message: ex.message,
-            position: 'is-bottom',
-            type: 'is-danger',
-          })
+          toastError(ex.message)
         })
         .finally(() => {
           this.tryingToCreate = false
@@ -68,54 +51,33 @@ export default {
   <div class="section box">
     <div class="columns">
       <div class="column is-two-thirds">
-        <p class="title">{{ $tc('quickentry',1) }}</p>
-        <p class="subtitle"
-          >{{ $t('quickentrydesc') }}</p
-        ></div
-      >
+        <p class="title">{{ $t('quickentry', 1) }}</p>
+        <p class="subtitle">{{ $t('quickentrydesc') }}</p>
+      </div>
       <div class="column is-one-third is-flex is-align-content-center">
         <form @submit.prevent="createQuickEntry">
-          <div class="columns"
-            ><div class="column">
-              <b-field class="file is-primary" :class="{ 'has-name': !!file }">
-                <b-upload v-model="file" class="file-label" accept="image/*">
+          <div class="columns">
+            <div class="column">
+              <o-field class="file is-primary" :class="{ 'has-name': !!file }">
+                <o-upload v-model="file" accept="image/*">
                   <span class="file-cta">
-                    <b-icon class="file-icon" icon="upload"></b-icon>
+                    <o-icon class="file-icon" icon="upload"></o-icon>
                     <span class="file-label">{{ uploadButtonLabel }}</span>
                   </span>
-                  <span
-                    v-if="file"
-                    class="file-name"
-                    :class="isMobile ? 'file-name-mobile' : 'file-name-desktop'"
-                  >
+                  <span v-if="file" class="file-name" :class="isMobile ? 'file-name-mobile' : 'file-name-desktop'">
                     {{ file.name }}
                   </span>
-                </b-upload>
-              </b-field>
+                </o-upload>
+              </o-field>
             </div>
             <div class="column">
-              <b-button
-                tag="button"
-                native-type="submit"
-                :disabled="tryingToCreate"
-                type="is-primary"
-                class="control"
-              >
+              <o-button type="submit" :disabled="tryingToCreate" variant="primary" class="control">
                 {{ $t('uploadfile') }}
-              </b-button>
-            </div></div
-          >
+              </o-button>
+            </div>
+          </div>
         </form>
       </div>
     </div>
   </div>
 </template>
-
-<style>
-.file-name-desktop {
-  max-width: 9em;
-}
-.file-name-mobile {
-  max-width: 12em;
-}
-</style>

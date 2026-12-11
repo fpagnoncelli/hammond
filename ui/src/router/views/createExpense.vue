@@ -1,15 +1,16 @@
 <script>
+import axios from 'axios'
+import { mapState } from 'pinia'
+import { format } from 'date-fns'
 import Layout from '@layouts/main.vue'
 import QuickEntryDisplay from '@components/quickEntryDisplay.vue'
-import { mapState } from 'vuex'
-import axios from 'axios'
-import store from '@state/store'
-import { format } from 'date-fns'
+import { useAuthStore } from '@state/auth'
+import { useUsersStore } from '@state/users'
+import { useUtilsStore } from '@state/utils'
+import { useVehiclesStore } from '@state/vehicles'
+import { toastError, toastSuccess } from '@utils/notify'
 
 export default {
-  page: {
-    title: 'Create Expense',
-  },
   components: { Layout, QuickEntryDisplay },
   props: {
     vehicle: {
@@ -19,7 +20,7 @@ export default {
     expense: {
       type: Object,
       required: false,
-      default: function() {
+      default() {
         return {}
       },
     },
@@ -29,37 +30,39 @@ export default {
       tryingToCreate: false,
       showMore: false,
       quickEntry: null,
-      myVehicles: [],
       users: [],
       selectedVehicle: this.vehicle,
       expenseModel: this.expense,
       processQuickEntry: false,
     }
   },
-
+  head: {
+    title: 'Create Expense',
+  },
   computed: {
-    user() {
-      return store.state.auth.currentUser
+    ...mapState(useAuthStore, { user: 'currentUser' }),
+    ...mapState(useUtilsStore, ['isMobile']),
+    ...mapState(useUsersStore, ['me']),
+    ...mapState(useVehiclesStore, ['fuelUnitMasters', 'fuelTypeMasters', 'vehicles']),
+    myVehicles() {
+      return this.vehicles
     },
-    ...mapState('utils', ['isMobile']),
-    ...mapState('users', ['me']),
-    ...mapState('vehicles', ['fuelUnitMasters', 'fuelTypeMasters', 'vehicles']),
   },
   watch: {
-    quickEntry: function(newOne, old) {
+    quickEntry(newOne, old) {
       if (old == null && newOne !== null) {
         this.processQuickEntry = true
       }
     },
   },
-  mounted() {
-    this.myVehicles = this.vehicles
-    this.selectedVehicle = this.vehicle
-    this.fetchVehicleUsers()
+  created() {
     if (!this.expense.id) {
       this.expenseModel = this.getEmptyExpense()
       this.expenseModel.userId = this.me.id
     }
+  },
+  mounted() {
+    this.fetchVehicleUsers()
   },
   methods: {
     formatDate(date) {
@@ -78,71 +81,40 @@ export default {
       }
     },
     fetchVehicleUsers() {
-      store
-        .dispatch('vehicles/fetchUsersByVehicleId', { vehicleId: this.selectedVehicle.id })
+      useVehiclesStore()
+        .fetchUsersByVehicleId({ vehicleId: this.selectedVehicle.id })
         .then((data) => {
           this.users = data
         })
         .catch((err) => console.log(err))
     },
+    markQuickEntryProcessed() {
+      if (this.processQuickEntry && this.quickEntry) {
+        useVehiclesStore()
+          .setQuickEntryAsProcessed({ id: this.quickEntry.id })
+          .then(() => {
+            this.quickEntry = null
+          })
+      }
+    },
     createExpense() {
       this.tryingToCreate = true
       this.expenseModel.vehicleId = this.selectedVehicle.id
-      //   this.expenseModel.userId = this.me.id
-
-      if (this.expense.id) {
-        axios
-          .put(`/api/vehicles/${this.selectedVehicle.id}/expenses/${this.expense.id}`, this.expenseModel)
-          .then((data) => {
-            this.$buefy.toast.open({
-              message: this.$t('expensesavedsuccessfully'),
-              type: 'is-success',
-              duration: 3000,
-            })
-            this.expenseModel = this.getEmptyExpense()
-            if (this.processQuickEntry) {
-              store.dispatch('vehicles/setQuickEntryAsProcessed', { id: this.quickEntry.id }).then((data) => {})
-            }
-          })
-          .catch((ex) => {
-            this.$buefy.toast.open({
-              duration: 5000,
-              message: ex,
-              position: 'is-bottom',
-              type: 'is-danger',
-            })
-          })
-          .finally(() => {
-            this.tryingToCreate = false
-          })
-      } else {
-        axios
-          .post(`/api/vehicles/${this.selectedVehicle.id}/expenses`, this.expenseModel)
-          .then((data) => {
-            this.$buefy.toast.open({
-              message: this.$t('expensesavedsuccessfully'),
-              type: 'is-success',
-              duration: 3000,
-            })
-            this.expenseModel = this.getEmptyExpense()
-            if (this.processQuickEntry) {
-              store.dispatch('vehicles/setQuickEntryAsProcessed', { id: this.quickEntry.id }).then((data) => {
-                this.quickEntry = null
-              })
-            }
-          })
-          .catch((ex) => {
-            this.$buefy.toast.open({
-              duration: 5000,
-              message: ex,
-              position: 'is-bottom',
-              type: 'is-danger',
-            })
-          })
-          .finally(() => {
-            this.tryingToCreate = false
-          })
-      }
+      const request = this.expense.id
+        ? axios.put(`/api/vehicles/${this.selectedVehicle.id}/expenses/${this.expense.id}`, this.expenseModel)
+        : axios.post(`/api/vehicles/${this.selectedVehicle.id}/expenses`, this.expenseModel)
+      request
+        .then(() => {
+          toastSuccess(this.$t('expensesavedsuccessfully'))
+          this.expenseModel = this.getEmptyExpense()
+          this.markQuickEntryProcessed()
+        })
+        .catch((ex) => {
+          toastError(ex)
+        })
+        .finally(() => {
+          this.tryingToCreate = false
+        })
     },
   },
 }
@@ -154,7 +126,11 @@ export default {
       <div class="column is-two-thirds">
         <h1 class="title">{{ $t('createexpense') }}</h1>
         <h1 class="subtitle">
-          {{ [selectedVehicle.nickname, selectedVehicle.registration, selectedVehicle.make, selectedVehicle.model].join(' | ') }}
+          {{
+            [selectedVehicle.nickname, selectedVehicle.registration, selectedVehicle.make, selectedVehicle.model].join(
+              ' | '
+            )
+          }}
         </h1>
       </div>
       <div class="column is-one-thirds">
@@ -162,62 +138,63 @@ export default {
       </div>
     </div>
     <form @submit.prevent="createExpense">
-      <b-field :label="$t('selectvehicle')">
-        <b-select v-model="selectedVehicle" :placeholder="$t('vehicle')" required expanded :disabled="expense.id">
+      <o-field :label="$t('selectvehicle')">
+        <o-select v-model="selectedVehicle" :placeholder="$t('vehicle')" required expanded :disabled="!!expense.id">
           <option v-for="option in myVehicles" :key="option.id" :value="option">
             {{ option.nickname }}
           </option>
-        </b-select>
-      </b-field>
-      <b-field :label="$t('expenseby')">
-        <b-select v-model="expenseModel.userId" :placeholder="$t('user')" required expanded :disabled="expense.id">
+        </o-select>
+      </o-field>
+      <o-field :label="$t('expenseby')">
+        <o-select v-model="expenseModel.userId" :placeholder="$t('user')" required expanded :disabled="!!expense.id">
           <option v-for="option in users" :key="option.userId" :value="option.userId">
             {{ option.name }}
           </option>
-        </b-select>
-      </b-field>
-      <b-field :label="$t('expensedate')">
-        <b-datepicker
+        </o-select>
+      </o-field>
+      <o-field :label="$t('expensedate')">
+        <o-datepicker
           v-model="expenseModel.date"
-          :date-formatter="formatDate"
+          :formatter="formatDate"
           :placeholder="$t('clicktoselect')"
           icon="calendar"
           :max-date="new Date()"
+          expanded
         >
-        </b-datepicker>
-      </b-field>
-      <b-field :label="$t('expensetype') + `*`">
-        <b-input v-model="expenseModel.expenseType" expanded required></b-input>
-      </b-field>
+        </o-datepicker>
+      </o-field>
+      <o-field :label="$t('expensetype') + `*`">
+        <o-input v-model="expenseModel.expenseType" expanded required></o-input>
+      </o-field>
 
-      <b-field :label="$t('totalamountpaid')">
+      <o-field :label="$t('totalamountpaid')" addons>
         <p class="control">
           <span class="button is-static">{{ me.currency }}</span>
         </p>
-        <b-input v-model.number="expenseModel.amount" type="number" min="0" expanded step=".001" required></b-input>
-      </b-field>
-      <b-field :label="$t('odometer')">
+        <o-input v-model.number="expenseModel.amount" type="number" min="0" expanded step=".001" required></o-input>
+      </o-field>
+      <o-field :label="$t('odometer')" addons>
         <p class="control">
           <span class="button is-static">{{ $t('unit.short.' + me.distanceUnitDetail.key) }}</span>
         </p>
-        <b-input v-model.number="expenseModel.odoReading" type="number" min="0" expanded required></b-input>
-      </b-field>
+        <o-input v-model.number="expenseModel.odoReading" type="number" min="0" expanded required></o-input>
+      </o-field>
 
-      <b-field>
-        <b-switch v-model="showMore">{{ $t('fillmoredetails') }}</b-switch>
-      </b-field>
+      <o-field>
+        <o-switch v-model="showMore">{{ $t('fillmoredetails') }}</o-switch>
+      </o-field>
       <fieldset v-if="showMore">
-        <b-field :label="$t('details')">
-          <b-input v-model="expenseModel.comments" type="textarea" expanded></b-input>
-        </b-field>
+        <o-field :label="$t('details')">
+          <o-input v-model="expenseModel.comments" type="textarea" expanded></o-input>
+        </o-field>
       </fieldset>
-      <b-field>
-        <b-switch v-if="quickEntry" v-model="processQuickEntry">{{ $t('markquickentryprocessed') }}</b-switch>
-      </b-field>
+      <o-field>
+        <o-switch v-if="quickEntry" v-model="processQuickEntry">{{ $t('markquickentryprocessed') }}</o-switch>
+      </o-field>
       <br />
-      <b-field>
-        <b-button tag="button" native-type="submit" :value="$t('save')" :disabled="tryingToCreate" type="is-primary" label="Create Expense" expanded/> 
-      </b-field>
+      <o-field>
+        <o-button type="submit" :disabled="tryingToCreate" variant="primary" label="Create Expense" expanded />
+      </o-field>
     </form>
   </Layout>
 </template>

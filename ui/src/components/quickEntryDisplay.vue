@@ -1,44 +1,58 @@
 <script>
-import { mapGetters, mapState } from 'vuex'
+import { h } from 'vue'
+import { mapState } from 'pinia'
+import { useUtilsStore } from '@state/utils'
+import { useVehiclesStore } from '@state/vehicles'
 import { parseAndFormatDateTime } from '@utils/format-date'
+import { openModal } from '@utils/notify'
 
+// Lets the user pick an unprocessed quick entry and shows its photo.
+// v-model is the selected quick entry.
 export default {
-  model: {
-    prop: 'quickEntry',
-    event: 'change',
-  },
   props: {
     user: {
       type: Object,
       required: true,
     },
+    modelValue: {
+      type: Object,
+      default: null,
+    },
   },
-  data: function() {
+  emits: ['update:modelValue'],
+  data() {
     return {
-      quickEntry: null,
+      quickEntry: this.modelValue,
     }
   },
   computed: {
-    ...mapState('utils', ['isMobile']),
-    ...mapGetters('vehicles', ['unprocessedQuickEntries', 'processedQuickEntries']),
+    ...mapState(useUtilsStore, ['isMobile']),
+    ...mapState(useVehiclesStore, ['unprocessedQuickEntries', 'processedQuickEntries']),
+  },
+  watch: {
+    modelValue(value) {
+      this.quickEntry = value
+    },
   },
   methods: {
     parseAndFormatDateTime(date) {
       return parseAndFormatDateTime(date)
     },
+    onSelect(entry) {
+      this.quickEntry = entry
+      if (entry) {
+        this.showQuickEntry(entry)
+      }
+    },
     showQuickEntry(entry) {
-      const h = this.$createElement
-      const vnode = h('p', { class: 'image' }, [
-        h('img', {
-          attrs: {
+      openModal({
+        component: h('p', { class: 'image' }, [
+          h('img', {
             src: `/api/attachments/${entry.attachmentId}/file?access_token=${this.user.token}`,
-          },
-        }),
-      ])
-      this.$buefy.modal.open({
-        content: [vnode],
+          }),
+        ]),
       })
-      this.$emit('change', entry)
+      this.$emit('update:modelValue', entry)
     },
   },
 }
@@ -46,23 +60,21 @@ export default {
 
 <template>
   <div class="level">
-    <b-field class="level-right">
-      <b-select
+    <o-field class="level-right">
+      <o-select
         v-if="unprocessedQuickEntries.length"
-        v-model="quickEntry"
+        :model-value="quickEntry ?? undefined"
         :placeholder="$t('referquickentry')"
         expanded
-        @input="showQuickEntry($event)"
+        @update:model-value="onSelect"
       >
         <option v-for="option in unprocessedQuickEntries" :key="option.id" :value="option">
           {{ $t('created') }}: {{ parseAndFormatDateTime(option.createdAt) }}
         </option>
-      </b-select>
+      </o-select>
       <p class="control">
-        <b-button v-if="quickEntry" type="is-primary" @click="showQuickEntry(quickEntry)"
-          >Show</b-button
-        ></p
-      >
-    </b-field>
-  </div></template
->
+        <o-button v-if="quickEntry" variant="primary" @click="showQuickEntry(quickEntry)">Show</o-button>
+      </p>
+    </o-field>
+  </div>
+</template>

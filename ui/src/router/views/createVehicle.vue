@@ -1,18 +1,18 @@
 <script>
-import Layout from '@layouts/main.vue'
-import { mapState } from 'vuex'
 import axios from 'axios'
+import { mapState } from 'pinia'
+import Layout from '@layouts/main.vue'
+import { useUsersStore } from '@state/users'
+import { useVehiclesStore } from '@state/vehicles'
+import { toastError, toastSuccess } from '@utils/notify'
 
 export default {
-  page: {
-    title: 'Create Vehicle',
-  },
   components: { Layout },
   props: {
     vehicle: {
       type: Object,
       required: false,
-      default: function() {
+      default() {
         return {}
       },
     },
@@ -21,31 +21,22 @@ export default {
     return {
       authError: null,
       tryingToCreate: false,
-      showMore: false,
-      myVehicles: [],
-      vehicleModel: {},
+      vehicleModel: this.getEmptyVehicle(this.vehicle),
     }
   },
-
+  head: {
+    title: 'Create Vehicle',
+  },
   computed: {
-    ...mapState('users', ['me']),
-    ...mapState('vehicles', ['fuelUnitMasters', 'fuelTypeMasters', 'vehicles']),
-  },
-  watch: {},
-  mounted() {
-    if (!this.vehicle) {
-      this.vehicleModel = this.getEmptyVehicle()
-    } else {
-      this.vehicleModel = this.getEmptyVehicle(this.vehicle)
-    }
-    this.myVehicles = this.vehicles
+    ...mapState(useUsersStore, ['me']),
+    ...mapState(useVehiclesStore, ['fuelUnitMasters', 'fuelTypeMasters', 'vehicles']),
   },
   methods: {
     getEmptyVehicle(veh) {
       if (!veh || !veh.id) {
         return {
-          fuelUnit: null,
-          fuelType: null,
+          fuelUnit: undefined,
+          fuelType: undefined,
           registration: '',
           vin: '',
           nickname: '',
@@ -54,68 +45,41 @@ export default {
           model: '',
           yearOfManufacture: null,
         }
-      } else {
-        return {
-          fuelUnit: veh.fuelUnit,
-          fuelType: veh.fuelType,
-          registration: veh.registration,
-          vin: veh.vin,
-          nickname: veh.nickname,
-          engineSize: veh.engineSize,
-          make: veh.make,
-          model: veh.model,
-          yearOfManufacture: veh.yearOfManufacture,
-        }
+      }
+      return {
+        fuelUnit: veh.fuelUnit,
+        fuelType: veh.fuelType,
+        registration: veh.registration,
+        vin: veh.vin,
+        nickname: veh.nickname,
+        engineSize: veh.engineSize,
+        make: veh.make,
+        model: veh.model,
+        yearOfManufacture: veh.yearOfManufacture,
       }
     },
     createVehicle() {
       this.tryingToCreate = true
       this.vehicleModel.userId = this.me.id
-      if (this.vehicle.id) {
-        axios
-          .put(`/api/vehicles/${this.vehicle.id}`, this.vehicleModel)
-          .then((data) => {
-            this.$buefy.toast.open({
-              message: this.$t('vehiclesavedsuccessfully'),
-              type: 'is-success',
-              duration: 3000,
-            })
-            // this.vehicleModel = this.getEmptyVehicle()
-          })
-          .catch((ex) => {
-            this.$buefy.toast.open({
-              duration: 5000,
-              message: ex.message,
-              position: 'is-bottom',
-              type: 'is-danger',
-            })
-          })
-          .finally(() => {
-            this.tryingToCreate = false
-          })
-      } else {
-        axios
-          .post(`/api/vehicles`, this.vehicleModel)
-          .then((data) => {
-            this.$buefy.toast.open({
-              message: this.$t('vehiclesavedsuccessfully'),
-              type: 'is-success',
-              duration: 3000,
-            })
+      const isEdit = !!this.vehicle.id
+      const request = isEdit
+        ? axios.put(`/api/vehicles/${this.vehicle.id}`, this.vehicleModel)
+        : axios.post(`/api/vehicles`, this.vehicleModel)
+      request
+        .then(() => {
+          toastSuccess(this.$t('vehiclesavedsuccessfully'))
+          if (!isEdit) {
             this.vehicleModel = this.getEmptyVehicle()
-          })
-          .catch((ex) => {
-            this.$buefy.toast.open({
-              duration: 5000,
-              message: ex.message,
-              position: 'is-bottom',
-              type: 'is-danger',
-            })
-          })
-          .finally(() => {
-            this.tryingToCreate = false
-          })
-      }
+          }
+          // Keep the vehicle list (home page, selects) up to date.
+          useVehiclesStore().fetchVehicles()
+        })
+        .catch((ex) => {
+          toastError(ex.message)
+        })
+        .finally(() => {
+          this.tryingToCreate = false
+        })
     },
   },
 }
@@ -128,67 +92,60 @@ export default {
         <h1 class="title">{{ $t('createvehicle') }}</h1>
       </div>
       <div class="column is-one-quarter">
-        <router-link tag="b-button" type="is-primary" to="/">
+        <o-button tag="router-link" variant="primary" to="/">
           {{ $t('back') }}
-        </router-link>
+        </o-button>
       </div>
     </div>
     <form @submit.prevent="createVehicle">
-      <b-field :label="$t('nickname') + `*`">
-        <b-input v-model="vehicleModel.nickname" type="text" expanded required></b-input>
-      </b-field>
-      <b-field :label="$t('registration') + `*`">
-        <b-input v-model="vehicleModel.registration" type="text" expanded required></b-input>
-      </b-field>
-      <b-field label="VIN">
-        <b-input v-model="vehicleModel.vin" type="text" expanded></b-input>
-      </b-field>
-      <b-field :label="$t('fueltype') + `*`">
-        <b-select v-model.number="vehicleModel.fuelType" :placeholder="$t('fueltype')" required expanded>
-          <option v-for="(option, key) in fuelTypeMasters" :key="key" :value="key">
+      <o-field :label="$t('nickname') + `*`">
+        <o-input v-model="vehicleModel.nickname" type="text" expanded required></o-input>
+      </o-field>
+      <o-field :label="$t('registration') + `*`">
+        <o-input v-model="vehicleModel.registration" type="text" expanded required></o-input>
+      </o-field>
+      <o-field label="VIN">
+        <o-input v-model="vehicleModel.vin" type="text" expanded></o-input>
+      </o-field>
+      <o-field :label="$t('fueltype') + `*`">
+        <o-select v-model.number="vehicleModel.fuelType" :placeholder="$t('fueltype')" required expanded>
+          <option v-for="(option, key) in fuelTypeMasters" :key="key" :value="Number(key)">
             {{ $t('fuel.' + option.key) }}
           </option>
-        </b-select>
-      </b-field>
+        </o-select>
+      </o-field>
 
-      <b-field :label="$t('fuelunit') + `*`">
-        <b-select v-model.number="vehicleModel.fuelUnit" :placeholder="$t('fuelunit')" required expanded>
-          <option v-for="(option, key) in fuelUnitMasters" :key="key" :value="key">
+      <o-field :label="$t('fuelunit') + `*`">
+        <o-select v-model.number="vehicleModel.fuelUnit" :placeholder="$t('fuelunit')" required expanded>
+          <option v-for="(option, key) in fuelUnitMasters" :key="key" :value="Number(key)">
             {{ $t('unit.long.' + option.key) }}
           </option>
-        </b-select>
-      </b-field>
+        </o-select>
+      </o-field>
 
-      <b-field :label="$t('make') + `*`">
-        <b-input v-model="vehicleModel.make" type="text" required expanded></b-input>
-      </b-field>
-      <b-field :label="$t('model') + `*`">
-        <b-input v-model="vehicleModel.model" type="text" required expanded></b-input>
-      </b-field>
-      <b-field :label="$t('yearmanufacture') + `*`">
-        <b-input v-model.number="vehicleModel.yearOfManufacture" type="number" expanded number></b-input>
-      </b-field>
-      <b-field :label="$t('enginesize')">
-        <b-input v-model.number="vehicleModel.engineSize" type="number" expanded number></b-input>
-      </b-field>
+      <o-field :label="$t('make') + `*`">
+        <o-input v-model="vehicleModel.make" type="text" required expanded></o-input>
+      </o-field>
+      <o-field :label="$t('model') + `*`">
+        <o-input v-model="vehicleModel.model" type="text" required expanded></o-input>
+      </o-field>
+      <o-field :label="$t('yearmanufacture') + `*`">
+        <o-input v-model.number="vehicleModel.yearOfManufacture" type="number" expanded></o-input>
+      </o-field>
+      <o-field :label="$t('enginesize')">
+        <o-input v-model.number="vehicleModel.engineSize" type="number" expanded></o-input>
+      </o-field>
 
       <br />
-      <b-field>
-        <b-button
-          tag="button"
-          native-type="submit"
-          :disabled="tryingToCreate"
-          type="is-primary"
-          :value="$t('save')"
-          :label="$t('createvehicle')"
-          expanded
-        >
+      <o-field>
+        <o-button type="submit" :disabled="tryingToCreate" variant="primary" expanded>
           <BaseIcon v-if="tryingToCreate" name="sync" spin />
-        </b-button>
+          <span v-else>{{ $t('createvehicle') }}</span>
+        </o-button>
         <p v-if="authError">
           {{ $t('loginerror') }}
         </p>
-      </b-field>
+      </o-field>
     </form>
   </Layout>
 </template>

@@ -1,21 +1,16 @@
 <script>
-import currencyFormatter from 'currency-formatter'
-
-import appConfig from '@src/app.config'
+import { mapState } from 'pinia'
+import appConfig from '@src/app.config.json'
 import Layout from '@layouts/main.vue'
 import CreateQuickEntry from '@components/createQuickEntry.vue'
 import StatsWidget from '@components/statsWidget.vue'
-import { chunk } from 'lodash'
-
+import { useUsersStore } from '@state/users'
+import { useUtilsStore } from '@state/utils'
+import { useVehiclesStore } from '@state/vehicles'
+import { formatCurrency } from '@utils/currency'
 import { parseAndFormatDate } from '@utils/format-date'
-// import store from '@state/store'
-import { mapGetters, mapState } from 'vuex'
 
 export default {
-  page: {
-    title: 'Home',
-    meta: [{ name: 'description', content: appConfig.description }],
-  },
   components: { Layout, CreateQuickEntry, StatsWidget },
   props: {
     user: {
@@ -23,37 +18,40 @@ export default {
       required: true,
     },
   },
-
-  data: function() {
+  data() {
     return {
-      myVehicles: [],
-
-      tryingToCreate: false,
+      // Which vehicle cards are expanded, by vehicle id.
+      openCards: {},
     }
   },
+  head: {
+    title: 'Home',
+    meta: [{ name: 'description', content: appConfig.description }],
+  },
   computed: {
-    ...mapState('users', ['me']),
-    ...mapState('vehicles', ['vehicles']),
-    ...mapState('utils', ['isMobile']),
-    ...mapGetters('vehicles', ['unprocessedQuickEntries']),
+    ...mapState(useUsersStore, ['me']),
+    ...mapState(useVehiclesStore, ['vehicles', 'unprocessedQuickEntries']),
+    ...mapState(useUtilsStore, ['isMobile']),
+    myVehicles() {
+      return this.vehicles
+    },
     chunkedVehicles() {
-      return chunk(this.myVehicles, 3)
+      const chunks = []
+      for (let i = 0; i < this.myVehicles.length; i += 3) {
+        chunks.push(this.myVehicles.slice(i, i + 3))
+      }
+      return chunks
     },
-  },
-  watch: {
-    vehicles(old, newOne) {
-      this.myVehicles = newOne
-    },
-  },
-  mounted() {
-    this.myVehicles = this.vehicles
   },
   methods: {
     formatDate(date) {
       return parseAndFormatDate(date)
     },
     formatCurrency(number) {
-      return currencyFormatter.format(number, { code: this.me.currency })
+      return formatCurrency(number, this.me.currency)
+    },
+    isOpen(vehicleId) {
+      return this.openCards[vehicleId] ?? !this.isMobile
     },
   },
 }
@@ -61,100 +59,91 @@ export default {
 
 <template>
   <Layout>
-    <b-notification v-if="myVehicles.length === 0" type="is-warning is-light" :closable="false">
+    <o-notification v-if="myVehicles.length === 0" variant="warning" class="is-light">
       <div class="columns is-three-quarters">
         <div class="column">
           {{ $t('novehicles') }}
         </div>
         <div class="column is-one-quarter" :class="!isMobile ? 'has-text-right' : ''">
-          <b-button type="is-warning" class="" tag="router-link" :to="`/vehicles/create`"
-            >{{ $t('createnow') }}</b-button
-          ></div
-        >
+          <o-button variant="warning" tag="router-link" to="/vehicles/create">{{ $t('createnow') }}</o-button>
+        </div>
       </div>
-    </b-notification>
-    <b-notification
-      v-if="unprocessedQuickEntries.length"
-      type="is-warning is-light"
-      :closable="false"
-    >
+    </o-notification>
+    <o-notification v-if="unprocessedQuickEntries.length" variant="warning" class="is-light">
       <div class="columns">
         <div class="column">
-          {{ $tc('unprocessedquickentries', unprocessedQuickEntries.length, { '0': unprocessedQuickEntries.length }) }}
+          {{ $t('unprocessedquickentries', [unprocessedQuickEntries.length], unprocessedQuickEntries.length) }}
         </div>
         <div class="column" :class="!isMobile ? 'has-text-right' : ''">
-          <b-button type="is-warning" class="is-small" tag="router-link" :to="`/quickEntries`"
-            >{{ $t('show') }}</b-button
-          ></div
-        >
+          <o-button variant="warning" size="small" tag="router-link" to="/quickEntries">{{ $t('show') }}</o-button>
+        </div>
       </div>
-    </b-notification>
+    </o-notification>
     <CreateQuickEntry />
     <StatsWidget :user="me" />
     <br />
     <section>
-      <div class="columns" :class="isMobile ? 'has-text-centered' : ''"
-        ><div class="column is-three-quarters"> <h1 class="title">{{ $t('yourvehicles') }}</h1></div>
+      <div class="columns" :class="isMobile ? 'has-text-centered' : ''">
+        <div class="column is-three-quarters">
+          <h1 class="title">{{ $t('yourvehicles') }}</h1>
+        </div>
         <div class="column is-one-quarter buttons" :class="!isMobile ? 'has-text-right' : ''">
-          <b-button type="is-primary" tag="router-link" :to="`/vehicles/create`"
-            >{{ $t('addvehicle') }}</b-button
-          >
-        </div></div
-      >
+          <o-button variant="primary" tag="router-link" to="/vehicles/create">{{ $t('addvehicle') }}</o-button>
+        </div>
+      </div>
 
       <div v-if="myVehicles.length">
-  <div v-for="chunk,index in chunkedVehicles" :key="index"  class="columns">
-        <div v-for="vehicle in chunk" :key="vehicle.id" class="column is-4">
-          <b-collapse animation="slide" aria-id="contentIdForA11y3" class="card" :open="!isMobile">
-            <template v-slot:trigger="props">
-              <div class="card-header" role="button" aria-controls="contentIdForA11y3">
-                <div class="card-header-title">
-                  <div>{{ `${vehicle.nickname} - ${vehicle.registration}` }} </div>
+        <div v-for="(vehicleChunk, index) in chunkedVehicles" :key="index" class="columns">
+          <div v-for="vehicle in vehicleChunk" :key="vehicle.id" class="column is-4">
+            <o-collapse
+              animation="slide"
+              class="card"
+              :open="isOpen(vehicle.id)"
+              @update:open="openCards[vehicle.id] = $event"
+            >
+              <template #trigger="props">
+                <div class="card-header" role="button">
+                  <div class="card-header-title">
+                    <div>{{ `${vehicle.nickname} - ${vehicle.registration}` }}</div>
+                  </div>
+                  <a class="card-header-icon">
+                    <o-icon :icon="props.open ? 'angle-down' : 'angle-up'"></o-icon>
+                  </a>
                 </div>
-                <a class="card-header-icon">
-                  <b-icon :icon="props.open ? 'angle-down' : 'angle-up'"> </b-icon>
-                </a>
-              </div>
-            </template>
-            <div v-if="vehicle.fillups.length" class="card-content">
-              <div class="content">
-                <table class="table">
+              </template>
+              <div v-if="vehicle.fillups.length" class="card-content">
+                <div class="content">
                   <div class="columns">
                     <div class="column is-one-third">{{ $t('lastfillup') }}</div>
-                    <div class="column"
-                      >{{ formatDate(vehicle.fillups[0].date) }} <br />
-                      {{ `${formatCurrency(vehicle.fillups[0].totalAmount)}` }} ({{
-                        `${vehicle.fillups[0].fuelQuantity} ${ $t('unit.short.' + vehicle.fillups[0].fuelUnitDetail.key) }`
-                      }}
-                      @ {{ `${formatCurrency(vehicle.fillups[0].perUnitPrice)}` }})</div
-                    >
+                    <div class="column">
+                      {{ formatDate(vehicle.fillups[0].date) }} <br />
+                      {{ formatCurrency(vehicle.fillups[0].totalAmount) }}
+                      ({{ `${vehicle.fillups[0].fuelQuantity} ${$t('unit.short.' + vehicle.fillups[0].fuelUnitDetail.key)}` }}
+                      @ {{ formatCurrency(vehicle.fillups[0].perUnitPrice) }})
+                    </div>
                   </div>
 
                   <div class="columns">
                     <div class="column is-one-third">{{ $t('odometer') }}</div>
                     <div class="column">
-                      <template v-if="vehicle.fillups.length">
-                        {{ vehicle.fillups[0].odoReading }}&nbsp;{{
-                          $t('unit.short.' + me.distanceUnitDetail.key)
-                        }}</template
-                      >
+                      {{ vehicle.fillups[0].odoReading }}&nbsp;{{ $t('unit.short.' + me.distanceUnitDetail.key) }}
                     </div>
                   </div>
-                </table>
+                </div>
               </div>
-            </div>
-            <footer class="card-footer">
-              <router-link class="card-footer-item" :to="'/vehicles/' + vehicle.id">
-                {{ $t('details') }}
-              </router-link>
-              <router-link class="card-footer-item" :to="`/vehicles/${vehicle.id}/fillup`">
-                {{ $t('addfillup') }} </router-link
-              ><router-link class="card-footer-item" :to="`/vehicles/${vehicle.id}/expense`">
-                {{ $t('addexpense') }}
-              </router-link>
-            </footer>
-          </b-collapse>
-        </div>
+              <footer class="card-footer">
+                <RouterLink class="card-footer-item" :to="'/vehicles/' + vehicle.id">
+                  {{ $t('details') }}
+                </RouterLink>
+                <RouterLink class="card-footer-item" :to="`/vehicles/${vehicle.id}/fillup`">
+                  {{ $t('addfillup') }}
+                </RouterLink>
+                <RouterLink class="card-footer-item" :to="`/vehicles/${vehicle.id}/expense`">
+                  {{ $t('addexpense') }}
+                </RouterLink>
+              </footer>
+            </o-collapse>
+          </div>
         </div>
       </div>
     </section>

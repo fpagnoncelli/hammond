@@ -2,16 +2,16 @@
 import Layout from '@layouts/main.vue'
 
 export default {
-  page: {
-    title: 'Import',
-    meta: [{ name: 'Import from other apps', content: 'The Import page.' }],
-  },
   components: { Layout },
   props: {
     user: {
       type: Object,
       required: true,
     },
+  },
+  head: {
+    title: 'Import',
+    meta: [{ name: 'description', content: 'The Import page.' }],
   },
 }
 </script>
@@ -29,29 +29,30 @@ export default {
       <div class="column is-one-third">
         <div class="box">
           <h1 class="title">Fuelly</h1>
-          <p>If you have been using Fuelly to store your vehicle data, export the CSV file from Fuelly and click here to
-            import.</p>
+          <p
+            >If you have been using Fuelly to store your vehicle data, export the CSV file from Fuelly and click here to
+            import.</p
+          >
           <br />
-          <b-button type="is-primary" tag="router-link" to="/import/fuelly">{{ $t('import') }}</b-button>
+          <o-button variant="primary" tag="router-link" to="/import/fuelly">{{ $t('import') }}</o-button>
         </div>
       </div>
 
-      <div class="column is-one-third" to="/import-fuelly">
+      <div class="column is-one-third">
         <div class="box">
           <h1 class="title">Drivvo</h1>
-          <p>{{ $t('importcsv', { 'name': 'Fuelly' }) }}</p>
+          <p>{{ $t('importcsv', { name: 'Fuelly' }) }}</p>
           <br />
-          <b-button type="is-primary" tag="router-link" to="/import/drivvo">{{ $t('import') }}</b-button>
+          <o-button variant="primary" tag="router-link" to="/import/drivvo">{{ $t('import') }}</o-button>
         </div>
       </div>
 
-
-      <div class="column is-one-third" to="/import-generic">
+      <div class="column is-one-third">
         <div class="box">
           <h1 class="title">{{ $t('importgeneric') }}</h1>
           <p>{{ $t('importgenericdesc') }}</p>
           <br />
-          <b-button type="is-primary" tag="router-link" to="/import/generic">{{ $t('import') }}</b-button>
+          <o-button variant="primary" tag="router-link" to="/import/generic">{{ $t('import') }}</o-button>
         </div>
       </div>
     </div>

@@ -1,4 +1,40 @@
-import store from '@state/store'
+import { defineAsyncComponent, h } from 'vue'
+import { useAuthStore } from '@state/auth'
+import { useUsersStore } from '@state/users'
+import { useUtilsStore } from '@state/utils'
+import { useVehiclesStore } from '@state/vehicles'
+import LoadingView from '@views/_loading.vue'
+import TimeoutView from '@views/_timeout.vue'
+import NotFoundView from '@views/_404.vue'
+import { clearReload } from '@utils/reload-guard'
+
+const notFound = { name: '404', query: { resource: 'User' } }
+const currentUserProps = () => ({ user: useAuthStore().currentUser || {} })
+
+// The auth store, once it knows whether the server has been set up. On the
+// first visit nothing is saved yet, so wait for /api/system/status.
+async function systemStatus() {
+  const auth = useAuthStore()
+  if (auth.initialized == null) {
+    await auth.systemInitialized().catch(() => {})
+  }
+  return auth
+}
+
+// Loads the vehicle (and optionally a fillup or expense) for the route into
+// `meta.tmp`, from where the route's `props` function reads it.
+async function loadVehicle(routeTo, extra) {
+  try {
+    const vehicles = useVehiclesStore()
+    const { vehicleId } = routeTo.params
+    routeTo.meta.tmp.vehicle = await vehicles.fetchVehicleById({ vehicleId })
+    if (extra) {
+      await extra(vehicles, routeTo)
+    }
+  } catch (e) {
+    return notFound
+  }
+}
 
 export default [
   {
@@ -7,494 +43,307 @@ export default [
     meta: {
       authRequired: true,
       tmp: {},
-      beforeResolve(routeTo, routeFrom, next) {
-        store
-          // Try to fetch the user's information by their username
-          .dispatch('vehicles/fetchVehicles')
-          .then((vehicles) => {
-            // Add the user to `meta.tmp`, so that it can
-            // be provided as a prop.
-            routeTo.meta.tmp.vehicles = vehicles
-
-            store
-              // Try to fetch the user's information by their username
-              .dispatch('users/me')
-              .then((me) => {
-                next()
-              })
-            // Continue to the route.
-          })
-          .catch((ex) => {
-            // If a user with the provided username could not be
-            // found, redirect to the 404 page.
-            console.log(ex)
-            next({ name: '404', params: { resource: 'User' } })
-          })
+      async beforeResolve(routeTo) {
+        try {
+          routeTo.meta.tmp.vehicles = await useVehiclesStore().fetchVehicles()
+          await useUsersStore().fetchMe()
+        } catch (ex) {
+          console.log(ex)
+          return notFound
+        }
       },
     },
-    component: () => lazyLoadView(import('@views/home.vue')),
-    props: (route) => ({ user: store.state.auth.currentUser || {} }),
+    component: lazyLoadView(() => import('@views/home.vue')),
+    props: currentUserProps,
   },
   {
     path: '/initialize',
     name: 'initialize',
-    component: () => lazyLoadView(import('@views/initialize.vue')),
+    component: lazyLoadView(() => import('@views/initialize.vue')),
     meta: {
-      beforeResolve(routeTo, routeFrom, next) {
-        // If the user is already logged in
-
-        if (store.getters['auth/isInitialized']) {
-          next({ name: 'login' })
-        }
-
-        if (store.getters['auth/loggedIn']) {
-          // Redirect to the home page instead
-          next({ name: 'home' })
-        } else {
-          // Continue to the login page
-          next()
-        }
+      async beforeResolve() {
+        const auth = await systemStatus()
+        if (auth.isInitialized) return { name: 'login' }
+        // If the user is already logged in, go to the home page instead.
+        if (auth.loggedIn) return { name: 'home' }
       },
     },
   },
   {
     path: '/login',
     name: 'login',
-    component: () => lazyLoadView(import('@views/login.vue')),
+    component: lazyLoadView(() => import('@views/login.vue')),
     meta: {
-      beforeResolve(routeTo, routeFrom, next) {
-        // If the user is already logged in
-
-        if (!store.getters['auth/isInitialized']) {
-          // Redirect to the home page instead
+      async beforeResolve() {
+        const auth = await systemStatus()
+        if (!auth.isInitialized) {
           console.log('App is not initialized')
-          next({ name: 'initialize' })
+          return { name: 'initialize' }
         }
-
-        if (store.getters['auth/loggedIn']) {
-          // Redirect to the home page instead
-          next({ name: 'home' })
-        } else {
-          // Continue to the login page
-          next()
-        }
+        // If the user is already logged in, go to the home page instead.
+        if (auth.loggedIn) return { name: 'home' }
       },
     },
   },
   {
+    path: '/login/oidc',
+    name: 'login-oidc',
+    component: lazyLoadView(() => import('@views/oidcCallback.vue')),
+  },
+  {
     path: '/profile',
     name: 'profile',
-    component: () => lazyLoadView(import('@views/profile.vue')),
+    component: lazyLoadView(() => import('@views/profile.vue')),
     meta: {
       authRequired: true,
       roles: ['ADMIN'],
     },
-    props: (route) => ({ user: store.state.auth.currentUser || {} }),
+    props: currentUserProps,
   },
   {
     path: '/admin/settings',
     name: 'site-settings',
-    component: () => lazyLoadView(import('@/src/router/views/siteSettings.vue')),
+    component: lazyLoadView(() => import('@views/siteSettings.vue')),
     meta: {
       authRequired: true,
       roles: ['ADMIN'],
     },
-    props: (route) => ({
-      user: store.state.auth.currentUser || {},
-      settings: store.state.utils.settings || {},
+    props: () => ({
+      user: useAuthStore().currentUser || {},
+      settings: useUtilsStore().settings || {},
     }),
   },
   {
     path: '/admin/users',
     name: 'users',
-    component: () => lazyLoadView(import('@/src/router/views/users.vue')),
+    component: lazyLoadView(() => import('@views/users.vue')),
     meta: {
       authRequired: true,
       roles: ['ADMIN'],
     },
-    props: (route) => ({
-      user: store.state.auth.currentUser || {},
-      settings: store.state.utils.settings || {},
+    props: () => ({
+      user: useAuthStore().currentUser || {},
+      settings: useUtilsStore().settings || {},
     }),
   },
   {
     path: '/settings',
     name: 'settings',
-    component: () => lazyLoadView(import('@/src/router/views/settings.vue')),
+    component: lazyLoadView(() => import('@views/settings.vue')),
     meta: {
       authRequired: true,
     },
-    props: (route) => ({
-      user: store.state.auth.currentUser || {},
-      me: store.state.users.me || {},
+    props: () => ({
+      user: useAuthStore().currentUser || {},
+      me: useUsersStore().me || {},
     }),
   },
   {
     path: '/profile/:username',
     name: 'username-profile',
-    component: () => lazyLoadView(import('@views/profile.vue')),
+    component: lazyLoadView(() => import('@views/profile.vue')),
     meta: {
       authRequired: true,
       // HACK: In order to share data between the `beforeResolve` hook
       // and the `props` function, we must create an object for temporary
       // data only used during route resolution.
       tmp: {},
-      beforeResolve(routeTo, routeFrom, next) {
-        store
-          // Try to fetch the user's information by their username
-          .dispatch('users/fetchUser', { username: routeTo.params.username })
-          .then((user) => {
-            // Add the user to `meta.tmp`, so that it can
-            // be provided as a prop.
-            routeTo.meta.tmp.user = user
-            // Continue to the route.
-            next()
-          })
-          .catch(() => {
-            // If a user with the provided username could not be
-            // found, redirect to the 404 page.
-            next({ name: '404', params: { resource: 'User' } })
-          })
+      async beforeResolve(routeTo) {
+        try {
+          routeTo.meta.tmp.user = await useUsersStore().fetchUser({ username: routeTo.params.username })
+        } catch (e) {
+          return notFound
+        }
       },
     },
-    // Set the user from the route params, once it's set in the
-    // beforeResolve route guard.
     props: (route) => ({ user: route.meta.tmp.user }),
   },
-
   {
     path: '/vehicles/create',
     name: 'vehicle-create',
-    component: () => lazyLoadView(import('@views/createVehicle.vue')),
+    component: lazyLoadView(() => import('@views/createVehicle.vue')),
     meta: {
       authRequired: true,
-      // HACK: In order to share data between the `beforeResolve` hook
-      // and the `props` function, we must create an object for temporary
-      // data only used during route resolution.
     },
   },
   {
     path: '/vehicles/:vehicleId',
     name: 'vehicle-detail',
-    component: () => lazyLoadView(import('@views/vehicle.vue')),
+    component: lazyLoadView(() => import('@views/vehicle.vue')),
     meta: {
       authRequired: true,
-      // HACK: In order to share data between the `beforeResolve` hook
-      // and the `props` function, we must create an object for temporary
-      // data only used during route resolution.
       tmp: {},
-      beforeResolve(routeTo, routeFrom, next) {
-        store
-          // Try to fetch the user's information by their username
-          .dispatch('vehicles/fetchVehicleById', {
-            vehicleId: routeTo.params.vehicleId,
-          })
-          .then((vehicle) => {
-            // Add the user to `meta.tmp`, so that it can
-            // be provided as a prop.
-            routeTo.meta.tmp.vehicle = vehicle
-            // Continue to the route.
-            next()
-          })
-          .catch(() => {
-            // If a user with the provided username could not be
-            // found, redirect to the 404 page.
-            next({ name: '404', params: { resource: 'User' } })
-          })
-      },
+      beforeResolve: (routeTo) => loadVehicle(routeTo),
     },
-    // Set the user from the route params, once it's set in the
-    // beforeResolve route guard.
     props: (route) => ({ vehicle: route.meta.tmp.vehicle }),
   },
   {
     path: '/vehicles/:vehicleId/edit',
     name: 'vehicle-edit',
-    component: () => lazyLoadView(import('@views/createVehicle.vue')),
+    component: lazyLoadView(() => import('@views/createVehicle.vue')),
     meta: {
       authRequired: true,
-      // HACK: In order to share data between the `beforeResolve` hook
-      // and the `props` function, we must create an object for temporary
-      // data only used during route resolution.
       tmp: {},
-      beforeResolve(routeTo, routeFrom, next) {
-        store
-          // Try to fetch the user's information by their username
-          .dispatch('vehicles/fetchVehicleById', {
-            vehicleId: routeTo.params.vehicleId,
-          })
-          .then((vehicle) => {
-            // Add the user to `meta.tmp`, so that it can
-            // be provided as a prop.
-            routeTo.meta.tmp.vehicle = vehicle
-            // Continue to the route.
-            next()
-          })
-          .catch(() => {
-            // If a user with the provided username could not be
-            // found, redirect to the 404 page.
-            next({ name: '404', params: { resource: 'User' } })
-          })
-      },
+      beforeResolve: (routeTo) => loadVehicle(routeTo),
     },
-    // Set the user from the route params, once it's set in the
-    // beforeResolve route guard.
     props: (route) => ({ vehicle: route.meta.tmp.vehicle }),
   },
   {
     path: '/vehicles/:vehicleId/fillup',
     name: 'vehicle-create-fillup',
-    component: () => lazyLoadView(import('@views/createFillup.vue')),
+    component: lazyLoadView(() => import('@views/createFillup.vue')),
     meta: {
       authRequired: true,
-      // HACK: In order to share data between the `beforeResolve` hook
-      // and the `props` function, we must create an object for temporary
-      // data only used during route resolution.
       tmp: {},
-      beforeResolve(routeTo, routeFrom, next) {
-        store
-          // Try to fetch the user's information by their username
-          .dispatch('vehicles/fetchVehicleById', {
-            vehicleId: routeTo.params.vehicleId,
-          })
-          .then((vehicle) => {
-            // Add the user to `meta.tmp`, so that it can
-            // be provided as a prop.
-            routeTo.meta.tmp.vehicle = vehicle
-            // Continue to the route.
-            next()
-          })
-          .catch(() => {
-            // If a user with the provided username could not be
-            // found, redirect to the 404 page.
-            next({ name: '404', params: { resource: 'User' } })
-          })
-      },
+      beforeResolve: (routeTo) => loadVehicle(routeTo),
     },
-    // Set the user from the route params, once it's set in the
-    // beforeResolve route guard.
     props: (route) => ({ vehicle: route.meta.tmp.vehicle }),
   },
   {
     path: '/vehicles/:vehicleId/fillup/:fillupId/edit',
     name: 'vehicle-edit-fillup',
-    component: () => lazyLoadView(import('@views/createFillup.vue')),
+    component: lazyLoadView(() => import('@views/createFillup.vue')),
     meta: {
       authRequired: true,
-
       tmp: {},
-      beforeResolve(routeTo, routeFrom, next) {
-        store
-
-          .dispatch('vehicles/fetchVehicleById', {
-            vehicleId: routeTo.params.vehicleId,
+      beforeResolve: (routeTo) =>
+        loadVehicle(routeTo, async (vehicles, to) => {
+          to.meta.tmp.fillup = await vehicles.fetchFillupById({
+            vehicleId: to.params.vehicleId,
+            fillupId: to.params.fillupId,
           })
-          .then((vehicle) => {
-            routeTo.meta.tmp.vehicle = vehicle
-            store
-
-              .dispatch('vehicles/fetchFillupById', {
-                vehicleId: routeTo.params.vehicleId,
-                fillupId: routeTo.params.fillupId,
-              })
-              .then((fillup) => {
-                routeTo.meta.tmp.fillup = fillup
-
-                next()
-              })
-          })
-          .catch(() => {
-            next({ name: '404', params: { resource: 'User' } })
-          })
-      },
+        }),
     },
-    // Set the user from the route params, once it's set in the
-    // beforeResolve route guard.
     props: (route) => ({ vehicle: route.meta.tmp.vehicle, fillup: route.meta.tmp.fillup }),
   },
   {
     path: '/vehicles/:vehicleId/expense',
     name: 'vehicle-create-expense',
-    component: () => lazyLoadView(import('@views/createExpense.vue')),
+    component: lazyLoadView(() => import('@views/createExpense.vue')),
     meta: {
       authRequired: true,
-      // HACK: In order to share data between the `beforeResolve` hook
-      // and the `props` function, we must create an object for temporary
-      // data only used during route resolution.
       tmp: {},
-      beforeResolve(routeTo, routeFrom, next) {
-        store
-          // Try to fetch the user's information by their username
-          .dispatch('vehicles/fetchVehicleById', {
-            vehicleId: routeTo.params.vehicleId,
-          })
-          .then((vehicle) => {
-            // Add the user to `meta.tmp`, so that it can
-            // be provided as a prop.
-            routeTo.meta.tmp.vehicle = vehicle
-            // Continue to the route.
-            next()
-          })
-          .catch(() => {
-            // If a user with the provided username could not be
-            // found, redirect to the 404 page.
-            next({ name: '404', params: { resource: 'User' } })
-          })
-      },
+      beforeResolve: (routeTo) => loadVehicle(routeTo),
     },
-    // Set the user from the route params, once it's set in the
-    // beforeResolve route guard.
     props: (route) => ({ vehicle: route.meta.tmp.vehicle }),
   },
   {
     path: '/vehicles/:vehicleId/expense/:expenseId/edit',
     name: 'vehicle-edit-expense',
-    component: () => lazyLoadView(import('@views/createExpense.vue')),
+    component: lazyLoadView(() => import('@views/createExpense.vue')),
     meta: {
       authRequired: true,
-
       tmp: {},
-      beforeResolve(routeTo, routeFrom, next) {
-        store
-
-          .dispatch('vehicles/fetchVehicleById', {
-            vehicleId: routeTo.params.vehicleId,
+      beforeResolve: (routeTo) =>
+        loadVehicle(routeTo, async (vehicles, to) => {
+          to.meta.tmp.expense = await vehicles.fetchExpenseById({
+            vehicleId: to.params.vehicleId,
+            expenseId: to.params.expenseId,
           })
-          .then((vehicle) => {
-            routeTo.meta.tmp.vehicle = vehicle
-            store
-
-              .dispatch('vehicles/fetchExpenseById', {
-                vehicleId: routeTo.params.vehicleId,
-                expenseId: routeTo.params.expenseId,
-              })
-              .then((expense) => {
-                routeTo.meta.tmp.expense = expense
-
-                next()
-              })
-          })
-          .catch(() => {
-            next({ name: '404', params: { resource: 'User' } })
-          })
-      },
+        }),
     },
-    // Set the user from the route params, once it's set in the
-    // beforeResolve route guard.
     props: (route) => ({ vehicle: route.meta.tmp.vehicle, expense: route.meta.tmp.expense }),
   },
   {
     path: '/quickEntries',
     name: 'quickEntries',
-    component: () => lazyLoadView(import('@views/quickEntries.vue')),
+    component: lazyLoadView(() => import('@views/quickEntries.vue')),
     meta: {
       authRequired: true,
     },
-    props: (route) => ({ user: store.state.auth.currentUser || {} }),
+    props: currentUserProps,
   },
   {
     path: '/import',
     name: 'import',
-    component: () => lazyLoadView(import('@views/import.vue')),
+    component: lazyLoadView(() => import('@views/import.vue')),
     meta: {
       authRequired: true,
     },
-    props: (route) => ({ user: store.state.auth.currentUser || {} }),
+    props: currentUserProps,
   },
   {
     path: '/import/fuelly',
     name: 'import-fuelly',
-    component: () => lazyLoadView(import('@views/import-fuelly.vue')),
+    component: lazyLoadView(() => import('@views/import-fuelly.vue')),
     meta: {
       authRequired: true,
     },
-    props: (route) => ({ user: store.state.auth.currentUser || {} }),
+    props: currentUserProps,
   },
   {
     path: '/import/drivvo',
     name: 'import-drivvo',
-    component: () => lazyLoadView(import('@views/import-drivvo.vue')),
+    component: lazyLoadView(() => import('@views/import-drivvo.vue')),
     meta: {
       authRequired: true,
     },
-    props: (route) => ({ user: store.state.auth.currentUser || {} }),
+    props: currentUserProps,
   },
   {
     path: '/import/generic',
     name: 'import-generic',
-    component: () => lazyLoadView(import('@views/import-generic.vue')),
+    component: lazyLoadView(() => import('@views/import-generic.vue')),
     meta: {
       authRequired: true,
     },
-    props: (route) => ({ user: store.state.auth.currentUser || {} }),
+    props: currentUserProps,
   },
   {
     path: '/logout',
     name: 'logout',
+    // Never rendered: beforeResolve always redirects.
+    component: LoadingView,
     meta: {
       authRequired: true,
-      beforeResolve(routeTo, routeFrom, next) {
-        store.dispatch('auth/logOut').then((data) => {
-          const authRequiredOnPreviousRoute = routeFrom.matched.some((route) => route.meta.authRequired)
-          // Navigate back to previous page, or home as a fallback
-          next(authRequiredOnPreviousRoute ? { name: 'login' } : { ...routeFrom })
-        })
+      async beforeResolve(routeTo, routeFrom) {
+        await useAuthStore().logOut()
+        const authRequiredOnPreviousRoute = routeFrom.matched.some((route) => route.meta.authRequired)
+        // Navigate back to previous page, or login as a fallback.
+        return authRequiredOnPreviousRoute || !routeFrom.name ? { name: 'login' } : { path: routeFrom.fullPath }
       },
     },
   },
   {
     path: '/404',
     name: '404',
-    component: require('@views/_404.vue').default,
-    // Allows props to be passed to the 404 page through route
-    // params, such as `resource` to define what wasn't found.
-    props: true,
+    component: NotFoundView,
+    // `resource` tells the 404 page what wasn't found.
+    props: (route) => ({ resource: route.query.resource || '' }),
   },
-  // Redirect any unmatched routes to the 404 page. This may
-  // require some server configuration to work in production:
-  // https://router.vuejs.org/en/essentials/history-mode.html#example-server-configurations
+  // Redirect any unmatched routes to the 404 page.
   {
-    path: '*',
-    redirect: '404',
+    path: '/:pathMatch(.*)*',
+    redirect: { name: '404' },
   },
 ]
 
 // Lazy-loads view components, but with better UX. A loading view
 // will be used if the component takes a while to load, falling
-// back to a timeout view in case the page fails to load. You can
-// use this component to lazy-load a route with:
-//
-// component: () => lazyLoadView(import('@views/my-view'))
-//
-// NOTE: Components loaded with this strategy DO NOT have access
-// to in-component guards, such as beforeRouteEnter,
-// beforeRouteUpdate, and beforeRouteLeave. You must either use
-// route-level guards instead or lazy-load the component directly:
-//
-// component: () => import('@views/my-view')
-//
-function lazyLoadView(AsyncView) {
-  const AsyncHandler = () => ({
-    component: AsyncView,
+// back to a timeout view in case the page fails to load.
+function lazyLoadView(loader) {
+  const AsyncView = defineAsyncComponent({
+    // Once a page's code has loaded, the timeout view may reload again later.
+    loader: () =>
+      loader().then((module) => {
+        clearReload()
+        return module
+      }),
     // A component to use while the component is loading.
-    loading: require('@views/_loading.vue').default,
+    loadingComponent: LoadingView,
     // Delay before showing the loading component.
-    // Default: 200 (milliseconds).
     delay: 400,
     // A fallback component in case the timeout is exceeded
     // when loading the component.
-    error: require('@views/_timeout.vue').default,
+    errorComponent: TimeoutView,
     // Time before giving up trying to load the component.
-    // Default: Infinity (milliseconds).
     timeout: 10000,
   })
-
-  return Promise.resolve({
-    functional: true,
-    render(h, { data, children }) {
-      // Transparently pass any props or children
-      // to the view component.
-      return h(AsyncHandler, data, children)
+  // A plain wrapper, so route props fall through to the view.
+  return {
+    name: 'LazyView',
+    render() {
+      return h(AsyncView)
     },
-  })
+  }
 }

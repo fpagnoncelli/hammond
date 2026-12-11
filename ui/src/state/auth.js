@@ -1,0 +1,104 @@
+import axios from 'axios'
+import { defineStore } from 'pinia'
+import { useVehiclesStore } from './vehicles'
+
+export const useAuthStore = defineStore('auth', {
+  state: () => ({
+    currentUser: getSavedState('auth.currentUser'),
+    initialized: getSavedState('system.initialized'),
+  }),
+  getters: {
+    // Whether the user is currently logged in.
+    loggedIn: (state) => !!state.currentUser,
+    isInitialized: (state) => state.initialized == null || state.initialized.initialized,
+  },
+  actions: {
+    // Run once when the app starts (see src/state/index.js).
+    init() {
+      this.systemInitialized()
+      setDefaultAuthHeaders(this.currentUser)
+      this.validate()
+    },
+    setCurrentUser(newValue) {
+      this.currentUser = newValue
+      saveState('auth.currentUser', newValue)
+      setDefaultAuthHeaders(newValue)
+    },
+    logIn({ username, password } = {}) {
+      if (this.loggedIn) return this.validate()
+      return axios.post('/api/login', { email: username, password }).then((response) => {
+        const user = response.data
+        this.setCurrentUser(user)
+        useVehiclesStore().fetchMasters()
+        return user
+      })
+    },
+    // Single sign-on settings; without the OIDC endpoint (older server), only
+    // the password login is offered.
+    fetchOidcConfig() {
+      return axios
+        .get('/api/auth/oidc/config')
+        .then((response) => ({
+          enabled: !!response.data.enabled,
+          providerName: response.data.providerName || '',
+          passwordLogin: response.data.passwordLogin !== false,
+        }))
+        .catch(() => ({ enabled: false, providerName: '', passwordLogin: true }))
+    },
+    // Trades the one-time code from the OIDC callback for the same session
+    // a password login returns.
+    logInWithOidcCode(code) {
+      return axios.post('/api/auth/oidc/exchange', { code }).then((response) => {
+        const user = response.data
+        this.setCurrentUser(user)
+        useVehiclesStore().fetchMasters()
+        return user
+      })
+    },
+    // Logs out the current user.
+    logOut() {
+      this.setCurrentUser(null)
+      return Promise.resolve()
+    },
+    // Validates the current user's token and refreshes it
+    // with new data from the API.
+    validate() {
+      if (!this.currentUser) return Promise.resolve(null)
+      return axios
+        .post('/api/refresh', { refreshToken: this.currentUser.refreshToken })
+        .then((response) => {
+          const user = response.data
+          this.setCurrentUser(user)
+          return user
+        })
+        .catch(() => {
+          this.setCurrentUser(null)
+          return null
+        })
+    },
+    systemInitialized() {
+      return axios.get('/api/system/status').then((response) => {
+        const data = response.data
+        this.initialized = data
+        saveState('system.initialized', data)
+        return data
+      })
+    },
+  },
+})
+
+// ===
+// Private helpers
+// ===
+
+function getSavedState(key) {
+  return JSON.parse(window.localStorage.getItem(key))
+}
+
+function saveState(key, state) {
+  window.localStorage.setItem(key, JSON.stringify(state))
+}
+
+function setDefaultAuthHeaders(currentUser) {
+  axios.defaults.headers.common.Authorization = currentUser ? currentUser.token : ''
+}

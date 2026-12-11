@@ -208,7 +208,7 @@
         "freshinstall": "Nuova installazione",
         "freshinstalldesc": "Se vuoi una nuova installazione di Hammond, premi il pulsante qui sotto.",
         "clarkson": {
-            "desc": "<p>Assicurati che questa installazione di Hammond possa raggiungere il database MySQL usato da Clarkson.</p><p>Se non è possibile direttamente, puoi copiare il database in un posto raggiungibile da questa istanza.</p><p>Fatto questo, inserisci la stringa di connessione all'istanza MySQL nel formato seguente.</p><p>Tutti gli utenti importati da Clarkson avranno come nome utente la loro email nel database di Clarkson e come password <span class='' style='font-weight:bold'>hammond</span></p><code>user:pass@tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
+            "desc": "<p>Assicurati che questa installazione di Hammond possa raggiungere il database MySQL usato da Clarkson.</p><p>Se non è possibile direttamente, puoi copiare il database in un posto raggiungibile da questa istanza.</p><p>Fatto questo, inserisci la stringa di connessione all'istanza MySQL nel formato seguente.</p><p>Tutti gli utenti importati da Clarkson avranno come nome utente la loro email nel database di Clarkson e come password <span class='' style='font-weight:bold'>hammond</span></p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
             "success": "Abbiamo migrato i dati da Clarkson. Tra poco verrai reindirizzato alla pagina di accesso, dove potrai entrare con la tua email e la password: hammond"
         },
         "fresh": {
@@ -228,5 +228,13 @@
     "enable": "Attiva",
     "disable": "Disattiva",
     "confirm": "Procedi",
-    "labelforfile": "Etichetta per questo file"
+    "labelforfile": "Etichetta per questo file",
+    "loginwith": "Accedi con {provider}",
+    "oidcerror": {
+        "invalid_state": "Sessione di accesso scaduta o non valida, riprova.",
+        "not_registered": "Nessun utente Hammond corrisponde a questo account. Chiedi a un amministratore di crearlo.",
+        "disabled": "Questo utente è disattivato.",
+        "email_not_verified": "L'email dell'account non è verificata presso il provider.",
+        "failed": "Accesso con il provider non riuscito."
+    }
 }

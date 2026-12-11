@@ -1,47 +1,48 @@
-import Vue from 'vue';
-import VueI18n from 'vue-i18n';
+import { createI18n } from 'vue-i18n'
 
-Vue.use(VueI18n);
-
-function loadLocaleMessages () {
-    const locales = require.context('./locales', true, /[A-Za-z0-9-_,\s]+\.json$/i)
-    const messages = {}
-    locales.keys().forEach(key => {
-      const matched = key.match(/([A-Za-z0-9-_]+)\./i)
-      if (matched && matched.length > 1) {
-        const locale = matched[1]
-        messages[locale] = locales(key)
-      }
-    })
-    return messages
+function loadLocaleMessages() {
+  const locales = import.meta.glob('./locales/*.json', { eager: true, import: 'default' })
+  const messages = {}
+  for (const [path, content] of Object.entries(locales)) {
+    const matched = path.match(/([A-Za-z0-9-_]+)\.json$/i)
+    if (matched) {
+      messages[matched[1]] = content
+    }
   }
+  return messages
+}
 
-const messages = loadLocaleMessages()
+export const messages = loadLocaleMessages()
 const browserLocale = navigator.language.split('-')[0] || 'en'
 
-const i18n = new VueI18n({
-    locale: browserLocale,
-    fallbackLocale: 'en',
-    messages,
-});
+const i18n = createI18n({
+  legacy: false,
+  globalInjection: true,
+  locale: browserLocale,
+  fallbackLocale: 'en',
+  messages,
+  // Missing keys fall back to English, as with vue-i18n 8; don't flood the console.
+  missingWarn: false,
+  fallbackWarn: false,
+})
 
 function nativeName(code) {
-    try {
-        const name = new Intl.DisplayNames([code], { type: 'language' }).of(code)
-        return name.charAt(0).toLocaleUpperCase(code) + name.slice(1)
-    } catch (e) {
-        return code
-    }
+  try {
+    const name = new Intl.DisplayNames([code], { type: 'language' }).of(code)
+    return name.charAt(0).toLocaleUpperCase(code) + name.slice(1)
+  } catch (e) {
+    return code
+  }
 }
 
 // Languages that have a translation file, for the settings page.
 export const availableLanguages = Object.keys(messages)
-    .sort()
-    .map((code) => ({ code, name: nativeName(code) }))
+  .sort()
+  .map((code) => ({ code, name: nativeName(code) }))
 
 // Switch to the user's language, or back to the browser's when it is empty.
 export function applyUserLanguage(language) {
-    i18n.locale = language && messages[language] ? language : browserLocale
+  i18n.global.locale.value = language && messages[language] ? language : browserLocale
 }
 
-export default i18n;
+export default i18n

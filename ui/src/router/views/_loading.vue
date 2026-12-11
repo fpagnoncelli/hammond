@@ -2,11 +2,11 @@
 import Layout from '@layouts/main.vue'
 
 export default {
-  page: {
+  components: { Layout },
+  head: {
     title: 'Loading page...',
     meta: [{ name: 'description', content: 'Loading page...' }],
   },
-  components: { Layout },
 }
 </script>
 
@@ -19,20 +19,16 @@ export default {
 </template>
 
 <style lang="scss" module>
-@import '@design';
-
 .loadingIcon {
-  @extend %typography-xxlarge;
-
   display: block;
   margin: 0 auto;
+  font-size: 3rem;
 
-  // stylelint-disable-next-line selector-class-pattern
   &:global(.v-enter-active) {
     transition: opacity 1s;
   }
-  // stylelint-disable-next-line selector-class-pattern
-  &:global(.v-enter) {
+
+  &:global(.v-enter-from) {
     opacity: 0;
   }
 }

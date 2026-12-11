@@ -1,26 +1,22 @@
 <script>
-import Layout from '@layouts/main.vue'
-import { parseAndFormatDate } from '@utils/format-date'
-import { mapState } from 'vuex'
-import { addDays, addMonths } from 'date-fns'
 import axios from 'axios'
-import currencyFormatter from 'currency-formatter'
-import store from '@state/store'
+import { mapState } from 'pinia'
+import Layout from '@layouts/main.vue'
 import ShareVehicle from '@components/shareVehicle.vue'
 import MileageChart from '@components/mileageChart.vue'
+import { useAuthStore } from '@state/auth'
+import { useUsersStore } from '@state/users'
+import { useUtilsStore } from '@state/utils'
+import { useVehiclesStore } from '@state/vehicles'
+import { formatCurrency } from '@utils/currency'
+import { dateRangeStart } from '@utils/date-range'
+import { parseAndFormatDate } from '@utils/format-date'
+import { openModal, toastError, toastSuccess } from '@utils/notify'
+
+const hiddenMobile = { class: 'is-hidden-mobile' }
+const hiddenDesktop = { class: 'is-hidden-desktop' }
 
 export default {
-  page() {
-    return {
-      title: this.vehicle.nickname,
-      meta: [
-        {
-          name: 'description',
-          content: `The vehicle profile for ${this.vehicle.nickname}.`,
-        },
-      ],
-    }
-  },
   components: { Layout, MileageChart },
   props: {
     vehicle: {
@@ -28,7 +24,7 @@ export default {
       required: true,
     },
   },
-  data: function() {
+  data() {
     return {
       fillups: [],
       expenses: [],
@@ -39,14 +35,6 @@ export default {
       title: '',
       stats: null,
       users: [],
-      dateRangeOptions: [
-        { label: this.$t('thisweek'), value: 'this_week' },
-        { label: this.$t('thismonth'), value: 'this_month' },
-        { label: this.$tc('pastxdays', 30), value: 'past_30_days' },
-        { label: this.$tc('pastxmonths', 3), value: 'past_3_months' },
-        { label: this.$t('thisyear'), value: 'this_year' },
-        { label: this.$t('alltime'), value: 'all_time' },
-      ],
       dateRangeOption: 'past_30_days',
       mileageOptions: [
         { label: 'L/100km', value: 'litre_100km' },
@@ -54,66 +42,77 @@ export default {
         { label: 'mpg', value: 'mpg' },
       ],
       mileageOption: 'litre_100km',
+      hiddenMobile,
+      hiddenDesktop,
+    }
+  },
+  head() {
+    return {
+      title: this.vehicle.nickname,
+      meta: [
+        {
+          name: 'description',
+          content: `The vehicle profile for ${this.vehicle.nickname}.`,
+        },
+      ],
     }
   },
   computed: {
-    ...mapState('users', ['me']),
-    ...mapState('auth', ['currentUser']),
-    ...mapState('utils', ['isMobile']),
+    ...mapState(useUsersStore, ['me']),
+    ...mapState(useAuthStore, ['currentUser']),
+    ...mapState(useUtilsStore, ['isMobile']),
+    dateRangeOptions() {
+      return [
+        { label: this.$t('thisweek'), value: 'this_week' },
+        { label: this.$t('thismonth'), value: 'this_month' },
+        { label: this.$t('pastxdays', 30), value: 'past_30_days' },
+        { label: this.$t('pastxmonths', 3), value: 'past_3_months' },
+        { label: this.$t('thisyear'), value: 'this_year' },
+        { label: this.$t('alltime'), value: 'all_time' },
+      ]
+    },
+    // Start of the mileage chart, recomputed only when the range changes.
+    startDate() {
+      return dateRangeStart(this.dateRangeOption)
+    },
+    fuelUnitShort() {
+      return this.$t('unit.short.' + this.vehicle.fuelUnitDetail.key)
+    },
     summaryObject() {
       if (this.stats == null) {
         return []
       }
-      return this.stats.map((x) => {
-        return [
-          {
-            label: this.$t('currency'),
-            value: x.currency,
-          },
-          {
-            label: this.$t('totalexpenses'),
-            value: this.formatCurrency(x.expenditureTotal, x.currency),
-          },
-          {
-            label: this.$t('fillupcost'),
-            value: `${this.formatCurrency(x.expenditureFillups, x.currency)} (${x.countFillups})`,
-          },
-          {
-            label: this.$t('otherexpenses'),
-            value: `${this.formatCurrency(x.expenditureExpenses, x.currency)} (${x.countExpenses})`,
-          },
-          {
-            label: this.$t('avgfillupexpense'),
-            value: `${this.formatCurrency(x.avgFillupCost, x.currency)}`,
-          },
-          {
-            label: this.$t('avgfillupqty'),
-            value: `${x.avgFuelQty} ${this.$t('unit.short.' + this.vehicle.fuelUnitDetail.key)}`,
-          },
-          {
-            label: this.$t('avgfuelcost'),
-            value: this.$t('per', {
-              0: this.formatCurrency(x.avgFuelPrice, x.currency),
-              1: this.$t('unit.short.' + this.vehicle.fuelUnitDetail.key),
-            }),
-          },
-        ]
-      })
+      return this.stats.map((x) => [
+        { label: this.$t('currency'), value: x.currency },
+        { label: this.$t('totalexpenses'), value: this.formatCurrency(x.expenditureTotal, x.currency) },
+        {
+          label: this.$t('fillupcost'),
+          value: `${this.formatCurrency(x.expenditureFillups, x.currency)} (${x.countFillups})`,
+        },
+        {
+          label: this.$t('otherexpenses'),
+          value: `${this.formatCurrency(x.expenditureExpenses, x.currency)} (${x.countExpenses})`,
+        },
+        { label: this.$t('avgfillupexpense'), value: this.formatCurrency(x.avgFillupCost, x.currency) },
+        { label: this.$t('avgfillupqty'), value: `${x.avgFuelQty} ${this.fuelUnitShort}` },
+        {
+          label: this.$t('avgfuelcost'),
+          value: this.$t('per', [this.formatCurrency(x.avgFuelPrice, x.currency), this.fuelUnitShort]),
+        },
+      ])
     },
   },
-
   mounted() {
     this.fetchFillups()
     this.fetchExpenses()
-
     this.fetchAttachments()
     this.fetchVehicleStats()
     this.fetchVehicleUsers()
   },
   methods: {
     fetchAttachments() {
-      store
-        .dispatch('vehicles/fetchAttachmentsByVehicleId', { vehicleId: this.vehicle.id })
+      useVehiclesStore()
+        .fetchAttachmentsByVehicleId({ vehicleId: this.vehicle.id })
         .then((data) => {
           this.attachments = data
         })
@@ -127,7 +126,6 @@ export default {
         })
         .catch((err) => console.log(err))
     },
-
     fetchExpenses() {
       axios
         .get(`/api/vehicles/${this.vehicle.id}/expenses`)
@@ -136,29 +134,28 @@ export default {
         })
         .catch((err) => console.log(err))
     },
-
     fetchVehicleStats() {
-      store
-        .dispatch('vehicles/fetchStatsByVehicleId', { vehicleId: this.vehicle.id })
+      useVehiclesStore()
+        .fetchStatsByVehicleId({ vehicleId: this.vehicle.id })
         .then((data) => {
           this.stats = data
         })
         .catch((err) => console.log(err))
     },
     fetchVehicleUsers() {
-      store
-        .dispatch('vehicles/fetchUsersByVehicleId', { vehicleId: this.vehicle.id })
+      useVehiclesStore()
+        .fetchUsersByVehicleId({ vehicleId: this.vehicle.id })
         .then((data) => {
           this.users = data
         })
         .catch((err) => console.log(err))
     },
     deleteFillup(fillupId) {
-      var sure = confirm('This will delete this fillup. This step cannot be reversed. Are you sure?')
+      const sure = confirm('This will delete this fillup. This step cannot be reversed. Are you sure?')
       if (sure) {
-        store
-          .dispatch('vehicles/deleteFillupById', { vehicleId: this.vehicle.id, fillupId: fillupId })
-          .then((data) => {
+        useVehiclesStore()
+          .deleteFillupById({ vehicleId: this.vehicle.id, fillupId })
+          .then(() => {
             this.fetchVehicleStats()
             this.fetchFillups()
           })
@@ -166,11 +163,11 @@ export default {
       }
     },
     deleteExpense(expenseId) {
-      var sure = confirm('This will delete this expense. This step cannot be reversed. Are you sure?')
+      const sure = confirm('This will delete this expense. This step cannot be reversed. Are you sure?')
       if (sure) {
-        store
-          .dispatch('vehicles/deleteExpenseById', { vehicleId: this.vehicle.id, expenseId: expenseId })
-          .then((data) => {
+        useVehiclesStore()
+          .deleteExpenseById({ vehicleId: this.vehicle.id, expenseId })
+          .then(() => {
             this.fetchVehicleStats()
             this.fetchExpenses()
           })
@@ -178,29 +175,19 @@ export default {
       }
     },
     deleteVehicle() {
-      var sure = confirm(
+      const sure = confirm(
         'This will delete all the expenses and fillups related with this vehicle as well. This step cannot be reversed. Are you sure?'
       )
       if (sure) {
         axios
           .delete(`/api/vehicles/${this.vehicle.id}`)
-          .then((data) => {
-            this.$buefy.toast.open({
-              message: 'Vehicle Deleted Successfully',
-              type: 'is-success',
-              duration: 3000,
-            })
+          .then(() => {
+            toastSuccess('Vehicle Deleted Successfully')
             this.$router.push('/')
           })
           .catch((ex) => {
-            this.$buefy.toast.open({
-              duration: 5000,
-              message: ex.message,
-              position: 'is-bottom',
-              type: 'is-danger',
-            })
+            toastError(ex.message)
           })
-          .finally(() => {})
       }
     },
     addAttachment() {
@@ -212,7 +199,6 @@ export default {
       const formData = new FormData()
       formData.append('file', this.file, this.file.name)
       formData.append('title', this.title)
-      // const config = { headers: { 'Content-Type': 'multipart/form-data; boundary=' + formData._boundary } }
       fetch(`/api/vehicles/${this.vehicle.id}/attachments`, {
         method: 'POST',
         body: formData,
@@ -220,23 +206,14 @@ export default {
           Authorization: this.currentUser.token,
         },
       })
-        .then((data) => {
-          this.$buefy.toast.open({
-            message: 'File uploaded Successfully',
-            type: 'is-success',
-            duration: 3000,
-          })
+        .then(() => {
+          toastSuccess('File uploaded Successfully')
           this.file = null
           this.title = ''
           this.fetchAttachments()
         })
         .catch((ex) => {
-          this.$buefy.toast.open({
-            duration: 5000,
-            message: ex.message,
-            position: 'is-bottom',
-            type: 'is-danger',
-          })
+          toastError(ex.message)
         })
         .finally(() => {
           this.tryingToUpload = false
@@ -246,61 +223,17 @@ export default {
       return parseAndFormatDate(date)
     },
     formatCurrency(number, currencyCode) {
-      if (!currencyCode) {
-        currencyCode = this.me.currency
-      }
-      return currencyFormatter.format(number, { code: currencyCode })
-    },
-    columnTdAttrs(row, column) {
-      return null
-    },
-    hiddenDesktop(row, column) {
-      return {
-        class: 'is-hidden-desktop',
-      }
-    },
-    hiddenMobile(row, column) {
-      return {
-        class: 'is-hidden-mobile',
-      }
+      return formatCurrency(number, currencyCode || this.me.currency)
     },
     showShareVehicleModal() {
-      this.$buefy.modal.open({
-        parent: this,
+      openModal({
         component: ShareVehicle,
-        hasModalCard: false,
         props: { vehicle: this.vehicle },
-        onCancel: (x) => {
+        width: 640,
+        onClose: () => {
           this.fetchVehicleUsers()
         },
       })
-    },
-    getStartDate() {
-      const toDate = new Date()
-      switch (this.dateRangeOption) {
-        case 'this_week':
-          var currentDayOfWeek = toDate.getDay()
-          var toSubtract = 0
-          if (currentDayOfWeek === 0) {
-            toSubtract = -6
-          }
-          if (currentDayOfWeek > 1) {
-            toSubtract = -1 * (currentDayOfWeek - 1)
-          }
-          return addDays(toDate, toSubtract)
-        case 'this_month':
-          return new Date(toDate.getFullYear(), toDate.getMonth(), 1)
-        case 'past_30_days':
-          return addDays(toDate, -30)
-        case 'past_3_months':
-          return addMonths(toDate, -3)
-        case 'this_year':
-          return new Date(toDate.getFullYear(), 0, 1)
-        case 'all_time':
-          return new Date(1969, 4, 20)
-        default:
-          return new Date(1969, 4, 20)
-      }
     },
   },
 }
@@ -316,40 +249,31 @@ export default {
 
           <template v-if="users.length > 1">
             | {{ $t('sharedwith') }} :
-            {{
-              users
-                .map((x) => {
-                  if (x.userId === me.id) {
-                    return $t('you')
-                  } else {
-                    return x.name
-                  }
-                })
-                .join(', ')
-            }}
+            {{ users.map((x) => (x.userId === me.id ? $t('you') : x.name)).join(', ') }}
           </template>
         </p>
       </div>
       <div :class="(!isMobile ? 'has-text-right ' : '') + 'column is-one-half buttons'">
-        <b-button type="is-primary" tag="router-link" :to="`/vehicles/${vehicle.id}/fillup`">{{ $t('addfillup') }}</b-button>
-        <b-button type="is-primary" tag="router-link" :to="`/vehicles/${vehicle.id}/expense`">{{ $t('addexpense') }}</b-button>
-        <b-button
+        <o-button variant="primary" tag="router-link" :to="`/vehicles/${vehicle.id}/fillup`">{{
+          $t('addfillup')
+        }}</o-button>
+        <o-button variant="primary" tag="router-link" :to="`/vehicles/${vehicle.id}/expense`">{{
+          $t('addexpense')
+        }}</o-button>
+        <o-button
           v-if="vehicle.isOwner"
           tag="router-link"
           :title="$t('editvehicle')"
-          :to="{
-            name: 'vehicle-edit',
-            props: { vehicle: vehicle },
-            params: { id: vehicle.id },
-          }"
-        ><b-icon pack="fas" icon="edit" type="is-info"> </b-icon>
-      </b-button>
-        <b-button v-if="vehicle.isOwner" :title="$t('sharevehicle')" @click="showShareVehicleModal">
-          <b-icon pack="fas" icon="user-friends" type="is-info"> </b-icon
-        ></b-button>
-        <b-button v-if="vehicle.isOwner" :title="$t('deletevehicle')" @click="deleteVehicle">
-          <b-icon pack="fas" icon="trash" type="is-danger"> </b-icon
-        ></b-button>
+          :to="{ name: 'vehicle-edit', params: { vehicleId: vehicle.id } }"
+        >
+          <o-icon pack="fas" icon="edit" variant="info"></o-icon>
+        </o-button>
+        <o-button v-if="vehicle.isOwner" :title="$t('sharevehicle')" @click="showShareVehicleModal">
+          <o-icon pack="fas" icon="user-friends" variant="info"></o-icon>
+        </o-button>
+        <o-button v-if="vehicle.isOwner" :title="$t('deletevehicle')" @click="deleteVehicle">
+          <o-icon pack="fas" icon="trash" variant="danger"></o-icon>
+        </o-button>
       </div>
     </div>
     <div v-for="(currencyLevel, index) in summaryObject" :key="index" class="level box">
@@ -363,122 +287,135 @@ export default {
     <div class="box">
       <h1 class="title is-4">{{ $t('pastfillups') }}</h1>
 
-      <b-table :data="fillups" hoverable mobile-cards :detailed="isMobile" detail-key="id" paginated per-page="10">
-        <b-table-column v-slot="props" field="date" :label="$t('date')" :td-attrs="columnTdAttrs" sortable date>
+      <o-table
+        :data="fillups"
+        hoverable
+        mobile-cards
+        :detailed="isMobile"
+        row-key="id"
+        paginated
+        :per-page="10"
+      >
+        <o-table-column v-slot="props" field="date" :label="$t('date')" sortable>
           {{ formatDate(props.row.date) }}
-        </b-table-column>
-        <b-table-column v-slot="props" field="fuelSubType" :label="$t('fuelsubtype')" :td-attrs="columnTdAttrs">
+        </o-table-column>
+        <o-table-column v-slot="props" field="fuelSubType" :label="$t('fuelsubtype')">
           {{ props.row.fuelSubType }}
-        </b-table-column>
-        <b-table-column v-slot="props" field="fuelQuantity" :label="$t('quantity')" :td-attrs="hiddenMobile" numeric>
+        </o-table-column>
+        <o-table-column v-slot="props" field="fuelQuantity" :label="$t('quantity')" :td-attrs="hiddenMobile" numeric>
           {{ `${props.row.fuelQuantity} ${$t('unit.short.' + props.row.fuelUnitDetail.key)}` }}
-        </b-table-column>
-        <b-table-column
+        </o-table-column>
+        <o-table-column
           v-slot="props"
           field="perUnitPrice"
-          :label="$t('per', { '0': $t('price'), '1': $t('unit.short.' + vehicle.fuelUnitDetail.key) })"
+          :label="$t('per', [$t('price'), fuelUnitShort])"
           :td-attrs="hiddenMobile"
           numeric
           sortable
         >
-          {{ `${formatCurrency(props.row.perUnitPrice, props.row.currency)}` }}
-        </b-table-column>
-        <b-table-column v-if="isMobile" v-slot="props" field="totalAmount" :label="$t('total')" :td-attrs="hiddenDesktop" sortable numeric>
-          {{ `${me.currency} ${props.row.totalAmount}` }} ({{ `${props.row.fuelQuantity} ${$t('unit.short.' + props.row.fuelUnitDetail.key)}` }} @
+          {{ formatCurrency(props.row.perUnitPrice, props.row.currency) }}
+        </o-table-column>
+        <o-table-column
+          v-if="isMobile"
+          v-slot="props"
+          field="totalAmount"
+          :label="$t('total')"
+          :td-attrs="hiddenDesktop"
+          sortable
+          numeric
+        >
+          {{ `${me.currency} ${props.row.totalAmount}` }} ({{
+            `${props.row.fuelQuantity} ${$t('unit.short.' + props.row.fuelUnitDetail.key)}`
+          }}
+          @
           {{ `${me.currency} ${props.row.perUnitPrice}` }})
-        </b-table-column>
-        <b-table-column v-if="!isMobile" v-slot="props" field="totalAmount" :label="$t('total')" :td-attrs="hiddenMobile" sortable numeric>
-          {{ `${formatCurrency(props.row.totalAmount, props.row.currency)}` }}
-        </b-table-column>
-        <b-table-column v-slot="props" width="20" field="isTankFull" :label="$t('fulltank')" :td-attrs="hiddenMobile">
-          <b-icon pack="fas" :icon="props.row.isTankFull ? 'check' : 'times'" type="is-info"> </b-icon>
-        </b-table-column>
-        <b-table-column v-slot="props" field="odoReading" :label="$t('odometer')" :td-attrs="hiddenMobile" numeric>
+        </o-table-column>
+        <o-table-column
+          v-if="!isMobile"
+          v-slot="props"
+          field="totalAmount"
+          :label="$t('total')"
+          :td-attrs="hiddenMobile"
+          sortable
+          numeric
+        >
+          {{ formatCurrency(props.row.totalAmount, props.row.currency) }}
+        </o-table-column>
+        <o-table-column v-slot="props" width="20" field="isTankFull" :label="$t('fulltank')" :td-attrs="hiddenMobile">
+          <o-icon pack="fas" :icon="props.row.isTankFull ? 'check' : 'times'" variant="info"></o-icon>
+        </o-table-column>
+        <o-table-column v-slot="props" field="odoReading" :label="$t('odometer')" :td-attrs="hiddenMobile" numeric>
           {{ `${props.row.odoReading} ${$t('unit.short.' + me.distanceUnitDetail.key)}` }}
-        </b-table-column>
-        <b-table-column v-slot="props" field="fillingStation" :label="$t('gasstation')" :td-attrs="hiddenMobile">
+        </o-table-column>
+        <o-table-column v-slot="props" field="fillingStation" :label="$t('gasstation')" :td-attrs="hiddenMobile">
           {{ `${props.row.fillingStation}` }}
-        </b-table-column>
-        <b-table-column v-slot="props" field="userId" :label="$t('by')" :td-attrs="hiddenMobile">
+        </o-table-column>
+        <o-table-column v-slot="props" field="userId" :label="$t('by')" :td-attrs="hiddenMobile">
           {{ `${props.row.user.name}` }}
-        </b-table-column>
-        <b-table-column v-slot="props">
-          <b-button
-            type="is-ghost"
+        </o-table-column>
+        <o-table-column v-slot="props">
+          <o-button
+            variant="ghost"
             tag="router-link"
-            :to="{
-              name: 'vehicle-edit-fillup',
-              props: { fillup: props.row, vehicle: vehicle },
-              params: { fillupId: props.row.id, id: vehicle.id },
-            }"
+            :to="{ name: 'vehicle-edit-fillup', params: { vehicleId: vehicle.id, fillupId: props.row.id } }"
           >
-            <b-icon pack="fas" icon="edit" type="is-info"> </b-icon
-          ></b-button>
-          <b-button 
-            type="is-ghost"
-            :title="$t('deletefillup')"
-             @click="deleteFillup(props.row.id)">
-            <b-icon pack="fas" icon="trash" type="is-danger"> </b-icon
-          ></b-button>
-        </b-table-column>
-        <template v-slot:empty> {{ $t('nofillups') }}</template>
-        <template v-slot:detail="props">
+            <o-icon pack="fas" icon="edit" variant="info"></o-icon>
+          </o-button>
+          <o-button variant="ghost" :title="$t('deletefillup')" @click="deleteFillup(props.row.id)">
+            <o-icon pack="fas" icon="trash" variant="danger"></o-icon>
+          </o-button>
+        </o-table-column>
+        <template #empty>{{ $t('nofillups') }}</template>
+        <template #detail="props">
           <p>{{ props.row.id }}</p>
         </template>
-      </b-table>
+      </o-table>
     </div>
     <br />
     <div class="box">
       <h1 class="title is-4">{{ $t('expenses') }}</h1>
 
-      <b-table :data="expenses" hoverable mobile-cards paginated per-page="10">
-        <b-table-column v-slot="props" field="date" :label="$t('date')" :td-attrs="columnTdAttrs" date>
+      <o-table :data="expenses" hoverable mobile-cards paginated :per-page="10">
+        <o-table-column v-slot="props" field="date" :label="$t('date')">
           {{ formatDate(props.row.date) }}
-        </b-table-column>
-        <b-table-column v-slot="props" field="expenseType" :label="$t('expensetype')">
+        </o-table-column>
+        <o-table-column v-slot="props" field="expenseType" :label="$t('expensetype')">
           {{ `${props.row.expenseType}` }}
-        </b-table-column>
-
-        <b-table-column v-slot="props" field="amount" :label="$t('total')" :td-attrs="hiddenMobile" sortable numeric>
-          {{ `${formatCurrency(props.row.amount, props.row.currency)}` }}
-        </b-table-column>
-
-        <b-table-column v-slot="props" field="odoReading" :label="$t('odometer')" :td-attrs="columnTdAttrs" numeric>
+        </o-table-column>
+        <o-table-column v-slot="props" field="amount" :label="$t('total')" :td-attrs="hiddenMobile" sortable numeric>
+          {{ formatCurrency(props.row.amount, props.row.currency) }}
+        </o-table-column>
+        <o-table-column v-slot="props" field="odoReading" :label="$t('odometer')" numeric>
           {{ `${props.row.odoReading} ${$t('unit.short.' + me.distanceUnitDetail.key)}` }}
-        </b-table-column>
-
-        <b-table-column v-slot="props" field="userId" :label="$t('by')" :td-attrs="columnTdAttrs">
+        </o-table-column>
+        <o-table-column v-slot="props" field="userId" :label="$t('by')">
           {{ `${props.row.user.name}` }}
-        </b-table-column>
-        <b-table-column v-slot="props">
-          <b-button
-            type="is-ghost"
+        </o-table-column>
+        <o-table-column v-slot="props">
+          <o-button
+            variant="ghost"
             tag="router-link"
-            :to="{
-              name: 'vehicle-edit-expense',
-              props: { expense: props.row, vehicle: vehicle },
-              params: { expenseId: props.row.id, id: vehicle.id },
-            }"
+            :to="{ name: 'vehicle-edit-expense', params: { vehicleId: vehicle.id, expenseId: props.row.id } }"
           >
-            <b-icon pack="fas" icon="edit" type="is-info"> </b-icon
-          ></b-button>
-          <b-button type="is-ghost" :title="$t('deleteexpense')" @click="deleteExpense(props.row.id)">
-            <b-icon pack="fas" icon="trash" type="is-danger"> </b-icon
-          ></b-button>
-        </b-table-column>
-        <template v-slot:empty> {{ $t('noexpenses') }}</template>
-      </b-table>
+            <o-icon pack="fas" icon="edit" variant="info"></o-icon>
+          </o-button>
+          <o-button variant="ghost" :title="$t('deleteexpense')" @click="deleteExpense(props.row.id)">
+            <o-icon pack="fas" icon="trash" variant="danger"></o-icon>
+          </o-button>
+        </o-table-column>
+        <template #empty>{{ $t('noexpenses') }}</template>
+      </o-table>
     </div>
     <br />
     <div class="box">
       <div class="columns">
         <div class="column is-three-quarters">
-          <h1 class="title is-4">{{ $t('attachments') }}</h1></div
-        >
+          <h1 class="title is-4">{{ $t('attachments') }}</h1>
+        </div>
         <div class="column buttons">
-          <b-button type="is-primary" @click="showAttachmentForm = true">
+          <o-button variant="primary" @click="showAttachmentForm = true">
             {{ $t('addattachment') }}
-          </b-button>
+          </o-button>
         </div>
       </div>
       <div v-if="showAttachmentForm" class="box">
@@ -486,83 +423,82 @@ export default {
           <div class="column"></div>
           <div class="column is-two-thirds">
             <form @submit.prevent="addAttachment">
-              <b-field :grouped="!isMobile">
-                <b-field class="file is-primary" :class="{ 'has-name': !!file }">
-                  <b-upload v-model="file" class="file-label" required>
+              <o-field :grouped="!isMobile">
+                <o-field class="file is-primary" :class="{ 'has-name': !!file }">
+                  <o-upload v-model="file" required>
                     <span class="file-cta">
-                      <b-icon class="file-icon" icon="upload"></b-icon>
+                      <o-icon class="file-icon" icon="upload"></o-icon>
                       <span class="file-label">{{ $t('choosefile') }}</span>
                     </span>
                     <span v-if="file" class="file-name" :class="isMobile ? 'file-name-mobile' : 'file-name-desktop'">
                       {{ file.name }}
                     </span>
-                  </b-upload>
-                </b-field>
-                <b-field>
-                  <b-input v-model="title" required :placeholder="$t('labelforfile')"></b-input>
-                </b-field>
+                  </o-upload>
+                </o-field>
+                <o-field>
+                  <o-input v-model="title" required :placeholder="$t('labelforfile')"></o-input>
+                </o-field>
 
-                <b-field class="buttons">
-                  <b-button tag="button" native-type="submit" :disabled="tryingToUpload" type="is-primary" label="Upload File" value="Upload File">
-                  </b-button>
-                  <b-button
-                    tag="button"
-                    native-type="submit"
+                <o-field class="buttons">
+                  <o-button type="submit" :disabled="tryingToUpload" variant="primary" label="Upload File" />
+                  <o-button
+                    type="button"
                     :disabled="tryingToUpload"
-                    type="is-danger"
+                    variant="danger"
                     label="Cancel"
-                    value="Cancel"
                     @click="showAttachmentForm = false"
-                  >
-                  </b-button>
-                </b-field>
-              </b-field>
+                  />
+                </o-field>
+              </o-field>
             </form>
           </div>
         </div>
       </div>
 
-      <b-table :data="attachments" hoverable mobile-cards>
-        <b-table-column v-slot="props" field="title" :label="$t('title')" :td-attrs="columnTdAttrs">
+      <o-table :data="attachments" hoverable mobile-cards>
+        <o-table-column v-slot="props" field="title" :label="$t('title')">
           {{ `${props.row.title}` }}
-        </b-table-column>
-
-        <b-table-column v-slot="props" field="originalName" :label="$t('name')" :td-attrs="columnTdAttrs">
+        </o-table-column>
+        <o-table-column v-slot="props" field="originalName" :label="$t('name')">
           {{ `${props.row.originalName}` }}
-        </b-table-column>
-        <b-table-column v-slot="props" field="id" :label="$t('download')" :td-attrs="columnTdAttrs">
-          <b-button tag="a" :href="`/api/attachments/${props.row.id}/file?access_token=${currentUser.token}`" :download="props.row.originalName">
-            <b-icon type="is-primary" icon="download"></b-icon>
-          </b-button>
-        </b-table-column>
-        <template v-slot:empty> {{ $t('noattachments') }}</template>
-      </b-table>
+        </o-table-column>
+        <o-table-column v-slot="props" field="id" :label="$t('download')">
+          <o-button
+            tag="a"
+            :href="`/api/attachments/${props.row.id}/file?access_token=${currentUser.token}`"
+            :download="props.row.originalName"
+          >
+            <o-icon variant="primary" icon="download"></o-icon>
+          </o-button>
+        </o-table-column>
+        <template #empty>{{ $t('noattachments') }}</template>
+      </o-table>
     </div>
     <div class="box">
       <div class="columns">
         <div class="column" :class="isMobile ? 'has-text-centered' : ''">
-          <h1 class="title">{{ $t('statistics') }}</h1></div
-        >
+          <h1 class="title">{{ $t('statistics') }}</h1>
+        </div>
         <div class="column">
           <div class="columns is-pulled-right is-medium">
             <div class="column">
-              <b-select v-model="mileageOption">
+              <o-select v-model="mileageOption">
                 <option v-for="option in mileageOptions" :key="option.value" :value="option.value">
                   {{ option.label }}
                 </option>
-              </b-select>
+              </o-select>
             </div>
             <div class="column">
-              <b-select v-model="dateRangeOption">
+              <o-select v-model="dateRangeOption">
                 <option v-for="option in dateRangeOptions" :key="option.value" :value="option.value">
                   {{ option.label }}
                 </option>
-              </b-select>
+              </o-select>
             </div>
           </div>
         </div>
       </div>
-      <MileageChart :vehicle="vehicle" :since="getStartDate()" :user="me" :height="300" :mileage-option="mileageOption" />
+      <MileageChart :vehicle="vehicle" :since="startDate" :user="me" :height="300" :mileage-option="mileageOption" />
     </div>
   </Layout>
 </template>

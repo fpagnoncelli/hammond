@@ -1,30 +1,41 @@
 <script>
 import axios from 'axios'
 import Layout from '@layouts/main.vue'
+import { canReload, markReload } from '@utils/reload-guard'
 import LoadingView from './_loading.vue'
 
+// Shown when a page's code could not be loaded. If the server is up, reload
+// once (new files after an upgrade); otherwise, or if that reload did not
+// help, show the timeout message.
 export default {
-  page: {
-    title: 'Page timeout',
-    meta: [
-      { name: 'description', content: 'The page timed out while loading.' },
-    ],
-  },
   components: { Layout, LoadingView },
   data() {
     return {
       offlineConfirmed: false,
     }
   },
-  beforeCreate() {
-    axios
-      .head('/api/ping')
-      .then(() => {
-        window.location.reload()
-      })
-      .catch(() => {
-        this.offlineConfirmed = true
-      })
+  head: {
+    title: 'Page timeout',
+    meta: [{ name: 'description', content: 'The page timed out while loading.' }],
+  },
+  async created() {
+    if (!canReload()) {
+      this.offlineConfirmed = true
+      return
+    }
+    try {
+      // The health check answers JSON; an HTML page means a proxy or the SPA
+      // fallback answered instead of the server.
+      const response = await axios.get('/api/health/live')
+      const type = String(response.headers?.['content-type'] || '')
+      if (!type.includes('application/json') || response.data?.status !== 'ok') {
+        throw new Error('server not reachable')
+      }
+      markReload()
+      window.location.reload()
+    } catch (e) {
+      this.offlineConfirmed = true
+    }
   },
 }
 </script>

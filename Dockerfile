@@ -10,13 +10,9 @@ COPY ./server .
 RUN go build -o ./app .
 
 FROM node:24-alpine AS build-stage
-# Vue CLI 4 / webpack 4 hash with MD4, which needs the legacy OpenSSL provider
-ENV NODE_OPTIONS=--openssl-legacy-provider
 WORKDIR /app
 COPY ./ui/package*.json ./
-RUN apk add --no-cache autoconf automake build-base nasm libc6-compat python3 py3-pip py3-setuptools make g++ libpng-dev zlib-dev pngquant
-
-RUN npm install
+RUN npm ci --no-audit --no-fund
 COPY ./ui .
 RUN npm run build
 

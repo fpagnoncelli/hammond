@@ -208,7 +208,7 @@
         "freshinstall": "Fresh Install",
         "freshinstalldesc": "If you want a fresh install of Hammond, press the following button.",
         "clarkson": {
-            "desc": "<p>You need to make sure that this deployment of Hammond can access the MySQL database used by Clarkson.</p><p>If that is not directly possible, you can make a copy of that database somewhere accessible from this instance.</p><p>Once that is done, enter the connection string to the MySQL instance in the following format.</p><p>All the users imported from Clarkson will have their username as their email in Clarkson database and pasword set to<span class='' style='font-weight:bold'>hammond</span></p><code>user:pass@tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
+            "desc": "<p>You need to make sure that this deployment of Hammond can access the MySQL database used by Clarkson.</p><p>If that is not directly possible, you can make a copy of that database somewhere accessible from this instance.</p><p>Once that is done, enter the connection string to the MySQL instance in the following format.</p><p>All the users imported from Clarkson will have their username as their email in Clarkson database and pasword set to<span class='' style='font-weight:bold'>hammond</span></p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
             "success": "We have successfully migrated the data from Clarkson. You will be redirected to the login screen shortly where you can login using your existing email and password : hammond"
         },
         "fresh": {
@@ -228,5 +228,13 @@
     "enable": "Enable",
     "disable": "Disable",
     "confirm": "Go Ahead",
-    "labelforfile": "Label for this file"
+    "labelforfile": "Label for this file",
+    "loginwith": "Log in with {provider}",
+    "oidcerror": {
+        "invalid_state": "The login session expired or is not valid, please try again.",
+        "not_registered": "No Hammond user matches this account. Ask an administrator to create it.",
+        "disabled": "This user is disabled.",
+        "email_not_verified": "The account email is not verified at the provider.",
+        "failed": "Logging in with the provider failed."
+    }
 }

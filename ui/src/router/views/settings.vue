@@ -1,15 +1,15 @@
 <script>
-import Layout from '@layouts/main.vue'
-import { mapState } from 'vuex'
-import store from '@state/store'
 import axios from 'axios'
+import { mapState } from 'pinia'
+import Layout from '@layouts/main.vue'
+import CurrencyAutocomplete from '@components/currencyAutocomplete.vue'
 import { availableLanguages } from '@src/i18n'
+import { useUtilsStore } from '@state/utils'
+import { useVehiclesStore } from '@state/vehicles'
+import { toastError, toastSuccess } from '@utils/notify'
 
 export default {
-  page: {
-    title: 'Settings',
-  },
-  components: { Layout },
+  components: { Layout, CurrencyAutocomplete },
   props: {
     user: {
       type: Object,
@@ -20,7 +20,7 @@ export default {
       required: true,
     },
   },
-  data: function() {
+  data() {
     return {
       settingsModel: {
         currency: this.me.currency,
@@ -30,6 +30,7 @@ export default {
       },
       availableLanguages,
       tryingToSave: false,
+      tryingToSavePass: false,
       changePassModel: {
         old: '',
         new: '',
@@ -38,28 +39,16 @@ export default {
       dateFormatMasters: ['dd/MM/yyyy', 'MM/dd/yyyy', 'yyyy/MM/dd'],
     }
   },
+  head: {
+    title: 'Settings',
+  },
   computed: {
-    ...mapState('vehicles', ['currencyMasters', 'distanceUnitMasters']),
+    ...mapState(useVehiclesStore, ['distanceUnitMasters']),
     passwordValid() {
       if (this.changePassModel.new === '' || this.changePassModel.renew === '') {
         return true
       }
-
       return this.changePassModel.new === this.changePassModel.renew
-    },
-    filteredCurrencyMasters() {
-      return this.currencyMasters.filter((option) => {
-        return (
-          option.namePlural
-            .toString()
-            .toLowerCase()
-            .indexOf(this.settingsModel.currency.toLowerCase()) >= 0 ||
-          option.code
-            .toString()
-            .toLowerCase()
-            .indexOf(this.settingsModel.currency.toLowerCase()) >= 0
-        )
-      })
     },
   },
   methods: {
@@ -74,30 +63,16 @@ export default {
           oldPassword: this.changePassModel.old,
           newPassword: this.changePassModel.new,
         })
-        .then((data) => {
-          this.$buefy.toast.open({
-            message: 'Password changed successfully. You will be logged out now.',
-            type: 'is-success',
-            duration: 3000,
-          })
-          this.$router
-            .push({ name: 'logout' })
-            .then((succ) => {
-              console.log(succ)
-            })
-            .catch((err) => console.log('error:', err))
+        .then(() => {
+          toastSuccess('Password changed successfully. You will be logged out now.')
+          this.$router.push({ name: 'logout' }).catch((err) => console.log('error:', err))
         })
         .catch((ex) => {
           let errorMessage = ex.message
           if (ex.response && ex.response.data?.errors?.changePassword) {
-            errorMessage = ex.response.data?.errors?.changePassword
+            errorMessage = ex.response.data.errors.changePassword
           }
-          this.$buefy.toast.open({
-            duration: 5000,
-            message: errorMessage,
-            position: 'is-bottom',
-            type: 'is-danger',
-          })
+          toastError(errorMessage)
         })
         .finally(() => {
           this.tryingToSavePass = false
@@ -105,22 +80,13 @@ export default {
     },
     saveSettings() {
       this.tryingToSave = true
-      store
-        .dispatch(`utils/saveUserSettings`, { settings: this.settingsModel })
-        .then((data) => {
-          this.$buefy.toast.open({
-            message: this.$t('settingssaved'),
-            type: 'is-success',
-            duration: 3000,
-          })
+      useUtilsStore()
+        .saveUserSettings({ settings: this.settingsModel })
+        .then(() => {
+          toastSuccess(this.$t('settingssaved'))
         })
         .catch((ex) => {
-          this.$buefy.toast.open({
-            duration: 5000,
-            message: ex,
-            position: 'is-bottom',
-            type: 'is-danger',
-          })
+          toastError(ex)
         })
         .finally(() => {
           this.tryingToSave = false
@@ -133,72 +99,61 @@ export default {
 <template>
   <Layout>
     <h1 class="title">{{ $t('yoursettings') }}</h1>
-    <div class="columns"
-      ><div class="column">
-        <form class="box " @submit.prevent="saveSettings">
+    <div class="columns">
+      <div class="column">
+        <form class="box" @submit.prevent="saveSettings">
           <h1 class="subtitle">
             {{ $t('settingdesc') }}
           </h1>
-          <b-field :label="$t('currency')">
-            <b-autocomplete
-              v-model="settingsModel.currency"
-              field="code"
-              :placeholder="$t('currency')"
-              :data="filteredCurrencyMasters"
-              :keep-first="true"
-              :open-on-focus="true"
-              required
-              @select="(option) => (selected = option)"
-            >
-              <template v-slot="props">{{ props.option.namePlural }} ({{ props.option.code }})</template>
-            </b-autocomplete>
-          </b-field>
-          <b-field :label="$t('distanceunit')">
-            <b-select v-model.number="settingsModel.distanceUnit" placeholder="Distance Unit" required expanded>
-              <option v-for="(option, key) in distanceUnitMasters" :key="key" :value="key">
+          <o-field :label="$t('currency')">
+            <CurrencyAutocomplete v-model="settingsModel.currency" :placeholder="$t('currency')" required />
+          </o-field>
+          <o-field :label="$t('distanceunit')">
+            <o-select v-model.number="settingsModel.distanceUnit" placeholder="Distance Unit" required expanded>
+              <option v-for="(option, key) in distanceUnitMasters" :key="key" :value="Number(key)">
                 {{ `${$t('unit.long.' + option.key)} (${$t('unit.short.' + option.key)})` }}
               </option>
-            </b-select>
-          </b-field>
-          <b-field :label="$t('dateformat')">
-            <b-select v-model.number="settingsModel.dateFormat" placeholder="Date Format" required expanded>
+            </o-select>
+          </o-field>
+          <o-field :label="$t('dateformat')">
+            <o-select v-model="settingsModel.dateFormat" placeholder="Date Format" required expanded>
               <option v-for="option in dateFormatMasters" :key="option" :value="option">
                 {{ `${option}` }}
               </option>
-            </b-select>
-          </b-field>
-          <b-field :label="$t('language')">
-            <b-select v-model="settingsModel.language" expanded>
+            </o-select>
+          </o-field>
+          <o-field :label="$t('language')">
+            <o-select v-model="settingsModel.language" expanded>
               <option value="">{{ $t('languageauto') }}</option>
               <option v-for="option in availableLanguages" :key="option.code" :value="option.code">
                 {{ option.name }}
               </option>
-            </b-select>
-          </b-field>
+            </o-select>
+          </o-field>
           <br />
-          <b-field>
-            <b-button tag="button" native-type="submit" :disabled="tryingToSave" type="is-primary" expanded> {{ $t('save') }} </b-button>
-          </b-field>
+          <o-field>
+            <o-button type="submit" :disabled="tryingToSave" variant="primary" expanded> {{ $t('save') }} </o-button>
+          </o-field>
         </form>
       </div>
       <div class="column">
         <form class="box" @submit.prevent="changePassword">
           <h1 class="subtitle">{{ $t('changepassword') }}</h1>
-          <b-field :label="$t('oldpassword')">
-            <b-input v-model="changePassModel.old" required minlength="6" password-reveal type="password"></b-input>
-          </b-field>
-          <b-field :label="$t('newpassword')">
-            <b-input v-model="changePassModel.new" required minlength="6" password-reveal type="password"></b-input>
-          </b-field>
-          <b-field :label="$t('repeatnewpassword')">
-            <b-input v-model="changePassModel.renew" required minlength="6" password-reveal type="password"></b-input>
-          </b-field>
+          <o-field :label="$t('oldpassword')">
+            <o-input v-model="changePassModel.old" required minlength="6" password-reveal type="password"></o-input>
+          </o-field>
+          <o-field :label="$t('newpassword')">
+            <o-input v-model="changePassModel.new" required minlength="6" password-reveal type="password"></o-input>
+          </o-field>
+          <o-field :label="$t('repeatnewpassword')">
+            <o-input v-model="changePassModel.renew" required minlength="6" password-reveal type="password"></o-input>
+          </o-field>
           <p v-if="!passwordValid" class="help is-danger">{{ $t('passworddontmatch') }}</p>
-          <b-field>
-            <b-button tag="button" native-type="submit" :disabled="!passwordValid" type="is-primary" expanded>
+          <o-field>
+            <o-button type="submit" :disabled="!passwordValid" variant="primary" expanded>
               {{ $t('changepassword') }}
-            </b-button>
-          </b-field>
+            </o-button>
+          </o-field>
         </form>
       </div>
     </div>
@@ -207,30 +162,38 @@ export default {
       <div class="twelve">
         <h3 class="title">{{ $t('moreinfo') }}</h3>
         <table class="table is-hoverable">
-          <tr>
-            <td>{{ $t('currentversion') }}</td>
-            <td>2022.07.06</td>
-          </tr>
-          <tr>
-            <td>Website</td>
-            <td><a href="https://github.com/alfhou/hammond" target="_blank">https://github.com/alfhou/hammond</a></td>
-          </tr>
-          <tr>
-            <td>{{ $t('foundabug') }}</td>
-            <td
-              ><a href="https://github.com/alfhou/hammond/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc" target="_blank" rel="noopener noreferrer"
-                >Report here</a
-              ></td
-            >
-          </tr>
-          <tr>
-            <td>{{ $t('featurerequest') }}</td>
-            <td
-              ><a href="https://github.com/alfhou/hammond/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc" target="_blank" rel="noopener noreferrer"
-                >Request here</a
-              ></td
-            >
-          </tr>
+          <tbody>
+            <tr>
+              <td>{{ $t('currentversion') }}</td>
+              <td>2022.07.06</td>
+            </tr>
+            <tr>
+              <td>Website</td>
+              <td><a href="https://github.com/alfhou/hammond" target="_blank">https://github.com/alfhou/hammond</a></td>
+            </tr>
+            <tr>
+              <td>{{ $t('foundabug') }}</td>
+              <td>
+                <a
+                  href="https://github.com/alfhou/hammond/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Report here</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>{{ $t('featurerequest') }}</td>
+              <td>
+                <a
+                  href="https://github.com/alfhou/hammond/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Request here</a
+                >
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>

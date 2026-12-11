@@ -1,24 +1,23 @@
 <script>
-import appConfig from '@src/app.config'
-import store from '@state/store'
+import appConfig from '@src/app.config.json'
+import { useUtilsStore } from '@state/utils'
 
 export default {
-  page: {
+  head: {
     // All subcomponent titles will be injected into this template.
     titleTemplate(title) {
-      title = typeof title === 'function' ? title(this.$store) : title
       return title ? `${title} | ${appConfig.title}` : appConfig.title
     },
   },
   created() {
     window.addEventListener('resize', this.onResize)
   },
-  destroyed() {
+  unmounted() {
     window.removeEventListener('resize', this.onResize)
   },
   methods: {
-    onResize(e) {
-      store.dispatch('utils/checkSize').then((isMobile) => {})
+    onResize() {
+      useUtilsStore().checkSize()
     },
   },
 }

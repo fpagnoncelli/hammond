@@ -2,7 +2,14 @@
 import Layout from '@layouts/main.vue'
 
 export default {
-  page() {
+  components: { Layout },
+  props: {
+    user: {
+      type: Object,
+      required: true,
+    },
+  },
+  head() {
     return {
       title: this.user.name,
       meta: [
@@ -12,13 +19,6 @@ export default {
         },
       ],
     }
-  },
-  components: { Layout },
-  props: {
-    user: {
-      type: Object,
-      required: true,
-    },
   },
 }
 </script>

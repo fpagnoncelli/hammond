@@ -1,18 +1,19 @@
 <script>
+import axios from 'axios'
+import { mapState } from 'pinia'
+import { format } from 'date-fns'
 import Layout from '@layouts/main.vue'
 import QuickEntryDisplay from '@components/quickEntryDisplay.vue'
-import store from '@state/store'
+import TextAutocomplete from '@components/textAutocomplete.vue'
+import { useAuthStore } from '@state/auth'
+import { useUsersStore } from '@state/users'
+import { useVehiclesStore } from '@state/vehicles'
+import { toastError, toastSuccess } from '@utils/notify'
 
-import { mapState } from 'vuex'
-import axios from 'axios'
-import { round } from 'lodash'
-import { format } from 'date-fns'
+const round2 = (n) => Math.round(n * 100) / 100
 
 export default {
-  page: {
-    title: 'Create Fillup',
-  },
-  components: { Layout, QuickEntryDisplay },
+  components: { Layout, QuickEntryDisplay, TextAutocomplete },
   props: {
     vehicle: {
       type: Object,
@@ -21,7 +22,7 @@ export default {
     fillup: {
       type: Object,
       required: false,
-      default: function() {
+      default() {
         return {}
       },
     },
@@ -32,7 +33,6 @@ export default {
       tryingToCreate: false,
       showMore: false,
       quickEntry: null,
-      myVehicles: [],
       users: [],
       fuelSubTypes: [],
       selectedVehicle: this.vehicle,
@@ -40,47 +40,45 @@ export default {
       processQuickEntry: false,
     }
   },
-
+  head: {
+    title: 'Create Fillup',
+  },
   computed: {
-    user() {
-      return store.state.auth.currentUser
+    ...mapState(useAuthStore, { user: 'currentUser' }),
+    ...mapState(useUsersStore, ['me']),
+    ...mapState(useVehiclesStore, ['fuelUnitMasters', 'fuelTypeMasters', 'vehicles']),
+    myVehicles() {
+      return this.vehicles
     },
-    ...mapState('users', ['me']),
-    ...mapState('vehicles', ['fuelUnitMasters', 'fuelTypeMasters', 'vehicles']),
-    filteredFuelSubtypes() {
-      if (!this.fillupModel.fuelSubType) {
-        return this.fuelSubTypes
-      }
-      return this.fuelSubTypes.filter((option) => {
-        return option.toLowerCase().indexOf(this.fillupModel.fuelSubType.toLowerCase()) >= 0
-      })
+    fuelSubTypeOptions() {
+      return this.fuelSubTypes.map((x) => ({ label: x, value: x }))
     },
   },
   watch: {
-    'fillupModel.fuelQuantity': function(old, newOne) {
-      this.fillupModel.totalAmount = round(this.fillupModel.fuelQuantity * this.fillupModel.perUnitPrice, 2)
+    'fillupModel.fuelQuantity'() {
+      this.fillupModel.totalAmount = round2(this.fillupModel.fuelQuantity * this.fillupModel.perUnitPrice)
     },
-    'fillupModel.perUnitPrice': function(old, newOne) {
-      this.fillupModel.totalAmount = round(this.fillupModel.fuelQuantity * this.fillupModel.perUnitPrice, 2)
+    'fillupModel.perUnitPrice'() {
+      this.fillupModel.totalAmount = round2(this.fillupModel.fuelQuantity * this.fillupModel.perUnitPrice)
     },
-    quickEntry: function(newOne, old) {
+    quickEntry(newOne, old) {
       if (old == null && newOne !== null) {
         this.processQuickEntry = true
       }
     },
   },
-  mounted() {
-    this.myVehicles = this.vehicles
-    this.selectedVehicle = this.vehicle
-    this.fetchVehicleUsers()
-    this.fetchVehicleFuelSubTypes()
+  created() {
     if (!this.fillup.id) {
       this.fillupModel = this.getEmptyFillup()
-      if (this.vehicle.fillups.length > 0) {
+      if (this.vehicle.fillups && this.vehicle.fillups.length > 0) {
         this.fillupModel.odoReading = this.vehicle.fillups[0].odoReading
       }
       this.fillupModel.userId = this.me.id
     }
+  },
+  mounted() {
+    this.fetchVehicleUsers()
+    this.fetchVehicleFuelSubTypes()
   },
   methods: {
     formatDate(date) {
@@ -88,18 +86,18 @@ export default {
       return format(date, finalFormat)
     },
     fetchVehicleUsers() {
-      store
-        .dispatch('vehicles/fetchUsersByVehicleId', { vehicleId: this.selectedVehicle.id })
+      useVehiclesStore()
+        .fetchUsersByVehicleId({ vehicleId: this.selectedVehicle.id })
         .then((data) => {
           this.users = data
         })
         .catch((err) => console.log(err))
     },
     fetchVehicleFuelSubTypes() {
-      store
-        .dispatch('vehicles/fetchFuelSubtypesByVehicleId', { vehicleId: this.selectedVehicle.id })
+      useVehiclesStore()
+        .fetchFuelSubtypesByVehicleId({ vehicleId: this.selectedVehicle.id })
         .then((data) => {
-          this.fuelSubTypes = data
+          this.fuelSubTypes = data || []
         })
         .catch((err) => console.log(err))
     },
@@ -120,63 +118,33 @@ export default {
         fuelSubType: '',
       }
     },
-    async createFillup() {
-      this.tryingToCreate = true
-      this.fillupModel.vehicleId = this.selectedVehicle.id
-      //  this.fillupModel.userId = this.me.id
-      if (this.fillup.id) {
-        axios
-          .put(`/api/vehicles/${this.selectedVehicle.id}/fillups/${this.fillup.id}`, this.fillupModel)
-          .then((data) => {
-            this.$buefy.toast.open({
-              message: this.$t('fillupsavedsuccessfully'),
-              type: 'is-success',
-              duration: 3000,
-            })
-            this.fillupModel = this.getEmptyFillup()
-            if (this.processQuickEntry) {
-              store.dispatch('vehicles/setQuickEntryAsProcessed', { id: this.quickEntry.id }).then((data) => {
-                this.quickEntry = null
-              })
-            }
-          })
-          .catch((ex) => {
-            this.$buefy.toast.open({
-              duration: 5000,
-              message: ex,
-              position: 'is-bottom',
-              type: 'is-danger',
-            })
-          })
-          .finally(() => {
-            this.tryingToCreate = false
-          })
-      } else {
-        axios
-          .post(`/api/vehicles/${this.selectedVehicle.id}/fillups`, this.fillupModel)
-          .then((data) => {
-            this.$buefy.toast.open({
-              message: this.$t('fillupsavedsuccessfully'),
-              type: 'is-success',
-              duration: 3000,
-            })
-            this.fillupModel = this.getEmptyFillup()
-            if (this.processQuickEntry) {
-              store.dispatch('vehicles/setQuickEntryAsProcessed', { id: this.quickEntry.id }).then((data) => {})
-            }
-          })
-          .catch((ex) => {
-            this.$buefy.toast.open({
-              duration: 5000,
-              message: ex,
-              position: 'is-bottom',
-              type: 'is-danger',
-            })
-          })
-          .finally(() => {
-            this.tryingToCreate = false
+    markQuickEntryProcessed() {
+      if (this.processQuickEntry && this.quickEntry) {
+        useVehiclesStore()
+          .setQuickEntryAsProcessed({ id: this.quickEntry.id })
+          .then(() => {
+            this.quickEntry = null
           })
       }
+    },
+    createFillup() {
+      this.tryingToCreate = true
+      this.fillupModel.vehicleId = this.selectedVehicle.id
+      const request = this.fillup.id
+        ? axios.put(`/api/vehicles/${this.selectedVehicle.id}/fillups/${this.fillup.id}`, this.fillupModel)
+        : axios.post(`/api/vehicles/${this.selectedVehicle.id}/fillups`, this.fillupModel)
+      request
+        .then(() => {
+          toastSuccess(this.$t('fillupsavedsuccessfully'))
+          this.fillupModel = this.getEmptyFillup()
+          this.markQuickEntryProcessed()
+        })
+        .catch((ex) => {
+          toastError(ex)
+        })
+        .finally(() => {
+          this.tryingToCreate = false
+        })
     },
   },
 }
@@ -188,7 +156,11 @@ export default {
       <div class="column is-two-thirds">
         <h1 class="title">{{ $t('createfillup') }}</h1>
         <h1 class="subtitle">
-          {{ [selectedVehicle.nickname, selectedVehicle.registration, selectedVehicle.make, selectedVehicle.model].join(' | ') }}
+          {{
+            [selectedVehicle.nickname, selectedVehicle.registration, selectedVehicle.make, selectedVehicle.model].join(
+              ' | '
+            )
+          }}
         </h1>
       </div>
       <div class="column is-one-thirds">
@@ -196,103 +168,111 @@ export default {
       </div>
     </div>
     <form class="" @submit.prevent="createFillup">
-      <b-field :label="$t('selectvehicle')">
-        <b-select v-model="selectedVehicle" :placeholder="$t('vehicle')" required expanded :disabled="fillup.id">
+      <o-field :label="$t('selectvehicle')">
+        <o-select v-model="selectedVehicle" :placeholder="$t('vehicle')" required expanded :disabled="!!fillup.id">
           <option v-for="option in myVehicles" :key="option.id" :value="option">
             {{ option.nickname }}
           </option>
-        </b-select>
-      </b-field>
-      <b-field :label="$t('expenseby')">
-        <b-select v-model="fillupModel.userId" :placeholder="$t('user')" required expanded :disabled="fillup.id">
+        </o-select>
+      </o-field>
+      <o-field :label="$t('expenseby')">
+        <o-select v-model="fillupModel.userId" :placeholder="$t('user')" required expanded :disabled="!!fillup.id">
           <option v-for="option in users" :key="option.userId" :value="option.userId">
             {{ option.name }}
           </option>
-        </b-select>
-      </b-field>
-      <b-field :label="$t('fillupdate')">
-        <b-datepicker
+        </o-select>
+      </o-field>
+      <o-field :label="$t('fillupdate')">
+        <o-datepicker
           v-model="fillupModel.date"
-          :date-formatter="formatDate"
-          placeholder="this.$t('clicktoselect')"
+          :formatter="formatDate"
+          :placeholder="$t('clicktoselect')"
           icon="calendar"
-          trap-focus
           :max-date="new Date()"
+          expanded
         >
-        </b-datepicker>
-      </b-field>
-      <b-field :label="$t('fuelsubtype')">
-        <b-autocomplete
+        </o-datepicker>
+      </o-field>
+      <o-field :label="$t('fuelsubtype')">
+        <TextAutocomplete
           v-model="fillupModel.fuelSubType"
-          :data="filteredFuelSubtypes"
+          :options="fuelSubTypeOptions"
           placeholder="Octane etc."
           clearable
           autofocus
-          @select="(option) => (fillupModel.fuelSubType = option)"
-        >
-        </b-autocomplete>
-      </b-field>
-      <b-field :label="$t('quantity') + `*`" addons>
-        <b-input v-model.number="fillupModel.fuelQuantity" type="number" step=".001" min="0" expanded required></b-input>
-        <b-select v-model="fillupModel.fuelUnit" :placeholder="$t('fuelunit')" required>
-          <option v-for="(option, key) in fuelUnitMasters" :key="key" :value="key">
+        />
+      </o-field>
+      <o-field :label="$t('quantity') + `*`" addons>
+        <o-input
+          v-model.number="fillupModel.fuelQuantity"
+          type="number"
+          step=".001"
+          min="0"
+          expanded
+          required
+        ></o-input>
+        <o-select v-model="fillupModel.fuelUnit" :placeholder="$t('fuelunit')" required>
+          <option v-for="(option, key) in fuelUnitMasters" :key="key" :value="Number(key)">
             {{ $t('unit.long.' + option.key) }}
           </option>
-        </b-select>
-      </b-field>
-      <b-field :label="$t('per', { '0': $t('price'), '1': $t('unit.short.' + vehicle.fuelUnitDetail.key) })"
-        ><p class="control">
-          <span class="button is-static">{{ me.currency }}</span>
-        </p>
-        <b-input v-model.number="fillupModel.perUnitPrice" type="number" min="0" step=".001" expanded required></b-input>
-      </b-field>
-      <b-field :label="$t('totalamountpaid')">
+        </o-select>
+      </o-field>
+      <o-field :label="$t('per', [$t('price'), $t('unit.short.' + vehicle.fuelUnitDetail.key)])" addons>
         <p class="control">
           <span class="button is-static">{{ me.currency }}</span>
         </p>
-        <b-input v-model.number="fillupModel.totalAmount" type="number" min="0" step=".001" expanded required></b-input>
-      </b-field>
-      <b-field :label="$t('odometer')">
+        <o-input
+          v-model.number="fillupModel.perUnitPrice"
+          type="number"
+          min="0"
+          step=".001"
+          expanded
+          required
+        ></o-input>
+      </o-field>
+      <o-field :label="$t('totalamountpaid')" addons>
+        <p class="control">
+          <span class="button is-static">{{ me.currency }}</span>
+        </p>
+        <o-input v-model.number="fillupModel.totalAmount" type="number" min="0" step=".001" expanded required></o-input>
+      </o-field>
+      <o-field :label="$t('odometer')" addons>
         <p class="control">
           <span class="button is-static">{{ $t('unit.short.' + me.distanceUnitDetail.key) }}</span>
         </p>
-        <b-input v-model.number="fillupModel.odoReading" type="number" min="0" expanded required></b-input>
-      </b-field>
-      <b-field>
-        <b-checkbox v-model="fillupModel.isTankFull">{{ $t('getafulltank') }}</b-checkbox>
-      </b-field>
-      <b-field>
-        <b-checkbox v-model="fillupModel.hasMissedFillup">{{ $t('missfillupbefore') }}</b-checkbox>
-      </b-field>
-      <b-field>
-        <b-switch v-model="showMore">{{ $t('fillmoredetails') }}</b-switch>
-      </b-field>
+        <o-input v-model.number="fillupModel.odoReading" type="number" min="0" expanded required></o-input>
+      </o-field>
+      <o-field>
+        <o-checkbox v-model="fillupModel.isTankFull">{{ $t('getafulltank') }}</o-checkbox>
+      </o-field>
+      <o-field>
+        <o-checkbox v-model="fillupModel.hasMissedFillup">{{ $t('missfillupbefore') }}</o-checkbox>
+      </o-field>
+      <o-field>
+        <o-switch v-model="showMore">{{ $t('fillmoredetails') }}</o-switch>
+      </o-field>
       <fieldset v-if="showMore">
-        <b-field :label="$t('fillingstation')">
-          <b-input v-model="fillupModel.fillingStation" type="text" expanded></b-input>
-        </b-field>
-        <b-field :label="$t('comments')">
-          <b-input v-model="fillupModel.comments" type="textarea" expanded></b-input>
-        </b-field>
+        <o-field :label="$t('fillingstation')">
+          <o-input v-model="fillupModel.fillingStation" type="text" expanded></o-input>
+        </o-field>
+        <o-field :label="$t('comments')">
+          <o-input v-model="fillupModel.comments" type="textarea" expanded></o-input>
+        </o-field>
       </fieldset>
-      <b-field>
-        <b-switch v-if="quickEntry" v-model="processQuickEntry">{{ $t('markquickentryprocessed') }}</b-switch>
-      </b-field>
+      <o-field>
+        <o-switch v-if="quickEntry" v-model="processQuickEntry">{{ $t('markquickentryprocessed') }}</o-switch>
+      </o-field>
       <br />
-      <b-field>
-        <b-button
-          tag="button"
-          native-type="submit"
+      <o-field>
+        <o-button
+          type="submit"
           :disabled="tryingToCreate"
-          type="is-primary"
-          :value="$t('save')"
+          variant="primary"
           :label="$t('createfillup')"
           expanded
         />
-        <p v-if="authError">
-          There was an error logging in to your account.
-        </p>
-      </b-field>
+        <p v-if="authError">There was an error logging in to your account.</p>
+      </o-field>
     </form>
   </Layout>
 </template>

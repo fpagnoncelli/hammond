@@ -1,0 +1,64 @@
+// Bulma + the Oruga Bulma theme, with Buefy's default primary colour so the
+// app keeps the look it had with Buefy.
+@use '@oruga-ui/theme-bulma/scss/theme-build.scss' with (
+  $primary: #7957d5,
+  // Bulma 0.9's system font stack (Bulma 1 puts Inter first).
+  $family-primary: 'BlinkMacSystemFont, -apple-system, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", "Helvetica", "Arial", sans-serif'
+);
+
+// Toasts (programmatic notifications) look like Buefy's toasts.
+.toast-notification {
+  margin: 0.5em 0;
+  padding: 0.75em 1.5em;
+  border-radius: 2em;
+  text-align: center;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 12%), 0 0 6px rgb(0 0 0 / 4%);
+  pointer-events: auto;
+}
+
+// In-page notifications span the content width, as Buefy's did
+// (Oruga's are inline-flex, which suits toasts).
+.notification[data-oruga='notification']:not(.toast) {
+  display: block;
+}
+
+// Buefy's inputs filled the field's width; Oruga's controls are inline-block.
+.field > .control[data-oruga] {
+  display: block;
+}
+
+.field > .autocomplete.control > .dropdown,
+.field > .autocomplete.control .dropdown-trigger {
+  width: 100%;
+}
+
+// <o-upload> inside a Bulma `.file` field: lay out button and file name like
+// Bulma's `.file-label` (Buefy put that class on the upload's root).
+.file > .upload.control {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.file-name-desktop {
+  max-width: 9em;
+}
+
+.file-name-mobile {
+  max-width: 12em;
+}
+
+// Route-change progress bar (replaces nprogress).
+#route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1031;
+  height: 2px;
+  background: #7957d5;
+  transition: width 0.3s ease, opacity 0.3s ease;
+  pointer-events: none;
+}
