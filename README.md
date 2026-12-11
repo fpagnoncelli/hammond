@@ -138,11 +138,33 @@ Follow the link below to get a guide on how to build hammond from source.
 
 [Build from source / Ubuntu Guide](docs/ubuntu-install.md)
 
+### Kubernetes
+
+Manifests for a single-replica deployment are in [`deploy/kubernetes`](deploy/kubernetes):
+
+```sh
+kubectl create namespace hammond
+kubectl apply -k deploy/kubernetes -n hammond
+```
+
+Edit `deploy/kubernetes/ingress.yaml` (host, TLS) first. For SSO or a fixed `JWT_SECRET`, create the optional `hammond` Secret from `secret.example.yaml`.
+
+What they set up:
+- **One replica, `Recreate` strategy.** Hammond keeps its data in SQLite, so only one pod may open the database at a time. Running several replicas would need PostgreSQL and shared file storage, which Hammond does not support yet.
+- Two `ReadWriteOnce` volumes: `/config` (database, generated JWT secret) and `/assets` (attachments, photos).
+- Runs as UID 1000 with a read-only root filesystem, no capabilities and the `RuntimeDefault` seccomp profile.
+- Probes: `/api/health/live` (process up, no database access) and `/api/health/ready` (database reachable).
+- Hammond stops cleanly on `SIGTERM`, finishing requests in progress.
+- `DISABLE_BACKUPS=true`: back up the volumes with your cluster tooling (Velero, volume snapshots, …).
+
+The Docker image still runs as root by default, so existing installations keep working with volumes owned by root. To run it as non-root with Docker, give the user group 0 or make sure it owns the volumes, e.g. `docker run --user 1000:0 …`.
+
 ### Environment Variables
 
 | Name | Description                                                                                                                | Default |
 | ---- | -------------------------------------------------------------------------------------------------------------------------- | ------- |
 | JWT_SECRET | The secret used to sign login tokens. If it is not set (or still set to one of the old example values), Hammond generates a random secret on first start and keeps it in `/config/jwt_secret`. | (generated) |
+| DISABLE_BACKUPS | Set to `true` to turn off the built-in backup (a tarball of `/config` every 48 hours), e.g. when the volumes are backed up by other means | false |
 | PORT | Change the internal port of the application. If you change this you might have to change your docker configuration as well | (empty) |
 
 ### Single sign-on (OpenID Connect)

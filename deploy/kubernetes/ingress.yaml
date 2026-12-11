@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hammond
+  annotations:
+    # Photos and CSV imports can be larger than the nginx default (1m).
+    nginx.ingress.kubernetes.io/proxy-body-size: 20m
+spec:
+  rules:
+    - host: hammond.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hammond
+                port:
+                  name: http
+  # tls:
+  #   - hosts: [hammond.example.com]
+  #     secretName: hammond-tls

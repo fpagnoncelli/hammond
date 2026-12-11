@@ -1,0 +1,19 @@
+# Hammond on Kubernetes: a single replica with SQLite on a persistent volume.
+#   kubectl create namespace hammond
+#   kubectl apply -k deploy/kubernetes -n hammond
+# Edit ingress.yaml (host, TLS) and the image tag before applying. For SSO,
+# create the optional "hammond" Secret from secret.example.yaml first.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+labels:
+  - pairs:
+      app.kubernetes.io/name: hammond
+    includeSelectors: true
+resources:
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+images:
+  - name: ghcr.io/fpagnoncelli/hammond
+    newTag: latest
