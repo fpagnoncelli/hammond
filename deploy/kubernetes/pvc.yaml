@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hammond-config
+spec:
+  # SQLite database, JWT secret and backups. Must not be shared between pods.
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hammond-assets
+spec:
+  # Attachments and quick-entry photos.
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi

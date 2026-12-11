@@ -1,7 +1,9 @@
 package controllers
 
 import (
+	"io"
 	"io/ioutil"
+	"mime/multipart"
 	"net/http"
 	"os"
 
@@ -156,7 +158,7 @@ func saveUploadedFile(c *gin.Context, fileVariable string) (*db.Attachment, erro
 		return nil, err
 	}
 	filePath := service.GetFilePath(file.Filename)
-	if err := c.SaveUploadedFile(file, filePath); err != nil {
+	if err := writeUploadedFile(file, filePath); err != nil {
 		return nil, err
 	}
 
@@ -174,7 +176,7 @@ func saveMultipleUploadedFile(c *gin.Context, fileVariable string) ([]*db.Attach
 	var toReturn []*db.Attachment
 	for _, file := range files {
 		filePath := service.GetFilePath(file.Filename)
-		if err := c.SaveUploadedFile(file, filePath); err != nil {
+		if err := writeUploadedFile(file, filePath); err != nil {
 			return nil, err
 		}
 		attachment, err := service.CreateAttachment(filePath, file.Filename, file.Size, file.Header.Get("Content-Type"), c.MustGet("userId").(string))
@@ -185,4 +187,25 @@ func saveMultipleUploadedFile(c *gin.Context, fileVariable string) ([]*db.Attach
 		toReturn = append(toReturn, attachment)
 	}
 	return toReturn, nil
+}
+
+// writeUploadedFile stores an upload without touching the parent directory.
+// gin's SaveUploadedFile also chmods the directory, which fails when the
+// process does not own it (non-root containers, Kubernetes fsGroup volumes).
+func writeUploadedFile(file *multipart.FileHeader, dst string) error {
+	src, err := file.Open()
+	if err != nil {
+		return err
+	}
+	defer src.Close()
+	out, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o640)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, src); err != nil {
+		out.Close()
+		os.Remove(dst)
+		return err
+	}
+	return out.Close()
 }

@@ -1,9 +1,14 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"hammond/controllers"
@@ -25,10 +30,13 @@ func main() {
 	} else {
 		db.Migrate()
 	}
-	r := gin.Default()
+	r := gin.New()
+	r.Use(gin.LoggerWithConfig(gin.LoggerConfig{SkipPaths: []string{healthLivePath, healthReadyPath}}))
+	r.Use(gin.Recovery())
+	// Registered before setupSettings so probes never touch the settings table.
+	registerHealth(r)
 
 	r.Use(setupSettings())
-	r.Use(gin.Recovery())
 	r.Use(location.Default())
 	r.Use(static.Serve("/", static.LocalFile("./dist", true)))
 	r.NoRoute(func(c *gin.Context) {
@@ -44,6 +52,7 @@ func main() {
 	controllers.RegisterAnonController(router)
 	controllers.RegisterAnonMasterConroller(router)
 	controllers.RegisterSetupController(router)
+	controllers.RegisterOIDCController(router)
 
 	router.Use(controllers.AuthMiddleware(true))
 	controllers.RegisterUserController(router)
@@ -55,10 +64,47 @@ func main() {
 	controllers.RegisterReportsController(router)
 
 	go assetEnv()
-	go intiCron()
+	scheduler := intiCron()
 
-	r.Run(":3000") // listen and serve on 0.0.0.0:8080 (for windows "localhost:8080")
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "3000"
+	}
+	srv := &http.Server{
+		Addr:              ":" + port,
+		Handler:           r,
+		ReadHeaderTimeout: 10 * time.Second,
+	}
 
+	// Stop cleanly on SIGTERM (docker stop, Kubernetes) and Ctrl+C.
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	go func() {
+		log.Printf("Listening on %s", srv.Addr)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("server error: %v", err)
+		}
+	}()
+
+	<-ctx.Done()
+	log.Println("Shutting down...")
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		log.Printf("HTTP shutdown: %v", err)
+	}
+	if scheduler != nil {
+		if err := scheduler.Shutdown(); err != nil {
+			log.Printf("scheduler shutdown: %v", err)
+		}
+	}
+	if db.DB != nil {
+		if sqlDB, err := db.DB.DB(); err == nil {
+			sqlDB.Close()
+		}
+	}
+	log.Println("Stopped")
 }
 func setupSettings() gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -71,12 +117,15 @@ func setupSettings() gin.HandlerFunc {
 	}
 }
 
-func intiCron() {
-
+func intiCron() gocron.Scheduler {
+	if os.Getenv("DISABLE_BACKUPS") == "true" {
+		log.Println("Scheduled backups disabled (DISABLE_BACKUPS=true)")
+		return nil
+	}
 	scheduler, err := gocron.NewScheduler()
 	if err != nil {
 		log.Printf("cannot start scheduler: %v", err)
-		return
+		return nil
 	}
 	if _, err := scheduler.NewJob(
 		gocron.DurationJob(48*time.Hour),
@@ -87,9 +136,10 @@ func intiCron() {
 		}),
 	); err != nil {
 		log.Printf("cannot schedule backup: %v", err)
-		return
+		return scheduler
 	}
 	scheduler.Start()
+	return scheduler
 }
 
 func assetEnv() {

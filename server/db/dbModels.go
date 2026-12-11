@@ -20,6 +20,9 @@ type User struct {
 	Name         string       `json:"name"`
 	Vehicles     []Vehicle    `gorm:"many2many:user_vehicles;" json:"vehicles"`
 	IsDisabled   bool         `json:"isDisabled"`
+	// Set the first time the user logs in through OIDC; later logins match on these.
+	OidcIssuer  string `json:"-"`
+	OidcSubject string `json:"-" gorm:"index"`
 }
 
 func (b *User) MarshalJSON() ([]byte, error) {
