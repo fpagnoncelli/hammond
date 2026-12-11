@@ -85,6 +85,11 @@ export default [
     },
   },
   {
+    path: '/login/oidc',
+    name: 'login-oidc',
+    component: lazyLoadView(() => import('@views/oidcCallback.vue')),
+  },
+  {
     path: '/profile',
     name: 'profile',
     component: lazyLoadView(() => import('@views/profile.vue')),

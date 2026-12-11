@@ -33,6 +33,28 @@ export const useAuthStore = defineStore('auth', {
         return user
       })
     },
+    // Single sign-on settings; without the OIDC endpoint (older server), only
+    // the password login is offered.
+    fetchOidcConfig() {
+      return axios
+        .get('/api/auth/oidc/config')
+        .then((response) => ({
+          enabled: !!response.data.enabled,
+          providerName: response.data.providerName || '',
+          passwordLogin: response.data.passwordLogin !== false,
+        }))
+        .catch(() => ({ enabled: false, providerName: '', passwordLogin: true }))
+    },
+    // Trades the one-time code from the OIDC callback for the same session
+    // a password login returns.
+    logInWithOidcCode(code) {
+      return axios.post('/api/auth/oidc/exchange', { code }).then((response) => {
+        const user = response.data
+        this.setCurrentUser(user)
+        useVehiclesStore().fetchMasters()
+        return user
+      })
+    },
     // Logs out the current user.
     logOut() {
       this.setCurrentUser(null)
