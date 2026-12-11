@@ -92,6 +92,10 @@ func userLogin(c *gin.Context) {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 		return
 	}
+	if !service.GetOIDCConfig().PasswordLogin {
+		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("password login is disabled, use single sign-on")))
+		return
+	}
 	user, err := db.FindOneUser(&db.User{Email: strings.ToLower(loginRequest.Email)})
 
 	if err != nil {

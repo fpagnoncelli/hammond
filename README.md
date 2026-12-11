@@ -145,6 +145,39 @@ Follow the link below to get a guide on how to build hammond from source.
 | JWT_SECRET | The secret used to sign login tokens. If it is not set (or still set to one of the old example values), Hammond generates a random secret on first start and keeps it in `/config/jwt_secret`. | (generated) |
 | PORT | Change the internal port of the application. If you change this you might have to change your docker configuration as well | (empty) |
 
+### Single sign-on (OpenID Connect)
+
+Hammond can log users in through any OpenID Connect provider (Keycloak, Authentik, Authelia, …). It is off unless `OIDC_ISSUER` and `OIDC_CLIENT_ID` are set.
+
+| Name | Description | Default |
+| ---- | ----------- | ------- |
+| OIDC_ISSUER | Issuer URL, e.g. `https://sso.example.com/realms/home` for Keycloak. Must be reachable from the Hammond container and from users' browsers under the same URL. | (empty: SSO off) |
+| OIDC_CLIENT_ID | Client ID registered at the provider | (empty) |
+| OIDC_CLIENT_SECRET | Client secret (confidential client) | (empty) |
+| OIDC_PROVIDER_NAME | Shown on the login button ("Log in with …") | SSO |
+| OIDC_REDIRECT_URL | Callback URL. Set it when Hammond is behind a reverse proxy that does not send `X-Forwarded-Proto`/`X-Forwarded-Host`. | `<scheme>://<host>/api/auth/oidc/callback` |
+| OIDC_SCOPES | Extra scopes, space separated (`openid` is always added) | `profile email` |
+| OIDC_AUTO_REGISTER | Create a Hammond user (role USER) on first login when no user has that email | false |
+| OIDC_REQUIRE_VERIFIED_EMAIL | Only match or create users whose email is verified at the provider | true |
+| OIDC_DISABLE_PASSWORD_LOGIN | Hide the password form and reject password logins | false |
+
+How users are matched: the first time someone logs in, Hammond looks for a user with the same email and links it to the provider account (`iss` + `sub`). From then on that link is used, so changing the email at the provider does not lock anyone out, and a different provider account with the same email cannot take the user over. Hammond still runs its own first-run setup: create the admin there with the same email as your provider account.
+
+#### Keycloak
+
+1. In your realm, **Clients → Create client**: type *OpenID Connect*, a client ID (e.g. `hammond`), **Client authentication: On**, flow **Standard flow** only.
+2. **Valid redirect URIs**: `https://hammond.example.com/api/auth/oidc/callback`. **Web origins**: `https://hammond.example.com`.
+3. Copy the secret from the **Credentials** tab.
+4. Make sure your users have **Email verified** on (or set `OIDC_REQUIRE_VERIFIED_EMAIL=false` if you trust every email in the realm).
+
+```yaml
+    environment:
+      - OIDC_ISSUER=https://sso.example.com/realms/home
+      - OIDC_CLIENT_ID=hammond
+      - OIDC_CLIENT_SECRET=<secret from Keycloak>
+      - OIDC_PROVIDER_NAME=Keycloak
+```
+
 ### Setup
 
 When you open Hammond for the first time after a fresh install, you will be presented with the option to either import data from an existing Clarkson instance or setup a fresh instance.
