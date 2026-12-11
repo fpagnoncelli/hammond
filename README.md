@@ -114,21 +114,6 @@ services:
    docker-compose up -d
 ```
 
-### Install on Kubernetes
-
-You can install Hammond on Kubernetes by using Helm. The
-[Helm chart for Hammond](https://github.com/djjudas21/charts/tree/main/charts/hammond)
-is maintained by djjudas21.
-
-Check out the default [`values.yaml`](https://github.com/djjudas21/charts/blob/main/charts/hammond/values.yaml)
-to see what you can override.
-
-```console
-helm repo add djjudas21 https://djjudas21.github.io/charts/
-helm repo update djjudas21
-helm install djjudas21/hammond
-```
-
 ### Build from Source / Ubuntu Installation
 
 Although personally I feel that using the docker container is the best way of using 
@@ -138,7 +123,7 @@ Follow the link below to get a guide on how to build hammond from source.
 
 [Build from source / Ubuntu Guide](docs/ubuntu-install.md)
 
-### Kubernetes
+### Install on Kubernetes
 
 Manifests for a single-replica deployment are in [`deploy/kubernetes`](deploy/kubernetes):
 
@@ -257,7 +242,13 @@ Distributed under the AGPL-3.0 License. See `LICENSE` for more information.
 
 - [ ] More reports
 - [ ] Vehicle specific reminders (servicing etc)
-- [ ] Native installer for Windows/Linux/MacOS
+- [ ] Full Progressive Web App
+  - [ ] Installable on phone and desktop: web app manifest, icons (including maskable), theme colour, standalone mode
+  - [ ] Service worker that caches the app shell, so Hammond opens instantly and stays usable on a poor connection
+  - [ ] Offline fillups and expenses: entries made without a connection are queued and synced when back online
+  - [ ] Quick entries from the phone camera, and share target support (share a receipt photo to Hammond)
+  - [ ] Notifications for vehicle reminders (Web Push)
+  - [ ] Mobile-first layout for the most used screens (add fillup, quick entry)
 
 <!-- CONTACT -->
 
