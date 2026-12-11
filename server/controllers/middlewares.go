@@ -8,8 +8,8 @@ import (
 	"hammond/common"
 	"hammond/db"
 
-	"github.com/dgrijalva/jwt-go"
-	"github.com/dgrijalva/jwt-go/request"
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/golang-jwt/jwt/v5/request"
 	"github.com/gin-gonic/gin"
 )
 
