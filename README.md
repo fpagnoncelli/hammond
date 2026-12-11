@@ -242,7 +242,13 @@ Distributed under the AGPL-3.0 License. See `LICENSE` for more information.
 
 - [ ] More reports
 - [ ] Vehicle specific reminders (servicing etc)
-- [ ] Native installer for Windows/Linux/MacOS
+- [ ] Full Progressive Web App
+  - [ ] Installable on phone and desktop: web app manifest, icons (including maskable), theme colour, standalone mode
+  - [ ] Service worker that caches the app shell, so Hammond opens instantly and stays usable on a poor connection
+  - [ ] Offline fillups and expenses: entries made without a connection are queued and synced when back online
+  - [ ] Quick entries from the phone camera, and share target support (share a receipt photo to Hammond)
+  - [ ] Notifications for vehicle reminders (Web Push)
+  - [ ] Mobile-first layout for the most used screens (add fillup, quick entry)
 
 <!-- CONTACT -->
 
