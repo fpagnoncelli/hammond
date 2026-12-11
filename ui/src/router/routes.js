@@ -6,6 +6,7 @@ import { useVehiclesStore } from '@state/vehicles'
 import LoadingView from '@views/_loading.vue'
 import TimeoutView from '@views/_timeout.vue'
 import NotFoundView from '@views/_404.vue'
+import { clearReload } from '@utils/reload-guard'
 
 const notFound = { name: '404', query: { resource: 'User' } }
 const currentUserProps = () => ({ user: useAuthStore().currentUser || {} })
@@ -322,7 +323,12 @@ export default [
 // back to a timeout view in case the page fails to load.
 function lazyLoadView(loader) {
   const AsyncView = defineAsyncComponent({
-    loader,
+    // Once a page's code has loaded, the timeout view may reload again later.
+    loader: () =>
+      loader().then((module) => {
+        clearReload()
+        return module
+      }),
     // A component to use while the component is loading.
     loadingComponent: LoadingView,
     // Delay before showing the loading component.
