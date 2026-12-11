@@ -57,6 +57,12 @@ func udpateMySettings(c *gin.Context) {
 			c.JSON(http.StatusUnprocessableEntity, common.NewError("udpateMySettings", err))
 			return
 		}
+		if model.Language != nil {
+			if err := service.UpdateUserLanguage(c.MustGet("userId").(string), *model.Language); err != nil {
+				c.JSON(http.StatusUnprocessableEntity, common.NewError("udpateMySettings", err))
+				return
+			}
+		}
 		c.JSON(http.StatusOK, gin.H{})
 	} else {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
