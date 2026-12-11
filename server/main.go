@@ -4,15 +4,16 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"time"
 
 	"hammond/controllers"
 	"hammond/db"
 	"hammond/service"
 
 	"github.com/gin-contrib/location"
-	"github.com/gin-gonic/contrib/static"
+	"github.com/gin-contrib/static"
 	"github.com/gin-gonic/gin"
-	"github.com/jasonlvhit/gocron"
+	"github.com/go-co-op/gocron/v2"
 	_ "github.com/joho/godotenv/autoload"
 )
 
@@ -72,9 +73,23 @@ func setupSettings() gin.HandlerFunc {
 
 func intiCron() {
 
-	//gocron.Every(uint64(checkFrequency)).Minutes().Do(service.DownloadMissingEpisodes)
-	gocron.Every(2).Days().Do(service.CreateBackup)
-	<-gocron.Start()
+	scheduler, err := gocron.NewScheduler()
+	if err != nil {
+		log.Printf("cannot start scheduler: %v", err)
+		return
+	}
+	if _, err := scheduler.NewJob(
+		gocron.DurationJob(48*time.Hour),
+		gocron.NewTask(func() {
+			if _, err := service.CreateBackup(); err != nil {
+				log.Printf("backup failed: %v", err)
+			}
+		}),
+	); err != nil {
+		log.Printf("cannot schedule backup: %v", err)
+		return
+	}
+	scheduler.Start()
 }
 
 func assetEnv() {
