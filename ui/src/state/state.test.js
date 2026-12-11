@@ -65,6 +65,32 @@ describe('auth store', () => {
     await expect(auth.validate()).resolves.toBeNull()
     expect(auth.currentUser).toBeNull()
   })
+
+  it('reads the OIDC settings, and falls back to password login without them', async () => {
+    const auth = useAuthStore()
+    axios.get.mockResolvedValueOnce({ data: { enabled: true, providerName: 'Keycloak', passwordLogin: false } })
+    await expect(auth.fetchOidcConfig()).resolves.toEqual({
+      enabled: true,
+      providerName: 'Keycloak',
+      passwordLogin: false,
+    })
+    expect(axios.get).toHaveBeenCalledWith('/api/auth/oidc/config')
+
+    axios.get.mockRejectedValueOnce(Object.assign(new Error('404'), { response: { status: 404 } }))
+    await expect(auth.fetchOidcConfig()).resolves.toEqual({ enabled: false, providerName: '', passwordLogin: true })
+  })
+
+  it('exchanges the OIDC code for a session stored like a password login', async () => {
+    const user = { name: 'Ann', email: 'ann@example.test', token: 'tok', refreshToken: 'r', role: 'USER' }
+    axios.post.mockResolvedValueOnce({ data: user })
+    axios.get.mockResolvedValueOnce({ data: {} })
+    const auth = useAuthStore()
+    await expect(auth.logInWithOidcCode('one-time')).resolves.toEqual(user)
+    expect(axios.post).toHaveBeenCalledWith('/api/auth/oidc/exchange', { code: 'one-time' })
+    expect(auth.currentUser).toEqual(user)
+    expect(axios.defaults.headers.common.Authorization).toBe('tok')
+    expect(JSON.parse(window.localStorage.getItem('auth.currentUser'))).toEqual(user)
+  })
 })
 
 describe('users store', () => {

@@ -228,5 +228,13 @@
     "enable": "Enable",
     "disable": "Disable",
     "confirm": "Go Ahead",
-    "labelforfile": "Label for this file"
+    "labelforfile": "Label for this file",
+    "loginwith": "Log in with {provider}",
+    "oidcerror": {
+        "invalid_state": "The login session expired or is not valid, please try again.",
+        "not_registered": "No Hammond user matches this account. Ask an administrator to create it.",
+        "disabled": "This user is disabled.",
+        "email_not_verified": "The account email is not verified at the provider.",
+        "failed": "Logging in with the provider failed."
+    }
 }

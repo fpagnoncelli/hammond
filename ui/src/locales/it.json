@@ -228,5 +228,13 @@
     "enable": "Attiva",
     "disable": "Disattiva",
     "confirm": "Procedi",
-    "labelforfile": "Etichetta per questo file"
+    "labelforfile": "Etichetta per questo file",
+    "loginwith": "Accedi con {provider}",
+    "oidcerror": {
+        "invalid_state": "Sessione di accesso scaduta o non valida, riprova.",
+        "not_registered": "Nessun utente Hammond corrisponde a questo account. Chiedi a un amministratore di crearlo.",
+        "disabled": "Questo utente è disattivato.",
+        "email_not_verified": "L'email dell'account non è verificata presso il provider.",
+        "failed": "Accesso con il provider non riuscito."
+    }
 }
