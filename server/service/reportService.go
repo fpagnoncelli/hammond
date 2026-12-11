@@ -9,83 +9,109 @@ import (
 	"hammond/models"
 )
 
+const imperialGallonInLitres = 4.54609
+
 func GetMileageByVehicleId(vehicleId string, since time.Time, mileageOption string) (mileage []models.MileageModel, err error) {
 	data, err := db.GetFillupsByVehicleIdSince(vehicleId, since)
 	if err != nil {
 		return nil, err
 	}
+	return computeMileage(*data, mileageOption), nil
+}
 
-	fillups := make([]db.Fillup, len(*data))
-	copy(fillups, *data)
-	sort.Slice(fillups, func(i, j int) bool {
-		return fillups[i].OdoReading > fillups[j].OdoReading
+// computeMileage returns one entry per fillup except the oldest, newest first.
+//
+// Mileage is measured from one full tank to the next: the fuel of every
+// fillup after the previous full tank (partial fillups included) divided by
+// the distance driven since then. Fillups that are not a full tank, or whose
+// range contains a missed fillup, get a mileage of 0.
+func computeMileage(data []db.Fillup, mileageOption string) []models.MileageModel {
+	fillups := make([]db.Fillup, len(data))
+	copy(fillups, data)
+	sort.SliceStable(fillups, func(i, j int) bool {
+		return fillups[i].OdoReading < fillups[j].OdoReading
 	})
 
-	var mileages []models.MileageModel
+	mileages := make([]models.MileageModel, 0, len(fillups))
+	lastFull := -1
+	var fuelSinceFull, costSinceFull float32
+	brokenSinceFull := false
 
-	for i := 0; i < len(fillups)-1; i++ {
-		last := i + 1
-
-		currentFillup := fillups[i]
-		lastFillup := fillups[last]
-
-		mileage := models.MileageModel{
-			Date:         currentFillup.Date,
-			VehicleID:    currentFillup.VehicleID,
-			FuelUnit:     currentFillup.FuelUnit,
-			FuelQuantity: currentFillup.FuelQuantity,
-			PerUnitPrice: currentFillup.PerUnitPrice,
-			OdoReading:   currentFillup.OdoReading,
-			Currency:     currentFillup.Currency,
-			DistanceUnit: currentFillup.DistanceUnit,
-			Mileage:      0,
-			CostPerMile:  0,
+	for i, f := range fillups {
+		fuelSinceFull += fuelQuantity(f, mileageOption)
+		costSinceFull += f.TotalAmount
+		if isTrue(f.HasMissedFillup) {
+			brokenSinceFull = true
 		}
 
-		if currentFillup.IsTankFull != nil && *currentFillup.IsTankFull && (currentFillup.HasMissedFillup == nil || !(*currentFillup.HasMissedFillup)) {
-			currentOdoReading := float32(currentFillup.OdoReading);
-			lastFillupOdoReading := float32(lastFillup.OdoReading);
-			currentFuelQuantity := float32(currentFillup.FuelQuantity);
-			// If miles per gallon option and distanceUnit is km, convert from km to miles 
-			// 	then check if fuel unit is litres. If it is, convert to gallons
-			if (mileageOption == "mpg" && mileage.DistanceUnit == db.KILOMETERS) {
-				currentOdoReading = common.KmToMiles(currentOdoReading);
-				lastFillupOdoReading = common.KmToMiles(lastFillupOdoReading);
-				if (mileage.FuelUnit == db.LITRE) {
-					currentFuelQuantity = common.LitreToGallon(currentFuelQuantity);
-				}
-			}
-
-			// If km_litre option or litre per 100km and distanceUnit is miles, convert from miles to km 
-			// 	then check if fuel unit is not litres. If it isn't, convert to litres
-
-			if ((mileageOption == "km_litre" || mileageOption == "litre_100km") && mileage.DistanceUnit == db.MILES) {
-				currentOdoReading = common.MilesToKm(currentOdoReading);
-				lastFillupOdoReading = common.MilesToKm(lastFillupOdoReading);
-
-				if (mileage.FuelUnit == db.US_GALLON) {
-					currentFuelQuantity = common.GallonToLitre(currentFuelQuantity);
-				}
-			} 
-
-			
-
-
-			distance := float32(currentOdoReading - lastFillupOdoReading);
-			if (mileageOption == "litre_100km") {
-				mileage.Mileage = currentFuelQuantity / distance * 100;
-			} else {
-				mileage.Mileage = distance / currentFuelQuantity;
-			}
-
-			mileage.CostPerMile = distance / currentFillup.TotalAmount;
-
+		entry := models.MileageModel{
+			Date:         f.Date,
+			VehicleID:    f.VehicleID,
+			FuelUnit:     f.FuelUnit,
+			FuelQuantity: f.FuelQuantity,
+			PerUnitPrice: f.PerUnitPrice,
+			OdoReading:   f.OdoReading,
+			Currency:     f.Currency,
+			DistanceUnit: f.DistanceUnit,
 		}
 
-		mileages = append(mileages, mileage)
+		if isTrue(f.IsTankFull) {
+			if lastFull >= 0 && !brokenSinceFull {
+				distance := odoReading(f, mileageOption) - odoReading(fillups[lastFull], mileageOption)
+				if distance > 0 && fuelSinceFull > 0 {
+					if mileageOption == "litre_100km" {
+						entry.Mileage = fuelSinceFull / distance * 100
+					} else {
+						entry.Mileage = distance / fuelSinceFull
+					}
+					entry.CostPerMile = costSinceFull / distance
+				}
+			}
+			lastFull = i
+			fuelSinceFull, costSinceFull = 0, 0
+			brokenSinceFull = false
+		}
+
+		if i > 0 {
+			mileages = append(mileages, entry)
+		}
 	}
-	if mileages == nil {
-		mileages = make([]models.MileageModel, 0)
+
+	// Newest first, as before.
+	for l, r := 0, len(mileages)-1; l < r; l, r = l+1, r-1 {
+		mileages[l], mileages[r] = mileages[r], mileages[l]
 	}
-	return mileages, nil
+	return mileages
+}
+
+func isTrue(b *bool) bool { return b != nil && *b }
+
+// odoReading converts the reading to miles for mpg and to km otherwise.
+func odoReading(f db.Fillup, mileageOption string) float32 {
+	odo := float32(f.OdoReading)
+	if mileageOption == "mpg" && f.DistanceUnit == db.KILOMETERS {
+		return common.KmToMiles(odo)
+	}
+	if mileageOption != "mpg" && f.DistanceUnit == db.MILES {
+		return common.MilesToKm(odo)
+	}
+	return odo
+}
+
+// fuelQuantity converts the quantity to gallons for mpg and to litres otherwise.
+func fuelQuantity(f db.Fillup, mileageOption string) float32 {
+	q := f.FuelQuantity
+	if mileageOption == "mpg" {
+		if f.FuelUnit == db.LITRE {
+			return common.LitreToGallon(q)
+		}
+		return q
+	}
+	switch f.FuelUnit {
+	case db.US_GALLON:
+		return common.GallonToLitre(q)
+	case db.GALLON:
+		return q * imperialGallonInLitres
+	}
+	return q
 }
