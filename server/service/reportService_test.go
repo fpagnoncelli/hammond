@@ -1,0 +1,99 @@
+package service
+
+import (
+	"math"
+	"testing"
+	"time"
+
+	"hammond/db"
+)
+
+func fill(odo int, litres float32, full, missed bool) db.Fillup {
+	return db.Fillup{
+		OdoReading:      odo,
+		FuelQuantity:    litres,
+		TotalAmount:     litres * 2,
+		FuelUnit:        db.LITRE,
+		DistanceUnit:    db.KILOMETERS,
+		IsTankFull:      &full,
+		HasMissedFillup: &missed,
+		Date:            time.Date(2026, 1, 1, 0, 0, odo, 0, time.UTC),
+	}
+}
+
+func near(a, b float32) bool { return math.Abs(float64(a-b)) < 0.001 }
+
+func TestComputeMileageFullToFull(t *testing.T) {
+	data := []db.Fillup{
+		fill(1000, 40, true, false),
+		fill(1300, 10, false, false), // partial
+		fill(1500, 20, true, false),  // 30 L over 500 km
+		fill(2000, 25, true, false),  // 25 L over 500 km
+	}
+	got := computeMileage(data, "litre_100km")
+	if len(got) != 3 {
+		t.Fatalf("expected 3 entries, got %d", len(got))
+	}
+	// newest first
+	if got[0].OdoReading != 2000 || !near(got[0].Mileage, 5) {
+		t.Errorf("2000: got odo %d mileage %v, want 5", got[0].OdoReading, got[0].Mileage)
+	}
+	if got[1].OdoReading != 1500 || !near(got[1].Mileage, 6) {
+		t.Errorf("1500: got %v, want 6 (partial fuel included)", got[1].Mileage)
+	}
+	if got[2].Mileage != 0 {
+		t.Errorf("partial fillup should have no mileage, got %v", got[2].Mileage)
+	}
+	if !near(got[1].CostPerMile, 60.0/500) {
+		t.Errorf("cost per km: got %v", got[1].CostPerMile)
+	}
+
+	kml := computeMileage(data, "km_litre")
+	if !near(kml[1].Mileage, 500.0/30) {
+		t.Errorf("km/l: got %v", kml[1].Mileage)
+	}
+}
+
+func TestComputeMileageMissedFillupBreaksRange(t *testing.T) {
+	data := []db.Fillup{
+		fill(1000, 40, true, false),
+		fill(1500, 30, true, true), // a fillup before this one is missing
+		fill(1900, 20, true, false),
+	}
+	got := computeMileage(data, "litre_100km")
+	if got[1].Mileage != 0 {
+		t.Errorf("range with missed fillup should be 0, got %v", got[1].Mileage)
+	}
+	if !near(got[0].Mileage, 5) {
+		t.Errorf("next range should be computed again, got %v", got[0].Mileage)
+	}
+}
+
+func TestComputeMileageNoDivideByZero(t *testing.T) {
+	data := []db.Fillup{
+		fill(1000, 40, true, false),
+		fill(1000, 10, true, false), // same odometer
+	}
+	got := computeMileage(data, "litre_100km")
+	if math.IsInf(float64(got[0].Mileage), 0) || math.IsNaN(float64(got[0].Mileage)) || got[0].Mileage != 0 {
+		t.Errorf("expected 0, got %v", got[0].Mileage)
+	}
+}
+
+func TestComputeMileageUnitConversion(t *testing.T) {
+	a := fill(1000, 10, true, false)
+	b := fill(1100, 4, true, false)
+	b.DistanceUnit, a.DistanceUnit = db.MILES, db.MILES
+	b.FuelUnit = db.US_GALLON
+	got := computeMileage([]db.Fillup{a, b}, "litre_100km")
+	want := float32(4*3.785412) / float32(100*1.609344) * 100
+	if !near(got[0].Mileage, want) {
+		t.Errorf("got %v want %v", got[0].Mileage, want)
+	}
+}
+
+func TestComputeMileageEmpty(t *testing.T) {
+	if got := computeMileage(nil, "mpg"); got == nil || len(got) != 0 {
+		t.Errorf("expected empty non-nil slice, got %#v", got)
+	}
+}
