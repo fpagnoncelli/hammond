@@ -16,7 +16,6 @@ import (
 	"hammond/service"
 
 	"github.com/gin-contrib/location"
-	"github.com/gin-contrib/static"
 	"github.com/gin-gonic/gin"
 	"github.com/go-co-op/gocron/v2"
 	_ "github.com/joho/godotenv/autoload"
@@ -38,11 +37,7 @@ func main() {
 
 	r.Use(setupSettings())
 	r.Use(location.Default())
-	r.Use(static.Serve("/", static.LocalFile("./dist", true)))
-	r.NoRoute(func(c *gin.Context) {
-		//fmt.'Println(c.Request.URL.Path)
-		c.File("dist/index.html")
-	})
+	registerFrontend(r, "./dist")
 	router := r.Group("/api")
 
 	dataPath := os.Getenv("DATA")
