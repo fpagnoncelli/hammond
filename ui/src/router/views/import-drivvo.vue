@@ -102,7 +102,7 @@ export default {
       ><b>PS:</b> If you have <em>'income'</em> and <em>'trips'</em> in your export, they will not be imported to
       Hammond. The fields <em>'Second fuel'</em> and <em>'Third fuel'</em> are are are also ignored as the use case for
       these is not understood by us. If you have a use case for this, please open a issue on
-      <a href="https://github.com/akhilrex/hammond/issues">issue tracker</a>
+      <a href="https://github.com/fpagnoncelli/hammond/issues">issue tracker</a>
     </p>
     <div class="section box">
       <div class="columns is-multiline">

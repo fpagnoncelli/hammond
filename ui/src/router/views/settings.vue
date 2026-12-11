@@ -22,6 +22,8 @@ export default {
   },
   data() {
     return {
+      // Set by the Docker build (VERSION build argument).
+      appVersion: import.meta.env.VITE_APP_VERSION || 'dev',
       settingsModel: {
         currency: this.me.currency,
         distanceUnit: this.me.distanceUnit,
@@ -165,17 +167,17 @@ export default {
           <tbody>
             <tr>
               <td>{{ $t('currentversion') }}</td>
-              <td>2022.07.06</td>
+              <td>{{ appVersion }}</td>
             </tr>
             <tr>
               <td>Website</td>
-              <td><a href="https://github.com/alfhou/hammond" target="_blank">https://github.com/alfhou/hammond</a></td>
+              <td><a href="https://github.com/fpagnoncelli/hammond" target="_blank">https://github.com/fpagnoncelli/hammond</a></td>
             </tr>
             <tr>
               <td>{{ $t('foundabug') }}</td>
               <td>
                 <a
-                  href="https://github.com/alfhou/hammond/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc"
+                  href="https://github.com/fpagnoncelli/hammond/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc"
                   target="_blank"
                   rel="noopener noreferrer"
                   >Report here</a
@@ -186,7 +188,7 @@ export default {
               <td>{{ $t('featurerequest') }}</td>
               <td>
                 <a
-                  href="https://github.com/alfhou/hammond/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc"
+                  href="https://github.com/fpagnoncelli/hammond/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc"
                   target="_blank"
                   rel="noopener noreferrer"
                   >Request here</a

@@ -9,11 +9,16 @@ RUN go mod download
 COPY ./server .
 RUN go build -o ./app .
 
-FROM node:24-alpine AS build-stage
+# The built UI is the same on every platform, so build it once on the native one
+# (Node 24 images also no longer exist for arm/v7).
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build-stage
 WORKDIR /app
 COPY ./ui/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY ./ui .
+# Shown in Settings; the release workflow passes the release version.
+ARG VERSION=dev
+ENV VITE_APP_VERSION=$VERSION
 RUN npm run build
 
 
