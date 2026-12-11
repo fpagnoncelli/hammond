@@ -44,6 +44,7 @@ func main() {
 	controllers.RegisterAnonController(router)
 	controllers.RegisterAnonMasterConroller(router)
 	controllers.RegisterSetupController(router)
+	controllers.RegisterOIDCController(router)
 
 	router.Use(controllers.AuthMiddleware(true))
 	controllers.RegisterUserController(router)
