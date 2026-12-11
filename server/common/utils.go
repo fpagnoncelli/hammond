@@ -4,7 +4,6 @@ package common
 import (
 	"fmt"
 	"math/rand"
-	"os"
 	"time"
 
 	"hammond/db"
@@ -63,14 +62,14 @@ func GenToken(id string, role db.Role) (string, string) {
 		"exp":  time.Now().Add(time.Hour * 24 * 3).Unix(),
 	}
 	// Sign and get the complete encoded token as a string
-	token, _ := jwt_token.SignedString([]byte(os.Getenv("JWT_SECRET")))
+	token, _ := jwt_token.SignedString(JWTSecret())
 
 	refreshToken := jwt.New(jwt.SigningMethodHS256)
 	rtClaims := refreshToken.Claims.(jwt.MapClaims)
 	rtClaims["id"] = id
 	rtClaims["exp"] = time.Now().Add(time.Hour * 24 * 20).Unix()
 
-	rt, _ := refreshToken.SignedString([]byte(os.Getenv("JWT_SECRET")))
+	rt, _ := refreshToken.SignedString(JWTSecret())
 
 	return token, rt
 }
