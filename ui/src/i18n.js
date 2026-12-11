@@ -16,10 +16,32 @@ function loadLocaleMessages () {
     return messages
   }
 
+const messages = loadLocaleMessages()
+const browserLocale = navigator.language.split('-')[0] || 'en'
+
 const i18n = new VueI18n({
-    locale: navigator.language.split('-')[0] || 'en',
+    locale: browserLocale,
     fallbackLocale: 'en',
-    messages: loadLocaleMessages()
+    messages,
 });
+
+function nativeName(code) {
+    try {
+        const name = new Intl.DisplayNames([code], { type: 'language' }).of(code)
+        return name.charAt(0).toLocaleUpperCase(code) + name.slice(1)
+    } catch (e) {
+        return code
+    }
+}
+
+// Languages that have a translation file, for the settings page.
+export const availableLanguages = Object.keys(messages)
+    .sort()
+    .map((code) => ({ code, name: nativeName(code) }))
+
+// Switch to the user's language, or back to the browser's when it is empty.
+export function applyUserLanguage(language) {
+    i18n.locale = language && messages[language] ? language : browserLocale
+}
 
 export default i18n;

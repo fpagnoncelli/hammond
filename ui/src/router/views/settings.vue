@@ -3,6 +3,7 @@ import Layout from '@layouts/main.vue'
 import { mapState } from 'vuex'
 import store from '@state/store'
 import axios from 'axios'
+import { availableLanguages } from '@src/i18n'
 
 export default {
   page: {
@@ -25,7 +26,9 @@ export default {
         currency: this.me.currency,
         distanceUnit: this.me.distanceUnit,
         dateFormat: this.me.dateFormat,
+        language: this.me.language || '',
       },
+      availableLanguages,
       tryingToSave: false,
       changePassModel: {
         old: '',
@@ -162,6 +165,14 @@ export default {
             <b-select v-model.number="settingsModel.dateFormat" placeholder="Date Format" required expanded>
               <option v-for="option in dateFormatMasters" :key="option" :value="option">
                 {{ `${option}` }}
+              </option>
+            </b-select>
+          </b-field>
+          <b-field :label="$t('language')">
+            <b-select v-model="settingsModel.language" expanded>
+              <option value="">{{ $t('languageauto') }}</option>
+              <option v-for="option in availableLanguages" :key="option.code" :value="option.code">
+                {{ option.name }}
               </option>
             </b-select>
           </b-field>
