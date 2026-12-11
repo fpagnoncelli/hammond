@@ -1,7 +1,8 @@
 <script>
-import store from '@state/store'
-import { sortBy } from 'lodash'
 import axios from 'axios'
+import { useUsersStore } from '@state/users'
+import { useVehiclesStore } from '@state/vehicles'
+import { confirmDialog, toastError, toastSuccess } from '@utils/notify'
 
 export default {
   props: {
@@ -10,76 +11,65 @@ export default {
       required: true,
     },
   },
-  data: function() {
+  emits: ['close'],
+  data() {
     return {
       models: [],
     }
   },
   mounted() {
-    store
-      .dispatch('users/users')
-      .then((allUsers) => {
-        store.dispatch('vehicles/fetchUsersByVehicleId', { vehicleId: this.vehicle.id }).then((data) => {
-          const arr = []
-          for (const user of allUsers) {
-            const toAdd = {
-              id: user.id,
-              name: user.name,
-              isShared: false,
-              isOwner: false,
-            }
-            for (const mappedUser of data) {
-              if (mappedUser.userId === user.id) {
-                toAdd.isShared = true
-                toAdd.isOwner = mappedUser.isOwner
+    useUsersStore()
+      .users()
+      .then((allUsers) =>
+        useVehiclesStore()
+          .fetchUsersByVehicleId({ vehicleId: this.vehicle.id })
+          .then((data) => {
+            const arr = (allUsers || []).map((user) => {
+              const mappedUser = data.find((x) => x.userId === user.id)
+              return {
+                id: user.id,
+                name: user.name,
+                isShared: !!mappedUser,
+                isOwner: mappedUser ? mappedUser.isOwner : false,
               }
-            }
-            arr.push(toAdd)
-          }
-          this.models = sortBy(arr, ['isOwner', 'name'])
-        })
-      })
+            })
+            // Same order as lodash sortBy(arr, ['isOwner', 'name']).
+            this.models = arr.sort((a, b) => a.isOwner - b.isOwner || (a.name > b.name) - (a.name < b.name))
+          })
+      )
       .catch((err) => console.log(err))
   },
   methods: {
-    changeShareStatus(model) {
-      var url = `/api/vehicles/${this.vehicle.id}/users/${model.id}`
+    changeShareStatus(model, isShared) {
+      model.isShared = isShared
+      const url = `/api/vehicles/${this.vehicle.id}/users/${model.id}`
       if (model.isShared) {
-        axios.post(url, {}).then((data) => {})
+        axios.post(url, {})
       } else {
-        axios.delete(url).then((data) => {})
+        axios.delete(url)
       }
     },
     transferVehicle(model) {
       if (!model.isShared) {
         return
       }
-      this.$buefy.dialog.confirm({
+      confirmDialog({
         title: this.$t('transfervehicle'),
         message: 'Are you sure you want to do this? You will lose ownership and all editing rights if you confirm.',
         cancelText: 'Cancel',
         confirmText: 'Go Ahead',
         onConfirm: () => {
-          var url = `/api/vehicles/${this.vehicle.id}/users/${model.id}/transfer`
+          const url = `/api/vehicles/${this.vehicle.id}/users/${model.id}/transfer`
           axios
             .post(url, {})
-            .then((data) => {
-              this.$buefy.toast.open({
-                message: 'Vehicle Transferred Successfully',
-                type: 'is-success',
-                duration: 3000,
-              })
+            .then(() => {
+              toastSuccess('Vehicle Transferred Successfully')
               setTimeout(() => {
-              this.$router.go()
-              }, 3000);
+                this.$router.go()
+              }, 3000)
             })
             .catch((ex) => {
-              this.$buefy.toast.open({
-                duration: 5000,
-                message: ex.message,
-                position: 'is-bottom',
-                type: 'is-danger',
-              })
+              toastError(ex.message)
             })
         },
       })
@@ -89,22 +79,33 @@ export default {
 </script>
 
 <template>
-  <div class="box" style="max-width:600px">
+  <div class="box" style="max-width: 600px">
     <h1 class="subtitle">{{ $t('share') }} {{ vehicle.nickname }}</h1>
     <section>
       <div v-for="model in models" :key="model.id" class="columns is-mobile">
         <div class="column is-one-third">
-          <b-field>
-            <b-switch v-model="model.isShared" :disabled="model.isOwner" @input="changeShareStatus(model)">
+          <o-field>
+            <o-switch
+              :model-value="model.isShared"
+              :disabled="model.isOwner"
+              @update:model-value="changeShareStatus(model, $event)"
+            >
               {{ model.name }}
-            </b-switch>
-          </b-field> </div
-        ><div class="column is-three-quarters">
-          <b-field>
-            <b-button v-if="model.isShared && !model.isOwner" type="is-primary is-small" @click="transferVehicle(model)">{{ $t('makeowner') }}</b-button>
-          </b-field></div
-        ></div
-      >
+            </o-switch>
+          </o-field>
+        </div>
+        <div class="column is-three-quarters">
+          <o-field>
+            <o-button
+              v-if="model.isShared && !model.isOwner"
+              variant="primary"
+              size="small"
+              @click="transferVehicle(model)"
+              >{{ $t('makeowner') }}</o-button
+            >
+          </o-field>
+        </div>
+      </div>
     </section>
   </div>
 </template>

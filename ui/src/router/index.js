@@ -1,135 +1,68 @@
-import Vue from 'vue'
-import VueRouter from 'vue-router'
-// https://github.com/declandewet/vue-meta
-import VueMeta from 'vue-meta'
-// Adds a loading bar at the top during page loads.
-import NProgress from 'nprogress/nprogress'
-import store from '@state/store'
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@state/auth'
+import * as progress from '@utils/progress'
 import routes from './routes'
 
-Vue.use(VueRouter)
-Vue.use(VueMeta, {
-  // The component option name that vue-meta looks for meta info on.
-  keyName: 'page',
-})
-
-const router = new VueRouter({
+const router = createRouter({
+  // Use the HTML5 history API (i.e. normal-looking routes).
+  history: createWebHistory(),
   routes,
-  // Use the HTML5 history API (i.e. normal-looking routes)
-  // instead of routes with hashes (e.g. example.com/#/about).
-  // This may require some server configuration in production:
-  // https://router.vuejs.org/en/essentials/history-mode.html#example-server-configurations
-  mode: 'history',
   // Simulate native-like scroll behavior when navigating to a new
   // route and using back/forward buttons.
   scrollBehavior(to, from, savedPosition) {
-    if (savedPosition) {
-      return savedPosition
-    } else {
-      return { x: 0, y: 0 }
-    }
+    return savedPosition || { left: 0, top: 0 }
   },
 })
 
 // Before each route evaluates...
-router.beforeEach((routeTo, routeFrom, next) => {
-  // If this isn't an initial page load...
-  if (routeFrom.name !== null) {
-    // Start the route progress bar.
-    NProgress.start()
+router.beforeEach(async (routeTo, routeFrom) => {
+  // If this isn't an initial page load, start the route progress bar.
+  if (routeFrom.name != null) {
+    progress.start()
   }
 
-  // Check if auth is required on this route
-  // (including nested routes).
+  // Check if auth is required on this route (including nested routes).
   const authRequired = routeTo.matched.some((route) => route.meta.authRequired)
+  if (!authRequired) return true
 
-  // If auth isn't required for the route, just continue.
-  if (!authRequired) return next()
+  const loginRoute = { name: 'login', query: { redirectFrom: routeTo.fullPath } }
+  const auth = useAuthStore()
+  // If auth is required and the user is NOT currently logged in, go to login.
+  if (!auth.loggedIn) return loginRoute
 
-  // If auth is required and the user is logged in...
-  if (store.getters['auth/loggedIn']) {
-    // Validate the local user token...
-    return store.dispatch('auth/validate').then((validUser) => {
-      // Then continue if the token still represents a valid user,
-      // otherwise redirect to login.
+  // Validate the local user token, which also refreshes it.
+  const validUser = await auth.validate()
+  if (!validUser) return loginRoute
 
-      if (!validUser) {
-        redirectToLogin()
-      }
-      const rolesRequired = routeTo.matched.some((route) => route.meta.roles)
-
-      if (!rolesRequired) {
-        return next()
-      }
-
-      const roles = routeTo.matched.find((route) => route.meta.roles).meta.roles
-
-      roles.some((x) => x === validUser.role) ? next() : redirectToHome()
-    })
+  const withRoles = routeTo.matched.find((route) => route.meta.roles)
+  if (withRoles && !withRoles.meta.roles.includes(validUser.role)) {
+    return { name: 'home', query: { redirectFrom: routeTo.fullPath } }
   }
-
-  // If auth is required and the user is NOT currently logged in,
-  // redirect to login.
-  redirectToLogin()
-
-  function redirectToLogin() {
-    // Pass the original route to the login component
-    next({ name: 'login', query: { redirectFrom: routeTo.fullPath } })
-  }
-  function redirectToHome() {
-    // Pass the original route to the login component
-    next({ name: 'home', query: { redirectFrom: routeTo.fullPath } })
-  }
+  return true
 })
 
-router.beforeResolve(async (routeTo, routeFrom, next) => {
-  // Create a `beforeResolve` hook, which fires whenever
-  // `beforeRouteEnter` and `beforeRouteUpdate` would. This
-  // allows us to ensure data is fetched even when params change,
-  // but the resolved route does not. We put it in `meta` to
-  // indicate that it's a hook we created, rather than part of
-  // Vue Router (yet?).
-  try {
-    // For each matched route...
-    for (const route of routeTo.matched) {
-      await new Promise((resolve, reject) => {
-        // If a `beforeResolve` hook is defined, call it with
-        // the same arguments as the `beforeEnter` hook.
-        if (route.meta && route.meta.beforeResolve) {
-          route.meta.beforeResolve(routeTo, routeFrom, (...args) => {
-            // If the user chose to redirect...
-            if (args.length) {
-              // If redirecting to the same route we're coming from...
-              if (routeFrom.name === args[0].name) {
-                // Complete the animation of the route progress bar.
-                NProgress.done()
-              }
-              // Complete the redirect.
-              next(...args)
-              reject(new Error('Redirected'))
-            } else {
-              resolve()
-            }
-          })
-        } else {
-          // Otherwise, continue resolving the route.
-          resolve()
+// Fires whenever beforeRouteEnter and beforeRouteUpdate would, so data is
+// fetched even when only the params change. Each route can define an async
+// `meta.beforeResolve(to, from)`; returning a route location redirects there.
+router.beforeResolve(async (routeTo, routeFrom) => {
+  for (const route of routeTo.matched) {
+    if (route.meta && route.meta.beforeResolve) {
+      const redirect = await route.meta.beforeResolve(routeTo, routeFrom)
+      if (redirect) {
+        // Redirecting to the route we're coming from: no new navigation follows.
+        if (routeFrom.name === redirect.name) {
+          progress.done()
         }
-      })
+        return redirect
+      }
     }
-    // If a `beforeResolve` hook chose to redirect, just return.
-  } catch (error) {
-    return
   }
-
-  // If we reach this point, continue resolving the route.
-  next()
+  return true
 })
 
-// When each route is finished evaluating...
-router.afterEach((routeTo, routeFrom) => {
-  // Complete the animation of the route progress bar.
-  NProgress.done()
+// When each route is finished evaluating, complete the progress bar.
+router.afterEach(() => {
+  progress.done()
 })
 
 export default router

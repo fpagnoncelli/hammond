@@ -1,30 +1,66 @@
 <script>
-import { Line } from 'vue-chartjs'
-
 import axios from 'axios'
-import { mapState } from 'vuex'
-import { string } from 'yargs'
+import { Line as LineChart } from 'vue-chartjs'
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  Colors,
+  Filler,
+  Legend,
+  LinearScale,
+  LineElement,
+  PointElement,
+  Tooltip,
+} from 'chart.js'
+
+ChartJS.register(CategoryScale, Colors, Filler, Legend, LinearScale, LineElement, PointElement, Tooltip)
+
+const mileageLabels = {
+  litre_100km: 'L/100km',
+  km_litre: 'km/L',
+  mpg: 'mpg',
+}
+
 export default {
-  extends: Line,
+  components: { LineChart },
   props: {
     vehicle: { type: Object, required: true },
-    since: { type: Date, default: '' },
+    since: { type: Date, default: null },
     user: { type: Object, required: true },
-    mileageOption: { type: string, default: 'litre_100km' },
+    mileageOption: { type: String, default: 'litre_100km' },
+    height: { type: Number, default: 400 },
   },
-  data: function() {
+  data() {
     return {
       chartData: [],
     }
   },
   computed: {
-    ...mapState('utils', ['isMobile']),
+    data() {
+      return {
+        labels: this.chartData.map((x) => x.date.substr(0, 10)),
+        datasets: [
+          {
+            stepped: true,
+            label: `Mileage (${mileageLabels[this.mileageOption] || ''})`,
+            fill: true,
+            data: this.chartData.map((x) => x.mileage),
+          },
+        ],
+      }
+    },
+    options() {
+      return { maintainAspectRatio: false }
+    },
   },
   watch: {
     since(newOne, old) {
-      if (newOne === old) {
+      if (newOne?.getTime() === old?.getTime()) {
         return
       }
+      this.fetchMileage()
+    },
+    mileageOption() {
       this.fetchMileage()
     },
   },
@@ -32,29 +68,6 @@ export default {
     this.fetchMileage()
   },
   methods: {
-    showChart() {
-      let mileageLabel = ''
-      switch (this.mileageOption) {
-        case 'litre_100km':
-          mileageLabel = 'L/100km'
-          break
-        case 'km_litre':
-          mileageLabel = 'km/L'
-          break
-        case 'mpg':
-          mileageLabel = 'mpg'
-          break
-      }
-
-      var labels = this.chartData.map((x) => x.date.substr(0, 10))
-      var dataset = {
-        steppedLine: true,
-        label: `Mileage (${mileageLabel})`,
-        fill: true,
-        data: this.chartData.map((x) => x.mileage),
-      }
-      this.renderChart({ labels, datasets: [dataset] }, { maintainAspectRatio: false })
-    },
     fetchMileage() {
       axios
         .get(`/api/vehicles/${this.vehicle.id}/mileage`, {
@@ -64,11 +77,16 @@ export default {
           },
         })
         .then((response) => {
-          this.chartData = response.data
-          this.showChart()
+          this.chartData = response.data || []
         })
         .catch((err) => console.log(err))
     },
   },
 }
 </script>
+
+<template>
+  <div :style="{ position: 'relative', height: `${height}px` }">
+    <LineChart :data="data" :options="options" />
+  </div>
+</template>

@@ -57,9 +57,9 @@ The project is written using Go for the backend and Vuejs for the front end.
 - [Go-Gin](https://github.com/gin-gonic/gin)
 - [GORM](https://github.com/go-gorm/gorm)
 - [SQLite](https://www.sqlite.org/index.html)
-- [VueJS](https://vuejs.org/)
-- [Vuex](https://vuex.vuejs.org/)
-- [Buefy](https://buefy.org/)
+- [Vue 3](https://vuejs.org/) with [Vite](https://vite.dev/)
+- [Pinia](https://pinia.vuejs.org/)
+- [Oruga](https://oruga-ui.com/) with its [Bulma](https://bulma.io/) theme
 
 ### Features
 
@@ -183,14 +183,14 @@ In the `server/` directory run the command `go run main.go`.
 After some initial
 setup, the server should be listening on at port `3000`.
 
-Next, open a new terminal. Navigate to the `ui/` directory and run `npm install`.
-This will install all the dependencies for the frontend.
+Next, open a new terminal. Navigate to the `ui/` directory and run `npm install`
+(Node.js 22.12 or newer). This will install all the dependencies for the frontend.
 After the command is done running, run `npm run dev`. After some output, the
-frontend should be accessible at `http://localhost:8080`.
+frontend should be accessible at `http://localhost:5173`; it forwards `/api` to
+the server on port 3000 (set `API_BASE_URL` to use another one).
+`npm test` runs the unit tests and `npm run lint` the linter.
 
-If you are sent straight to the login screen, try closing the page and opening
-it again. You should be greeted with a setup wizard the first time you run the
-project.
+You should be greeted with a setup wizard the first time you run the project.
 
 Now, simply follow the instructions in order to set up your fresh install.
 

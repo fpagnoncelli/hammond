@@ -1,0 +1,99 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import axios from 'axios'
+import { createPinia, setActivePinia } from 'pinia'
+import i18n from '@src/i18n'
+import { useAuthStore } from './auth'
+import { useUsersStore } from './users'
+import { useVehiclesStore } from './vehicles'
+
+vi.mock('axios', () => {
+  const instance = {
+    defaults: { headers: { common: {} } },
+    get: vi.fn(),
+    post: vi.fn(),
+    delete: vi.fn(),
+  }
+  return { default: instance }
+})
+
+beforeEach(() => {
+  window.localStorage.clear()
+  vi.resetAllMocks()
+  axios.defaults.headers.common = {}
+  setActivePinia(createPinia())
+})
+
+describe('auth store', () => {
+  it('stores the current user and sets the Authorization header', () => {
+    const auth = useAuthStore()
+    expect(auth.loggedIn).toBe(false)
+
+    auth.setCurrentUser({ token: 'some-token' })
+    expect(auth.loggedIn).toBe(true)
+    expect(axios.defaults.headers.common.Authorization).toBe('some-token')
+    expect(JSON.parse(window.localStorage.getItem('auth.currentUser'))).toEqual({ token: 'some-token' })
+
+    auth.setCurrentUser(null)
+    expect(axios.defaults.headers.common.Authorization).toBe('')
+  })
+
+  it('reads the user saved by the previous UI', () => {
+    window.localStorage.setItem('auth.currentUser', JSON.stringify({ token: 't', role: 'ADMIN' }))
+    window.localStorage.setItem('system.initialized', JSON.stringify({ initialized: true }))
+    setActivePinia(createPinia())
+    const auth = useAuthStore()
+    expect(auth.currentUser.role).toBe('ADMIN')
+    expect(auth.isInitialized).toBe(true)
+  })
+
+  it('logs in and loads the masters', async () => {
+    const user = { id: 1, token: 'tok', refreshToken: 'r' }
+    axios.post.mockResolvedValueOnce({ data: user })
+    axios.get.mockResolvedValueOnce({
+      data: { fuelUnits: [1], fuelTypes: [2], currencies: [{ code: 'EUR' }], distanceUnits: [3], roles: [4] },
+    })
+    const auth = useAuthStore()
+    await expect(auth.logIn({ username: 'a@b.c', password: 'pw' })).resolves.toEqual(user)
+    expect(axios.post).toHaveBeenCalledWith('/api/login', { email: 'a@b.c', password: 'pw' })
+    expect(axios.get).toHaveBeenCalledWith('/api/masters')
+  })
+
+  it('drops the user when the token cannot be refreshed', async () => {
+    const auth = useAuthStore()
+    auth.setCurrentUser({ token: 'old', refreshToken: 'r' })
+    axios.post.mockRejectedValueOnce(new Error('401'))
+    await expect(auth.validate()).resolves.toBeNull()
+    expect(auth.currentUser).toBeNull()
+  })
+})
+
+describe('users store', () => {
+  it('applies the language of /api/me', async () => {
+    axios.get.mockResolvedValueOnce({ data: { id: 1, language: 'it', currency: 'EUR' } })
+    const users = useUsersStore()
+    await users.fetchMe()
+    expect(users.me.currency).toBe('EUR')
+    expect(i18n.global.locale.value).toBe('it')
+
+    // Cached afterwards.
+    await users.fetchMe()
+    expect(axios.get).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('vehicles store', () => {
+  it('splits quick entries by processing state', () => {
+    const vehicles = useVehiclesStore()
+    vehicles.quickEntries = [{ id: 1, processDate: null }, { id: 2, processDate: '2024-01-01' }]
+    expect(vehicles.unprocessedQuickEntries.map((x) => x.id)).toEqual([1])
+    expect(vehicles.processedQuickEntries.map((x) => x.id)).toEqual([2])
+  })
+
+  it('caches vehicle stats', async () => {
+    axios.get.mockResolvedValueOnce({ data: [{ currency: 'EUR' }] })
+    const vehicles = useVehiclesStore()
+    await vehicles.fetchStatsByVehicleId({ vehicleId: 'v1' })
+    await vehicles.fetchStatsByVehicleId({ vehicleId: 'v1' })
+    expect(axios.get).toHaveBeenCalledTimes(1)
+  })
+})

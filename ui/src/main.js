@@ -1,7 +1,28 @@
-import Vue from 'vue'
-import Buefy from 'buefy'
-import router from '@router'
-import store from '@state/store'
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import { createHead, VueHeadMixin } from '@unhead/vue/client'
+import {
+  createOruga,
+  Autocomplete,
+  Button,
+  Checkbox,
+  Collapse,
+  Datepicker,
+  Dialog,
+  Field,
+  Icon,
+  Input,
+  Modal,
+  Notification,
+  Radio,
+  Select,
+  Switch,
+  Table,
+  Tag,
+  Tooltip,
+  Upload,
+} from '@oruga-ui/oruga-next'
+import { bulmaConfig } from '@oruga-ui/theme-bulma'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import {
   faCheck,
@@ -23,17 +44,22 @@ import {
   faShare,
   faUserFriends,
   faTimesCircle,
+  faCaretDown,
+  faCaretUp,
+  faChevronLeft,
+  faChevronRight,
+  faSync,
+  faUser,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import i18n from './i18n';
 
+import router from '@router'
+import { initStores } from '@state'
+import i18n from './i18n'
 import App from './app.vue'
+import BaseIcon from '@components/_base-icon.vue'
 
-// Globally register all `_base`-prefixed components
-import '@components/_globals'
-
-import 'buefy/dist/buefy.css'
-import 'nprogress/nprogress.css'
+import './design/main.scss'
 
 library.add(
   faCheck,
@@ -54,36 +80,58 @@ library.add(
   faTrash,
   faShare,
   faUserFriends,
-  faTimesCircle
-);
-Vue.component('VueFontawesome', FontAwesomeIcon)
+  faTimesCircle,
+  faCaretDown,
+  faCaretUp,
+  faChevronLeft,
+  faChevronRight,
+  faSync,
+  faUser
+)
 
-Vue.use(Buefy, {
-  defaultIconComponent: 'vue-fontawesome',
-  defaultIconPack: 'fas',
-})
+const oruga = createOruga(
+  {
+    ...bulmaConfig,
+    iconComponent: 'vue-fontawesome',
+    iconPack: 'fas',
+  },
+  [
+    Autocomplete,
+    Button,
+    Checkbox,
+    Collapse,
+    Datepicker,
+    Dialog,
+    Field,
+    Icon,
+    Input,
+    Modal,
+    Notification,
+    Radio,
+    Select,
+    Switch,
+    Table,
+    Tag,
+    Tooltip,
+    Upload,
+  ]
+)
 
-// Don't warn about using the dev version of Vue in development.
-Vue.config.productionTip = process.env.NODE_ENV === 'production'
+const app = createApp(App)
 
-// If running inside Cypress...
-if (process.env.VUE_APP_TEST === 'e2e') {
-  // Ensure tests fail when Vue emits an error.
-  Vue.config.errorHandler = window.Cypress.cy.onUncaughtException
-}
+app.component('VueFontawesome', FontAwesomeIcon)
+app.component('BaseIcon', BaseIcon)
 
-const app = new Vue({
-  router,
-  store,
+// Components declare their <title> and meta tags in a `head` option.
+app.mixin(VueHeadMixin)
 
-  render: (h) => h(App),
-  i18n,
-}).$mount('#app')
+app.use(createPinia())
+app.use(createHead())
+app.use(i18n)
+app.use(oruga)
 
-// If running e2e tests...
-if (process.env.VUE_APP_TEST === 'e2e') {
-  // Attach the app to the window, which can be useful
-  // for manually setting state in Cypress commands
-  // such as `cy.logIn()`.
-  window.__app__ = app
-}
+// Run every store's `init` action before the router resolves the first route.
+initStores()
+
+app.use(router)
+app.mount('#app')

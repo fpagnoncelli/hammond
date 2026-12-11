@@ -1,13 +1,12 @@
 <script>
-import Layout from '@layouts/main.vue'
-import { mapState } from 'vuex'
 import axios from 'axios'
+import { mapState } from 'pinia'
+import Layout from '@layouts/main.vue'
+import { useUtilsStore } from '@state/utils'
+import { useVehiclesStore } from '@state/vehicles'
+import { toastError, toastSuccess } from '@utils/notify'
 
 export default {
-  page: {
-    title: 'Import Drivvo',
-    meta: [{ name: 'description', content: 'The Import Drivvo page.' }],
-  },
   components: { Layout },
   props: {
     user: {
@@ -15,68 +14,51 @@ export default {
       required: true,
     },
   },
-  data: function() {
+  data() {
     return {
-      myVehicles: [],
       file: null,
-      selectedVehicle: null,
+      selectedVehicle: undefined,
       tryingToCreate: false,
       errors: [],
       importLocation: true,
     }
   },
-  computed: {
-    ...mapState('utils', ['isMobile']),
-    ...mapState('vehicles', ['vehicles']),
-    uploadButtonLabel() {
-      if (this.isMobile) {
-        if (this.file == null) {
-          return 'Choose Photo'
-        } else {
-          return ''
-        }
-      } else {
-        if (this.file == null) {
-          return 'Choose CSV'
-        } else {
-          return ''
-        }
-      }
-    },
+  head: {
+    title: 'Import Drivvo',
+    meta: [{ name: 'description', content: 'The Import Drivvo page.' }],
   },
-  mounted() {
-    this.myVehicles = this.vehicles
+  computed: {
+    ...mapState(useUtilsStore, ['isMobile']),
+    ...mapState(useVehiclesStore, ['vehicles']),
+    myVehicles() {
+      return this.vehicles
+    },
+    uploadButtonLabel() {
+      if (this.file != null) {
+        return ''
+      }
+      return this.isMobile ? 'Choose Photo' : 'Choose CSV'
+    },
   },
   methods: {
     importDrivvo() {
-      console.log('Import from drivvo')
       if (this.file == null) {
         return
       }
       this.tryingToCreate = true
-      this.errorMessage = ''
       const formData = new FormData()
       formData.append('vehicleID', this.selectedVehicle)
       formData.append('importLocation', this.importLocation)
       formData.append('file', this.file, this.file.name)
       axios
         .post(`/api/import/drivvo`, formData)
-        .then((data) => {
-          this.$buefy.toast.open({
-            message: 'Data Imported Successfully',
-            type: 'is-success',
-            duration: 3000,
-          })
+        .then(() => {
+          toastSuccess('Data Imported Successfully')
           this.file = null
           setTimeout(() => this.$router.push({ name: 'home' }), 1000)
         })
         .catch((ex) => {
-          this.$buefy.toast.open({
-            duration: 5000,
-            message: 'There was some issue with importing the file. Please check the error message',
-            position: 'is-bottom',
-            type: 'is-danger',
-          })
+          toastError('There was some issue with importing the file. Please check the error message')
           if (ex.response && ex.response.data.errors) {
             this.errors = ex.response.data.errors
           }
@@ -102,10 +84,13 @@ export default {
         <p class="subtitle"> Steps to import data from Drivvo</p>
         <ol>
           <li>Export your data from Drivvo in the CSV format.</li>
-          <li>Select the vehicle the exported data is for. You may need to create the vehicle in Hammond first if you haven't already done so</li>
           <li
-            >Make sure that the <u>Currency</u> and <u>Distance Unit</u> are set correctly in Hammond. Drivvo does not include this information in
-            their export, instead Hammond will use the values set for the user.</li
+            >Select the vehicle the exported data is for. You may need to create the vehicle in Hammond first if you
+            haven't already done so</li
+          >
+          <li
+            >Make sure that the <u>Currency</u> and <u>Distance Unit</u> are set correctly in Hammond. Drivvo does not
+            include this information in their export, instead Hammond will use the values set for the user.</li
           >
           <li>Similiarly, make sure that the <u>Fuel Unit</u> and <u>Fuel Type</u> are correctly set in the Vehicle.</li>
           <li>Once you have checked all these points, select the vehicle and import the CSV below.</li>
@@ -114,59 +99,65 @@ export default {
       </div>
     </div>
     <p
-      ><b>PS:</b> If you have <em>'income'</em> and <em>'trips'</em> in your export, they will not be imported to Hammond. The fields
-      <em>'Second fuel'</em> and <em>'Third fuel'</em> are are are also ignored as the use case for these is not understood by us. If you have a use
-      case for this, please open a issue on
+      ><b>PS:</b> If you have <em>'income'</em> and <em>'trips'</em> in your export, they will not be imported to
+      Hammond. The fields <em>'Second fuel'</em> and <em>'Third fuel'</em> are are are also ignored as the use case for
+      these is not understood by us. If you have a use case for this, please open a issue on
       <a href="https://github.com/akhilrex/hammond/issues">issue tracker</a>
     </p>
     <div class="section box">
       <div class="columns is-multiline">
-        <div class="column is-full"> <p class="subtitle">Choose the vehicle, then select the Drivvo CSV and press the import button.</p></div>
+        <div class="column is-full">
+          <p class="subtitle">Choose the vehicle, then select the Drivvo CSV and press the import button.</p>
+        </div>
         <div class="column is-full is-flex is-align-content-center">
           <form @submit.prevent="importDrivvo">
             <div class="columns">
               <div class="column">
-                <b-field label="Vehicle" label-position="on-border">
-                  <b-select v-model="selectedVehicle" placeholder="Select Vehicle" required>
-                    <option v-for="vehicle in myVehicles" :key="vehicle.id" :value="vehicle.id">{{ vehicle.nickname }}</option>
-                  </b-select>
-                </b-field>
+                <o-field label="Vehicle">
+                  <o-select v-model="selectedVehicle" placeholder="Select Vehicle" required>
+                    <option v-for="vehicle in myVehicles" :key="vehicle.id" :value="vehicle.id">{{
+                      vehicle.nickname
+                    }}</option>
+                  </o-select>
+                </o-field>
               </div>
               <div class="column">
-                <b-field>
-                  <b-tooltip label="Whether to import the location for fillups and services or not." multilined>
-                    <b-checkbox v-model="importLocation">Import Location?</b-checkbox>
-                  </b-tooltip>
-                </b-field>
+                <o-field>
+                  <o-tooltip label="Whether to import the location for fillups and services or not." multiline>
+                    <o-checkbox v-model="importLocation">Import Location?</o-checkbox>
+                  </o-tooltip>
+                </o-field>
               </div>
 
               <div class="column">
-                <b-field class="file is-primary" :class="{ 'has-name': !!file }">
-                  <b-upload v-model="file" class="file-label" accept=".csv" required>
+                <o-field class="file is-primary" :class="{ 'has-name': !!file }">
+                  <o-upload v-model="file" accept=".csv" required>
                     <span class="file-cta">
-                      <b-icon class="file-icon" icon="upload"></b-icon>
+                      <o-icon class="file-icon" icon="upload"></o-icon>
                       <span class="file-label">{{ uploadButtonLabel }}</span>
                     </span>
                     <span v-if="file" class="file-name" :class="isMobile ? 'file-name-mobile' : 'file-name-desktop'">
                       {{ file.name }}
                     </span>
-                  </b-upload>
-                </b-field>
+                  </o-upload>
+                </o-field>
               </div>
               <div class="column">
-                <b-button tag="button" native-type="submit" :disabled="tryingToCreate" type="is-primary" class="control">
+                <o-button type="submit" :disabled="tryingToCreate" variant="primary" class="control">
                   Import
-                </b-button>
-              </div></div
-            >
+                </o-button>
+              </div>
+            </div>
           </form>
         </div>
       </div>
     </div>
-    <b-message v-if="errors.length" type="is-danger">
-      <ul>
-        <li v-for="error in errors" :key="error">{{ error }}</li>
-      </ul>
-    </b-message>
+    <article v-if="errors.length" class="message is-danger">
+      <div class="message-body">
+        <ul>
+          <li v-for="error in errors" :key="error">{{ error }}</li>
+        </ul>
+      </div>
+    </article>
   </Layout>
 </template>

@@ -1,60 +1,53 @@
 <script>
-import { authComputed } from '@state/helpers'
-import { mapGetters } from 'vuex'
-import NavBarRoutes from './nav-bar-routes.vue'
+import { mapState } from 'pinia'
+import { useAuthStore } from '@state/auth'
+import { useVehiclesStore } from '@state/vehicles'
 
 export default {
-  components: { NavBarRoutes },
   data() {
     return {
-      persistentNavRoutes: [
-        {
-          name: 'home',
-          title: this.$t('menu.home'),
-        },
-      ],
-      loggedInNavRoutes: [
-        {
-          name: 'quickEntries',
-          title: () => this.$t('menu.quickentries'),
-          badge: () => this.unprocessedQuickEntries.length,
-        },
-        {
-          name: 'import',
-          title: () => this.$t('menu.import'),
-        },
-        {
-          name: 'settings',
-          title: this.$t('menu.settings'),
-        },
-        {
-          name: 'logout',
-          title: this.$t('menu.logout'),
-        },
-      ],
-      loggedOutNavRoutes: [
-        {
-          name: 'login',
-          title: this.$t('menu.login'),
-        },
-      ],
-      adminNavRoutes: [
-        {
-          name: 'site-settings',
-          title: this.$t('menu.sitesettings'),
-        },
-        {
-          name: 'users',
-          title: this.$t('menu.users'),
-        },
-      ],
+      menuOpen: false,
+      adminOpen: false,
     }
   },
   computed: {
-    ...authComputed,
-    ...mapGetters('vehicles', ['unprocessedQuickEntries']),
+    ...mapState(useAuthStore, ['currentUser', 'loggedIn']),
+    ...mapState(useVehiclesStore, ['unprocessedQuickEntries']),
     isAdmin() {
       return this.loggedIn && this.currentUser.role === 'ADMIN'
+    },
+    persistentNavRoutes() {
+      return [{ name: 'home', title: this.$t('menu.home') }]
+    },
+    loggedInNavRoutes() {
+      return [
+        {
+          name: 'quickEntries',
+          title: this.$t('menu.quickentries'),
+          badge: this.unprocessedQuickEntries.length,
+        },
+        { name: 'import', title: this.$t('menu.import') },
+        { name: 'settings', title: this.$t('menu.settings') },
+        { name: 'logout', title: this.$t('menu.logout') },
+      ]
+    },
+    loggedOutNavRoutes() {
+      return [{ name: 'login', title: this.$t('menu.login') }]
+    },
+    adminNavRoutes() {
+      return [
+        { name: 'site-settings', title: this.$t('menu.sitesettings') },
+        { name: 'users', title: this.$t('menu.users') },
+      ]
+    },
+    endRoutes() {
+      return [...this.persistentNavRoutes, ...(this.loggedIn ? this.loggedInNavRoutes : this.loggedOutNavRoutes)]
+    },
+  },
+  watch: {
+    $route() {
+      this.menuOpen = false
+      this.adminOpen = false
     },
   },
 }
@@ -62,20 +55,55 @@ export default {
 
 <template>
   <div class="container">
-    <b-navbar class="" spaced>
-      <template v-slot:brand>
-        <b-navbar-item tag="router-link" :to="{ path: '/' }">
-          <h1 class="title" style="font-family:Arial Black">Hammond</h1>
-        </b-navbar-item>
-      </template>
-      <template v-slot:end>
-        <NavBarRoutes :routes="persistentNavRoutes" />
-        <NavBarRoutes v-if="loggedIn" :routes="loggedInNavRoutes" />
-        <NavBarRoutes v-else :routes="loggedOutNavRoutes" />
-        <b-navbar-dropdown v-if="loggedIn && isAdmin" :label="$t('menu.admin')">
-          <NavBarRoutes :routes="adminNavRoutes" />
-        </b-navbar-dropdown>
-      </template>
-    </b-navbar>
+    <nav class="navbar is-spaced" role="navigation" aria-label="main navigation">
+      <div class="navbar-brand">
+        <RouterLink class="navbar-item" :to="{ path: '/' }">
+          <h1 class="title" style="font-family: Arial Black">Hammond</h1>
+        </RouterLink>
+        <a
+          role="button"
+          class="navbar-burger"
+          :class="{ 'is-active': menuOpen }"
+          aria-label="menu"
+          :aria-expanded="menuOpen"
+          @click="menuOpen = !menuOpen"
+        >
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </a>
+      </div>
+      <div class="navbar-menu" :class="{ 'is-active': menuOpen }">
+        <div class="navbar-end">
+          <RouterLink
+            v-for="route in endRoutes"
+            :key="route.name"
+            :to="{ name: route.name }"
+            class="navbar-item"
+          >
+            <a>{{ route.title }}</a>
+            <span v-if="route.badge > 0" class="tag is-rounded is-danger is-light">{{ route.badge }}</span>
+          </RouterLink>
+          <div
+            v-if="loggedIn && isAdmin"
+            class="navbar-item has-dropdown is-hoverable"
+            :class="{ 'is-active': adminOpen }"
+          >
+            <a class="navbar-link" @click="adminOpen = !adminOpen">{{ $t('menu.admin') }}</a>
+            <div class="navbar-dropdown">
+              <RouterLink
+                v-for="route in adminNavRoutes"
+                :key="route.name"
+                :to="{ name: route.name }"
+                class="navbar-item"
+              >
+                <a>{{ route.title }}</a>
+              </RouterLink>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
   </div>
 </template>

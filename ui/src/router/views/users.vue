@@ -1,10 +1,11 @@
 <script>
-import Layout from '@layouts/main.vue'
-import store from '@state/store'
-import { mapState } from 'vuex'
 import axios from 'axios'
-
+import { mapState } from 'pinia'
+import Layout from '@layouts/main.vue'
+import { useUsersStore } from '@state/users'
+import { useVehiclesStore } from '@state/vehicles'
 import { parseAndFormatDate } from '@utils/format-date'
+import { confirmDialog, toastError, toastSuccess } from '@utils/notify'
 
 export default {
   components: { Layout },
@@ -18,73 +19,26 @@ export default {
       required: true,
     },
   },
-  data: function() {
+  data() {
     return {
       users: [],
       showUserForm: false,
       isWorking: false,
-      registerModel: {
-        name: '',
-        email: '',
-        password: '',
-        distanceUnit: this.settings.distanceUnit,
-        currency: this.settings.currency,
-        role: 1,
-      },
+      registerModel: this.emptyUser(),
     }
   },
-  page() {
-    return {
-      title: 'User Management ',
-    }
+  head: {
+    title: 'User Management ',
   },
   computed: {
-    ...mapState('vehicles', ['currencyMasters', 'distanceUnitMasters', 'roleMasters']),
+    ...mapState(useVehiclesStore, ['currencyMasters', 'distanceUnitMasters', 'roleMasters']),
   },
   mounted() {
     this.getUsers()
   },
   methods: {
-    getUsers() {
-      store.dispatch('users/users').then((data) => {
-        this.users = data
-      })
-    },
-    formatDate(date) {
-      return parseAndFormatDate(date)
-    },
-    changeDisabledStatus(userId,status){
-        this.$buefy.dialog.confirm({
-        title: status ? this.$t('disable') : this.$t('enable'),
-        message: this.$t('areyousure'),
-        cancelText: this.$t('cancel'),
-        confirmText: this.$t('confirm'),
-        onConfirm: () => {
-
-          var url = `/api/users/${userId}/${status ? "disable" : "enable"}`
-          axios
-            .post(url, {})
-            .then((data) => {
-              this.$buefy.toast.open({
-                message: status ? this.$t('userdisabledsuccessfully') : this.$t('userenabledsuccessfully'),
-                type: 'is-success',
-                duration: 3000,
-              })
-             this.getUsers();
-            })
-            .catch((ex) => {
-              this.$buefy.toast.open({
-                duration: 5000,
-                message: ex.message,
-                position: 'is-bottom',
-                type: 'is-danger',
-              })
-            })
-        },
-      })
-    },
-    resetUserForm() {
-      this.registerModel = {
+    emptyUser() {
+      return {
         name: '',
         email: '',
         password: '',
@@ -92,6 +46,42 @@ export default {
         currency: this.settings.currency,
         role: 1,
       }
+    },
+    getUsers() {
+      useUsersStore()
+        .users()
+        .then((data) => {
+          this.users = data || []
+        })
+    },
+    formatDate(date) {
+      return parseAndFormatDate(date)
+    },
+    rowClass(row) {
+      return row.isDisabled ? 'is-disabled' : ''
+    },
+    changeDisabledStatus(userId, status) {
+      confirmDialog({
+        title: status ? this.$t('disable') : this.$t('enable'),
+        message: this.$t('areyousure'),
+        cancelText: this.$t('cancel'),
+        confirmText: this.$t('confirm'),
+        onConfirm: () => {
+          const url = `/api/users/${userId}/${status ? 'disable' : 'enable'}`
+          axios
+            .post(url, {})
+            .then(() => {
+              toastSuccess(status ? this.$t('userdisabledsuccessfully') : this.$t('userenabledsuccessfully'))
+              this.getUsers()
+            })
+            .catch((ex) => {
+              toastError(ex.message)
+            })
+        },
+      })
+    },
+    resetUserForm() {
+      this.registerModel = this.emptyUser()
       this.showUserForm = false
     },
     register() {
@@ -99,25 +89,14 @@ export default {
       axios
         .post('/api/register', this.registerModel)
         .then((response) => {
-          const success = response.data.success
-          if (success) {
-            this.$buefy.toast.open({
-              duration: 10000,
-              message: this.$t('usercreatedsuccessfully'),
-              position: 'is-bottom',
-              type: 'is-success',
-            })
+          if (response.data.success) {
+            toastSuccess(this.$t('usercreatedsuccessfully'), { duration: 10000, position: 'bottom' })
             this.getUsers()
             this.resetUserForm()
           }
         })
         .catch((ex) => {
-          this.$buefy.toast.open({
-            duration: 5000,
-            message: ex.message,
-            position: 'is-bottom',
-            type: 'is-danger',
-          })
+          toastError(ex.message)
         })
         .finally(() => (this.isWorking = false))
     },
@@ -129,82 +108,82 @@ export default {
   <Layout>
     <div class="box">
       <div class="columns">
-        <div class="column is-three-quarters"> <h1 class="title is-4">{{ $t('menu.users') }}</h1> </div>
+        <div class="column is-three-quarters">
+          <h1 class="title is-4">{{ $t('menu.users') }}</h1>
+        </div>
         <div class="column is-one-quarter">
-          <b-button type="is-primary" @click="showUserForm = true">{{ $t('adduser') }}</b-button>
+          <o-button variant="primary" @click="showUserForm = true">{{ $t('adduser') }}</o-button>
         </div>
       </div>
 
       <div v-if="showUserForm" class="box content">
         <h1 class="title">{{ $t('createnewuser') }}</h1>
         <form @submit.prevent="register">
-          <b-field :label="$t('name')">
-            <b-input v-model="registerModel.name" required></b-input>
-          </b-field>
-          <b-field :label="$t('email')">
-            <b-input v-model="registerModel.email" type="email" required></b-input>
-          </b-field>
-          <b-field :label="$t('password')">
-            <b-input
-              v-model="registerModel.password"
-              type="password"
-              required
-              minlength="6"
-              password-reveal
-            ></b-input>
-          </b-field>
-          <b-field :label="$t('role')">
-            <b-select v-model.number="registerModel.role" :placeholder="$t('role')" required expanded>
-              <option v-for="(option, key) in roleMasters" :key="key" :value="key">
+          <o-field :label="$t('name')">
+            <o-input v-model="registerModel.name" required></o-input>
+          </o-field>
+          <o-field :label="$t('email')">
+            <o-input v-model="registerModel.email" type="email" required></o-input>
+          </o-field>
+          <o-field :label="$t('password')">
+            <o-input v-model="registerModel.password" type="password" required minlength="6" password-reveal></o-input>
+          </o-field>
+          <o-field :label="$t('role')">
+            <o-select v-model.number="registerModel.role" :placeholder="$t('role')" required expanded>
+              <option v-for="(option, key) in roleMasters" :key="key" :value="Number(key)">
                 {{ `${option.key}` }}
               </option>
-            </b-select>
-          </b-field>
-          <b-field :label="$t('currency')">
-            <b-select v-model="registerModel.currency" :placeholder="$t('currency')" required expanded>
+            </o-select>
+          </o-field>
+          <o-field :label="$t('currency')">
+            <o-select v-model="registerModel.currency" :placeholder="$t('currency')" required expanded>
               <option v-for="option in currencyMasters" :key="option.code" :value="option.code">
                 {{ `${option.namePlural} (${option.code})` }}
               </option>
-            </b-select>
-          </b-field>
-          <b-field :label="$t('distanceunit')">
-            <b-select
-              v-model.number="registerModel.distanceUnit"
-              :placeholder="$t('distanceunit')"
-              required
-              expanded
-            >
-              <option v-for="(option, key) in distanceUnitMasters" :key="key" :value="key">
+            </o-select>
+          </o-field>
+          <o-field :label="$t('distanceunit')">
+            <o-select v-model.number="registerModel.distanceUnit" :placeholder="$t('distanceunit')" required expanded>
+              <option v-for="(option, key) in distanceUnitMasters" :key="key" :value="Number(key)">
                 {{ `${$t('unit.long.' + option.key)} (${$t('unit.short.' + option.key)})` }}
               </option>
-            </b-select>
-          </b-field>
+            </o-select>
+          </o-field>
           <br />
           <div class="buttons">
-            <b-button type="is-primary" native-type="submit" tag="button">{{ $t('save') }}</b-button>
-
-            <b-button type="is-danger is-light" @click="resetUserForm">{{ $t('cancel') }}</b-button>
+            <o-button variant="primary" type="submit" :disabled="isWorking">{{ $t('save') }}</o-button>
+            <o-button variant="danger" class="is-light" @click="resetUserForm">{{ $t('cancel') }}</o-button>
           </div>
         </form>
       </div>
-      <b-table :data="users" hoverable mobile-cards detail-key="id" paginated per-page="10" :row-class="(row, index) => row.isDisabled && 'is-disabled'">
-        <b-table-column v-slot="props" field="name" :label="$t('name')">
+      <o-table :data="users" hoverable mobile-cards row-key="id" paginated :per-page="10" :row-class="rowClass">
+        <o-table-column v-slot="props" field="name" :label="$t('name')">
           {{ `${props.row.name}` }} <template v-if="props.row.id === user.id">({{ $t('you') }})</template>
-        </b-table-column>
-        <b-table-column v-slot="props" field="email" :label="$t('email')">
+        </o-table-column>
+        <o-table-column v-slot="props" field="email" :label="$t('email')">
           {{ `${props.row.email}` }}
-        </b-table-column>
-        <b-table-column v-slot="props" field="role" :label="$t('role')">
+        </o-table-column>
+        <o-table-column v-slot="props" field="role" :label="$t('role')">
           {{ `${$t('roles.' + props.row.roleDetail.key)}` }}
-        </b-table-column>
-        <b-table-column v-slot="props" field="createdAt" :label="$t('created')" sortable date>
+        </o-table-column>
+        <o-table-column v-slot="props" field="createdAt" :label="$t('created')" sortable>
           {{ formatDate(props.row.createdAt) }}
-        </b-table-column>
-         <b-table-column v-slot="props">
-           <b-button v-if="props.row.isDisabled && props.row.roleDetail.key === 'USER'" type="is-success" @click="changeDisabledStatus(props.row.id, false)">{{ $t('enable') }}</b-button>
-           <b-button v-if="!props.row.isDisabled && props.row.roleDetail.key === 'USER'" type="is-danger" @click="changeDisabledStatus(props.row.id, true)">{{ $t('disable') }}</b-button>
-         </b-table-column>
-      </b-table>
+        </o-table-column>
+        <o-table-column v-slot="props">
+          <o-button
+            v-if="props.row.isDisabled && props.row.roleDetail.key === 'USER'"
+            variant="success"
+            @click="changeDisabledStatus(props.row.id, false)"
+            >{{ $t('enable') }}</o-button
+          >
+          <o-button
+            v-if="!props.row.isDisabled && props.row.roleDetail.key === 'USER'"
+            variant="danger"
+            @click="changeDisabledStatus(props.row.id, true)"
+            >{{ $t('disable') }}</o-button
+          >
+        </o-table-column>
+      </o-table>
     </div>
   </Layout>
 </template>

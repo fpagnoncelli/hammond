@@ -1,15 +1,15 @@
 <script>
-import Layout from '@layouts/main.vue'
 import axios from 'axios'
-import { mapGetters, mapState } from 'vuex'
-import store from '@state/store'
+import { mapState } from 'pinia'
+import Layout from '@layouts/main.vue'
+import CurrencyAutocomplete from '@components/currencyAutocomplete.vue'
+import { useAuthStore } from '@state/auth'
+import { useVehiclesStore } from '@state/vehicles'
+import { toastError, toastSuccess } from '@utils/notify'
 
 export default {
-  components: { Layout },
-  page: {
-    title: 'First Setup',
-  },
-  data: function() {
+  components: { Layout, CurrencyAutocomplete },
+  data() {
     return {
       migrationMode: '',
       url: '',
@@ -25,26 +25,15 @@ export default {
       },
     }
   },
+  head: {
+    title: 'First Setup',
+  },
   computed: {
-    ...mapGetters('auth', ['isInitialized']),
-    ...mapState('vehicles', ['currencyMasters', 'distanceUnitMasters']),
-    filteredCurrencyMasters() {
-      return this.currencyMasters.filter((option) => {
-        return (
-          option.namePlural
-            .toString()
-            .toLowerCase()
-            .indexOf(this.registerModel.currency.toLowerCase()) >= 0 ||
-          option.code
-            .toString()
-            .toLowerCase()
-            .indexOf(this.registerModel.currency.toLowerCase()) >= 0
-        )
-      })
-    },
+    ...mapState(useAuthStore, ['isInitialized']),
+    ...mapState(useVehiclesStore, ['distanceUnitMasters']),
   },
   mounted() {
-    store.dispatch('vehicles/fetchMasters').then((data) => {})
+    useVehiclesStore().fetchMasters()
   },
   methods: {
     resetMigrationMode() {
@@ -59,26 +48,16 @@ export default {
       }
     },
     showSuccessModal() {
-      var message = ''
+      let message = ''
       if (this.migrationMode === 'clarkson') {
-        message =
-          this.$t('init.clarkson.success')
+        message = this.$t('init.clarkson.success')
       }
       if (this.migrationMode === 'fresh') {
-        message =
-          this.$t('init.fresh.success')
+        message = this.$t('init.fresh.success')
       }
-      this.$buefy.toast.open({
-        duration: 10000,
-        message: message,
-        position: 'is-bottom',
-        type: 'is-success',
-      })
+      toastSuccess(message, { duration: 10000, position: 'bottom' })
       setTimeout(() => {
-        this.$router
-          .push({ name: 'login' })
-          .then((succ) => {})
-          .catch((err) => console.log('error:', err))
+        this.$router.push({ name: 'login' }).catch((err) => console.log('error:', err))
       }, 10000)
     },
     register() {
@@ -86,21 +65,17 @@ export default {
       axios
         .post('/api/auth/initialize', this.registerModel)
         .then((response) => {
-          const success = response.data.success
-          if (success) {
-            store.dispatch('auth/systemInitialized').then((data) => {
-              this.showSuccessModal()
-            })
+          if (response.data.success) {
+            useAuthStore()
+              .systemInitialized()
+              .then(() => {
+                this.showSuccessModal()
+              })
           }
         })
         .catch((ex) => {
           this.testSuccess = false
-          this.$buefy.toast.open({
-            duration: 5000,
-            message: ex.message,
-            position: 'is-bottom',
-            type: 'is-danger',
-          })
+          toastError(ex.message)
         })
         .finally(() => (this.isWorking = false))
     },
@@ -113,20 +88,11 @@ export default {
         .post('/api/clarkson/check', { url: this.url })
         .then((response) => {
           this.testSuccess = response.data.canMigrate
-          if (!this.testSuccess) {
-            this.connectionError = response.data.message
-          } else {
-            this.connectionError = ''
-          }
+          this.connectionError = this.testSuccess ? '' : response.data.message
         })
         .catch((ex) => {
           this.testSuccess = false
-          this.$buefy.toast.open({
-            duration: 5000,
-            message: ex.message,
-            position: 'is-bottom',
-            type: 'is-danger',
-          })
+          toastError(ex.message)
         })
         .finally(() => (this.isWorking = false))
     },
@@ -137,19 +103,16 @@ export default {
       this.isWorking = true
       axios
         .post('/api/clarkson/migrate', { url: this.url })
-        .then((data) => {
-          store.dispatch('auth/systemInitialized').then((data) => {
-            this.showSuccessModal()
-          })
+        .then(() => {
+          useAuthStore()
+            .systemInitialized()
+            .then(() => {
+              this.showSuccessModal()
+            })
         })
         .catch((ex) => {
           this.testSuccess = false
-          this.$buefy.toast.open({
-            duration: 5000,
-            message: ex.message,
-            position: 'is-bottom',
-            type: 'is-danger',
-          })
+          toastError(ex.message)
         })
         .finally(() => (this.isWorking = false))
     },
@@ -165,7 +128,9 @@ export default {
         {{ $t('init.migrateclarksondesc') }}
       </p>
       <br />
-      <b-field> <b-button type="is-primary" @click="migrationMode = 'clarkson'">{{ $t('init.migrateclarkson') }}</b-button></b-field>
+      <o-field>
+        <o-button variant="primary" @click="migrationMode = 'clarkson'">{{ $t('init.migrateclarkson') }}</o-button>
+      </o-field>
     </div>
     <div v-if="!migrationMode" class="box">
       <h1 class="title">{{ $t('init.freshinstall') }}</h1>
@@ -173,65 +138,58 @@ export default {
         {{ $t('init.freshinstalldesc') }}
       </p>
       <br />
-      <b-field>
-        <b-button type="is-primary" @click="migrationMode = 'fresh'">{{ $t('init.freshinstall') }}</b-button>
-      </b-field>
+      <o-field>
+        <o-button variant="primary" @click="migrationMode = 'fresh'">{{ $t('init.freshinstall') }}</o-button>
+      </o-field>
     </div>
     <div v-if="migrationMode === 'clarkson'" class="box content">
       <h1 class="title">{{ $t('init.migrateclarkson') }}</h1>
+      <!-- eslint-disable-next-line vue/no-v-html -- translation text from our own locale files -->
       <p v-html="$t('init.clarkson.desc')"></p>
-      <b-notification v-if="connectionError" type="is-danger" role="alert" :closable="false">
+      <o-notification v-if="connectionError" variant="danger" role="alert">
         {{ connectionError }}
-      </b-notification>
+      </o-notification>
 
-      <b-field addons :label="$t('mysqlconnstr')">
-        <b-input v-model="url" required></b-input>
-      </b-field>
+      <o-field :label="$t('mysqlconnstr')">
+        <o-input v-model="url" required></o-input>
+      </o-field>
 
       <div class="buttons">
-        <b-button v-if="!testSuccess" type="is-primary" :disabled="isWorking" @click="testConnection">{{ $t('testconn') }}</b-button>
-        <b-button v-if="testSuccess" type="is-success" :disabled="isWorking" @click="migrate">{{ $t('migrate') }}</b-button>
-        <b-button type="is-danger is-light" @click="resetMigrationMode">{{ $t('cancel') }}</b-button>
+        <o-button v-if="!testSuccess" variant="primary" :disabled="isWorking" @click="testConnection">{{
+          $t('testconn')
+        }}</o-button>
+        <o-button v-if="testSuccess" variant="success" :disabled="isWorking" @click="migrate">{{
+          $t('migrate')
+        }}</o-button>
+        <o-button variant="danger" class="is-light" @click="resetMigrationMode">{{ $t('cancel') }}</o-button>
       </div>
     </div>
     <div v-if="migrationMode === 'fresh'" class="box content">
       <h1 class="title">{{ $t('init.fresh.setupadminuser') }}</h1>
       <form @submit.prevent="register">
-        <b-field :label="$t('init.fresh.yourname')">
-          <b-input v-model="registerModel.name" required></b-input>
-        </b-field>
-        <b-field :label="$t('init.fresh.youremail')">
-          <b-input v-model="registerModel.email" type="email" required></b-input>
-        </b-field>
-        <b-field :label="$t('init.fresh.yourpassword')">
-          <b-input v-model="registerModel.password" type="password" required minlength="8" password-reveal></b-input>
-        </b-field>
-        <b-field :label="$t('currency')">
-          <b-autocomplete
-            v-model="registerModel.currency"
-            field="code"
-            :placeholder="$t('currency')"
-            :data="filteredCurrencyMasters"
-            :keep-first="true"
-            :open-on-focus="true"
-            required
-            @select="(option) => (selected = option)"
-          >
-            <template v-slot="props">{{ props.option.namePlural }} ({{ props.option.code }})</template>
-          </b-autocomplete>
-        </b-field>
-        <b-field :label="$t('distanceunit')">
-          <b-select v-model.number="registerModel.distanceUnit" :placeholder="$t('distanceunit')" required expanded>
-            <option v-for="(option, key) in distanceUnitMasters" :key="key" :value="key">
+        <o-field :label="$t('init.fresh.yourname')">
+          <o-input v-model="registerModel.name" required></o-input>
+        </o-field>
+        <o-field :label="$t('init.fresh.youremail')">
+          <o-input v-model="registerModel.email" type="email" required></o-input>
+        </o-field>
+        <o-field :label="$t('init.fresh.yourpassword')">
+          <o-input v-model="registerModel.password" type="password" required minlength="8" password-reveal></o-input>
+        </o-field>
+        <o-field :label="$t('currency')">
+          <CurrencyAutocomplete v-model="registerModel.currency" :placeholder="$t('currency')" required />
+        </o-field>
+        <o-field :label="$t('distanceunit')">
+          <o-select v-model.number="registerModel.distanceUnit" :placeholder="$t('distanceunit')" required expanded>
+            <option v-for="(option, key) in distanceUnitMasters" :key="key" :value="Number(key)">
               {{ `${$t('unit.long.' + option.key)} (${$t('unit.short.' + option.key)})` }}
             </option>
-          </b-select>
-        </b-field>
+          </o-select>
+        </o-field>
         <br />
         <div class="buttons">
-          <b-button type="is-primary" native-type="submit" tag="button" :value="$t('save')">{{ $t('save') }}</b-button>
-
-          <b-button type="is-danger is-light" @click="resetMigrationMode">{{ $t('cancel') }}</b-button>
+          <o-button variant="primary" type="submit" :disabled="isWorking">{{ $t('save') }}</o-button>
+          <o-button variant="danger" class="is-light" @click="resetMigrationMode">{{ $t('cancel') }}</o-button>
         </div>
       </form>
     </div>

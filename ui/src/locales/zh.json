@@ -207,7 +207,7 @@
         "freshinstall": "全新安装",
         "freshinstalldesc": "如果您想全新安装 Hammond，请单击以下按钮。",
         "clarkson": {
-            "desc": "<p>您需要此确保 Hammond 的部署可以访问 Clarkson 使用的 MySQL 数据库。</p><p>如果无法直接访问，可以在本实例可访问的地方复制该数据库。</p><p><完成后，按以下格式输入与 MySQL 实例的连接字符串。/p><p>所有从 Clarkson 导入的用户将使用原邮箱作为用户名，密码设置为<span class='' style='font-weight:bold'>hammond</span></p><code>user:pass@tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
+            "desc": "<p>您需要此确保 Hammond 的部署可以访问 Clarkson 使用的 MySQL 数据库。</p><p>如果无法直接访问，可以在本实例可访问的地方复制该数据库。</p><p><完成后，按以下格式输入与 MySQL 实例的连接字符串。/p><p>所有从 Clarkson 导入的用户将使用原邮箱作为用户名，密码设置为<span class='' style='font-weight:bold'>hammond</span></p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
             "success": "我们已成功从 Clarkson 迁移数据。您将很快被重定向到登录界面，在那里您可以使用现有的邮箱和密码（hammond）登录。"
         },
         "fresh": {

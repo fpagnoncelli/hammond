@@ -1,15 +1,12 @@
 <script>
+import { h } from 'vue'
+import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
+import { useVehiclesStore } from '@state/vehicles'
 import { parseAndFormatDateTime } from '@utils/format-date'
-import store from '@state/store'
-import { chunk, filter } from 'lodash'
-import { mapState, mapGetters } from 'vuex'
-// import axios from 'axios'
+import { openModal } from '@utils/notify'
 
 export default {
-  page: {
-    title: 'Quick Entries',
-  },
   components: { Layout },
   props: {
     user: {
@@ -17,40 +14,49 @@ export default {
       required: true,
     },
   },
-  data: function() {
+  data() {
     return {
       showUnprocessedOnly: false,
     }
   },
+  head: {
+    title: 'Quick Entries',
+  },
   computed: {
+    ...mapState(useVehiclesStore, ['vehicles', 'quickEntries', 'unprocessedQuickEntries']),
     chunkedQuickEntries() {
-      var source = this.showUnprocessedOnly ? filter(this.quickEntries, (x) => x.processDate === null) : this.quickEntries
-      return chunk(source, 3)
+      const source = this.showUnprocessedOnly
+        ? this.quickEntries.filter((x) => x.processDate === null)
+        : this.quickEntries
+      const chunks = []
+      for (let i = 0; i < source.length; i += 3) {
+        chunks.push(source.slice(i, i + 3))
+      }
+      return chunks
     },
-    ...mapState('vehicles', ['vehicles', 'quickEntries']),
-    ...mapGetters('vehicles', ['unprocessedQuickEntries']),
   },
   created() {
-    store.dispatch('vehicles/fetchQuickEntries', { force: true }).then((data) => {})
+    useVehiclesStore().fetchQuickEntries({ force: true })
   },
   methods: {
     parseAndFormatDateTime(date) {
       return parseAndFormatDateTime(date)
     },
+    imageUrl(entry) {
+      return `/api/attachments/${entry.attachmentId}/file?access_token=${this.user.token}`
+    },
     markProcessed(entry) {
-      store.dispatch('vehicles/setQuickEntryAsProcessed', { id: entry.id }).then((data) => {})
+      useVehiclesStore().setQuickEntryAsProcessed({ id: entry.id })
     },
     deleteQuickEntry(entry) {
-      var sure = confirm(this.$t('deletequickentry'))
+      const sure = confirm(this.$t('deletequickentry'))
       if (sure) {
-        store.dispatch('vehicles/deleteQuickEntry', { id: entry.id }).then((data) => {})
+        useVehiclesStore().deleteQuickEntry({ id: entry.id })
       }
     },
     imageModal(url) {
-      const h = this.$createElement
-      const vnode = h('p', { class: 'image' }, [h('img', { attrs: { src: url } })])
-      this.$buefy.modal.open({
-        content: [vnode],
+      openModal({
+        component: h('p', { class: 'image' }, [h('img', { src: url })]),
       })
     },
   },
@@ -59,61 +65,56 @@ export default {
 
 <template>
   <Layout>
-    <h1 class="title">{{ $tc('quickentry', 2) }}</h1>
-    <b-field>
-      <b-switch v-if="unprocessedQuickEntries.length" v-model="showUnprocessedOnly">{{ $t('showunprocessed') }}</b-switch>
-    </b-field>
-    <div v-for="(chunk, index) in chunkedQuickEntries" :key="index" class="tile is-ancestor">
-      <div v-for="entry in chunk" :key="entry.id" class="tile is-parent" :class="{ 'is-4': quickEntries.length <= 3 }">
-        <div class="tile is-child">
+    <h1 class="title">{{ $t('quickentry', 2) }}</h1>
+    <o-field>
+      <o-switch v-if="unprocessedQuickEntries.length" v-model="showUnprocessedOnly">{{
+        $t('showunprocessed')
+      }}</o-switch>
+    </o-field>
+    <div v-for="(entryChunk, index) in chunkedQuickEntries" :key="index" class="fixed-grid has-3-cols-desktop">
+      <div class="grid">
+        <div v-for="entry in entryChunk" :key="entry.id" class="cell">
           <div class="card">
             <div class="card-header">
               <div class="card-header-title">
                 {{ parseAndFormatDateTime(entry.createdAt) }}
               </div>
-              <b-tag v-if="entry.processDate === null" class="is-align-content-center" type="is-primary">{{ $t('unprocessed') }}</b-tag>
+              <span v-if="entry.processDate === null" class="tag is-primary is-align-self-center mr-2">{{
+                $t('unprocessed')
+              }}</span>
             </div>
             <div class="card-image">
-              <!-- prettier-ignore -->
-              <img
-                class="is-clickable"
-                :src="`/api/attachments/${entry.attachmentId}/file?access_token=${user.token}`"
-                alt="Placeholder image"
-                @click="imageModal(`/api/attachments/${entry.attachmentId}/file?access_token=${user.token}`)"
-            />
+              <img class="is-clickable" :src="imageUrl(entry)" alt="Placeholder image" @click="imageModal(imageUrl(entry))" />
             </div>
-            <div class="card-content is-flex"
-              ><p>{{ entry.comments }}</p></div
-            >
+            <div class="card-content is-flex">
+              <p>{{ entry.comments }}</p>
+            </div>
             <footer class="card-footer">
-              <router-link v-if="entry.processDate === null && vehicles.length" :to="`/vehicles/${vehicles[0].id}/fillup`" class="card-footer-item"
-                >{{ $t('addfillup') }}</router-link
+              <RouterLink
+                v-if="entry.processDate === null && vehicles.length"
+                :to="`/vehicles/${vehicles[0].id}/fillup`"
+                class="card-footer-item"
+                >{{ $t('addfillup') }}</RouterLink
               >
-              <router-link v-if="entry.processDate === null && vehicles.length" :to="`/vehicles/${vehicles[0].id}/expense`" class="card-footer-item"
-                >{{ $t('addexpense') }}</router-link
+              <RouterLink
+                v-if="entry.processDate === null && vehicles.length"
+                :to="`/vehicles/${vehicles[0].id}/expense`"
+                class="card-footer-item"
+                >{{ $t('addexpense') }}</RouterLink
               >
 
-              <a v-if="entry.processDate === null" class="card-footer-item" @click="markProcessed(entry)">{{ $t('processed') }}</a>
+              <a v-if="entry.processDate === null" class="card-footer-item" @click="markProcessed(entry)">{{
+                $t('processed')
+              }}</a>
               <p v-else class="card-footer-item">{{ $t('processedon') }} {{ parseAndFormatDateTime(entry.processDate) }}</p>
-              <a class="card-footer-item" type="is-danger" @click="deleteQuickEntry(entry)"> {{ $t('delete') }}</a>
+              <a class="card-footer-item" @click="deleteQuickEntry(entry)"> {{ $t('delete') }}</a>
             </footer>
           </div>
         </div>
       </div>
     </div>
     <div v-if="!quickEntries.length" class="box">
-      <p>{{ $tc('quickentry',0) }}</p>
+      <p>{{ $t('quickentry', 0) }}</p>
     </div>
   </Layout>
 </template>
-
-<style module>
-.card-equal-height {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-.card-equal-height .card-footer {
-  margin-top: auto;
-}
-</style>

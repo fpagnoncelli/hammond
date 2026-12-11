@@ -4,19 +4,17 @@ import Layout from '@layouts/main.vue'
 import LoadingView from './_loading.vue'
 
 export default {
-  page: {
-    title: 'Page timeout',
-    meta: [
-      { name: 'description', content: 'The page timed out while loading.' },
-    ],
-  },
   components: { Layout, LoadingView },
   data() {
     return {
       offlineConfirmed: false,
     }
   },
-  beforeCreate() {
+  head: {
+    title: 'Page timeout',
+    meta: [{ name: 'description', content: 'The page timed out while loading.' }],
+  },
+  created() {
     axios
       .head('/api/ping')
       .then(() => {

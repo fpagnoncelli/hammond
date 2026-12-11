@@ -1,13 +1,12 @@
 <script>
+import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
-import { mapState } from 'vuex'
-import store from '@state/store'
+import { useUtilsStore } from '@state/utils'
+import { useVehiclesStore } from '@state/vehicles'
+import { toastError, toastSuccess } from '@utils/notify'
 
 export default {
   components: { Layout },
-  page: {
-    title: 'Site Settings',
-  },
   props: {
     user: {
       type: Object,
@@ -18,7 +17,7 @@ export default {
       required: true,
     },
   },
-  data: function() {
+  data() {
     return {
       settingsModel: {
         currency: this.settings.currency,
@@ -27,28 +26,22 @@ export default {
       tryingToSave: false,
     }
   },
+  head: {
+    title: 'Site Settings',
+  },
   computed: {
-    ...mapState('vehicles', ['currencyMasters', 'distanceUnitMasters']),
+    ...mapState(useVehiclesStore, ['currencyMasters', 'distanceUnitMasters']),
   },
   methods: {
     saveSettings() {
       this.tryingToSave = true
-      store
-        .dispatch(`utils/saveSettings`, { settings: this.settingsModel })
-        .then((data) => {
-          this.$buefy.toast.open({
-            message: this.$t('settingssaved'),
-            type: 'is-success',
-            duration: 3000,
-          })
+      useUtilsStore()
+        .saveSettings({ settings: this.settingsModel })
+        .then(() => {
+          toastSuccess(this.$t('settingssaved'))
         })
         .catch((ex) => {
-          this.$buefy.toast.open({
-            duration: 5000,
-            message: ex,
-            position: 'is-bottom',
-            type: 'is-danger',
-          })
+          toastError(ex)
         })
         .finally(() => {
           this.tryingToSave = false
@@ -72,24 +65,24 @@ export default {
     </div>
     <br />
     <form class="" @submit.prevent="saveSettings">
-      <b-field :label="$t('currency')">
-        <b-select v-model="settingsModel.currency" :placeholder="$t('currency')" required expanded>
+      <o-field :label="$t('currency')">
+        <o-select v-model="settingsModel.currency" :placeholder="$t('currency')" required expanded>
           <option v-for="option in currencyMasters" :key="option.code" :value="option.code">
             {{ `${option.namePlural} (${option.code})` }}
           </option>
-        </b-select>
-      </b-field>
-      <b-field :label="$t('distanceunit')">
-        <b-select v-model.number="settingsModel.distanceUnit" :placeholder="$t('distanceunit')" required expanded>
-          <option v-for="(option, key) in distanceUnitMasters" :key="key" :value="key">
+        </o-select>
+      </o-field>
+      <o-field :label="$t('distanceunit')">
+        <o-select v-model.number="settingsModel.distanceUnit" :placeholder="$t('distanceunit')" required expanded>
+          <option v-for="(option, key) in distanceUnitMasters" :key="key" :value="Number(key)">
             {{ `${$t('unit.long.' + option.key)} (${$t('unit.short.' + option.key)})` }}
           </option>
-        </b-select>
-      </b-field>
+        </o-select>
+      </o-field>
       <br />
-      <b-field>
-        <b-button tag="button" native-type="submit" :disabled="tryingToSave" type="is-primary" expanded> {{ $t('save') }}</b-button>
-      </b-field>
+      <o-field>
+        <o-button type="submit" :disabled="tryingToSave" variant="primary" expanded> {{ $t('save') }}</o-button>
+      </o-field>
     </form>
   </Layout>
 </template>
