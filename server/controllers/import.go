@@ -47,6 +47,9 @@ func drivvoImport(c *gin.Context) {
 		return
 	}
 
+	if !canUseVehicle(c, vehicleId) {
+		return
+	}
 	errors := service.DrivvoImport(bytes, c.MustGet("userId").(string), vehicleId, importLocation)
 	if len(errors) > 0 {
 		c.JSON(http.StatusUnprocessableEntity, gin.H{"errors": errors})
@@ -63,6 +66,9 @@ func genericImport(c *gin.Context) {
 	}
 	if json.VehicleId == "" {
 		c.JSON(http.StatusUnprocessableEntity, "Missing Vehicle ID")
+		return
+	}
+	if !canUseVehicle(c, json.VehicleId) {
 		return
 	}
 	errors := service.GenericImport(json, c.MustGet("userId").(string))

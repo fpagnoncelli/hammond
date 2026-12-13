@@ -23,6 +23,15 @@ func allUsers(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, err)
 		return
 	}
+	if !isAdmin(c) {
+		// Everybody needs the names to share a vehicle, nothing else.
+		names := make([]models.UserNameModel, 0, len(*users))
+		for _, user := range *users {
+			names = append(names, models.UserNameModel{ID: user.ID, Name: user.Name})
+		}
+		c.JSON(http.StatusOK, names)
+		return
+	}
 	c.JSON(http.StatusOK, users)
 
 }

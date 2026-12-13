@@ -25,7 +25,7 @@ func RegisterAnonMasterConroller(router *gin.RouterGroup) {
 func RegisterMastersController(router *gin.RouterGroup) {
 
 	router.GET("/settings", getSettings)
-	router.POST("/settings", udpateSettings)
+	router.POST("/settings", ShouldBeAdmin(), udpateSettings)
 	router.POST("/me/settings", udpateMySettings)
 
 }

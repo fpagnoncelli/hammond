@@ -10,7 +10,11 @@ import (
 )
 
 func CanInitializeSystem() (bool, error) {
-	users, _ := GetAllUsers()
+	users, err := GetAllUsers()
+	if err != nil {
+		// Not being able to read the users does not mean there are none.
+		return false, err
+	}
 	if len(*users) != 0 {
 		// db.MigrateClarkson("root:password@tcp(192.168.0.117:3306)/clarkson?charset=utf8mb4&parseTime=True&loc=Local")
 		return false,
@@ -68,6 +72,29 @@ func GetVehicleOwner(vehicleId string) (string, error) {
 		return "", tx.Error
 	}
 	return mapping.UserID, nil
+}
+
+// IsVehicleUser tells whether the vehicle is linked to the user, as owner or shared.
+func IsVehicleUser(vehicleId, userId string) (bool, error) {
+	var count int64
+	err := DB.Model(&UserVehicle{}).Where("vehicle_id = ? AND user_id = ?", vehicleId, userId).Count(&count).Error
+	return count > 0, err
+}
+
+func IsVehicleOwner(vehicleId, userId string) (bool, error) {
+	var count int64
+	err := DB.Model(&UserVehicle{}).Where("vehicle_id = ? AND user_id = ? AND is_owner = 1", vehicleId, userId).Count(&count).Error
+	return count > 0, err
+}
+
+// IsAttachmentSharedWith tells whether the attachment is on a vehicle the user uses.
+func IsAttachmentSharedWith(attachmentId, userId string) (bool, error) {
+	var count int64
+	err := DB.Model(&VehicleAttachment{}).
+		Joins("JOIN user_vehicles ON user_vehicles.vehicle_id = vehicle_attachments.vehicle_id").
+		Where("vehicle_attachments.attachment_id = ? AND user_vehicles.user_id = ?", attachmentId, userId).
+		Count(&count).Error
+	return count > 0, err
 }
 
 func GetVehicleUsers(vehicleId string) (*[]UserVehicle, error) {

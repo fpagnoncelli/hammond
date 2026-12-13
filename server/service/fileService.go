@@ -70,6 +70,15 @@ func GetAttachmentById(id string) (*db.Attachment, error) {
 	return db.GetAttachmentById(id)
 }
 
+// CanAccessAttachment lets in who uploaded the file and whoever uses a vehicle
+// it is attached to.
+func CanAccessAttachment(attachment *db.Attachment, userId string) (bool, error) {
+	if attachment.UserID == userId {
+		return true, nil
+	}
+	return db.IsAttachmentSharedWith(attachment.ID, userId)
+}
+
 func GetAllBackupFiles() ([]string, error) {
 	var files []string
 	folder := createConfigFolderIfNotExists("backups")
