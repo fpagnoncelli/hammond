@@ -6,6 +6,19 @@
     <link rel="icon" href="/hammond.png" />
     <link rel="apple-touch-icon" href="/touch-icon.png" />
     <title>Hammond</title>
+    <script>
+      // Same rules as src/utils/theme.js, applied before the first paint.
+      ;(function () {
+        var theme
+        try {
+          theme = localStorage.getItem('theme')
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.dataset.theme = theme
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>

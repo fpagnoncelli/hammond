@@ -12,6 +12,7 @@ import {
   PointElement,
   Tooltip,
 } from 'chart.js'
+import { isDark } from '@utils/theme'
 
 ChartJS.register(CategoryScale, Colors, Filler, Legend, LinearScale, LineElement, PointElement, Tooltip)
 
@@ -50,7 +51,14 @@ export default {
       }
     },
     options() {
-      return { maintainAspectRatio: false }
+      const text = isDark.value ? '#c3c9d5' : '#666'
+      const grid = isDark.value ? 'rgb(255 255 255 / 12%)' : 'rgb(0 0 0 / 10%)'
+      const axis = { ticks: { color: text }, grid: { color: grid } }
+      return {
+        maintainAspectRatio: false,
+        scales: { x: axis, y: axis },
+        plugins: { legend: { labels: { color: text } } },
+      }
     },
   },
   watch: {

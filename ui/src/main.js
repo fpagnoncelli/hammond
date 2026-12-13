@@ -55,11 +55,14 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 import router from '@router'
 import { initStores } from '@state'
+import { initTheme } from '@utils/theme'
 import i18n from './i18n'
 import App from './app.vue'
 import BaseIcon from '@components/_base-icon.vue'
 
 import './design/main.scss'
+
+initTheme()
 
 library.add(
   faCheck,

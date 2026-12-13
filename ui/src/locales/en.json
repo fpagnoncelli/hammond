@@ -75,6 +75,13 @@
     "odometer": "Odometer",
     "languageauto": "Automatic (browser language)",
     "language": "Language",
+    "theme": "Theme",
+    "themehint": "Applied right away, on this device only.",
+    "themes": {
+        "auto": "Automatic (as the system)",
+        "light": "Light",
+        "dark": "Dark"
+    },
     "date": "Date",
     "pastfillups": "Past Fillups",
     "fuelsubtype": "Fuel Subtype",

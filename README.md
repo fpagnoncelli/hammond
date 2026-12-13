@@ -71,6 +71,7 @@ The project is written using Go for the backend and Vuejs for the front end.
 - Save attachment against vehicles
 - Quick Entries (take a photo of a receipt or pump screen to make entry later)
 - Vehicle level and overall reporting
+- Light and dark theme
 - Import from Fuelly and Drivvo
 
 ## Installation

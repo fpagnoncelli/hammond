@@ -6,6 +6,15 @@
   $family-primary: 'BlinkMacSystemFont, -apple-system, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", "Helvetica", "Arial", sans-serif'
 );
 
+// Scrollbars and native controls (selects, dates) follow the theme too.
+:root {
+  color-scheme: light;
+
+  &[data-theme='dark'] {
+    color-scheme: dark;
+  }
+}
+
 // Toasts (programmatic notifications) look like Buefy's toasts.
 .toast-notification {
   margin: 0.5em 0;
@@ -61,4 +70,11 @@
   background: #7957d5;
   transition: width 0.3s ease, opacity 0.3s ease;
   pointer-events: none;
+}
+
+// The theme uses fixed greys for the days, so in the dark theme the ones that can
+// be picked were darker than the others.
+[data-theme='dark'] .datepicker {
+  --bulma-datepicker-item-color: var(--bulma-text-strong);
+  --bulma-datepicker-item-disabled-color: var(--bulma-grey-dark);
 }

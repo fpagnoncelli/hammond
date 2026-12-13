@@ -75,6 +75,13 @@
     "odometer": "Contachilometri",
     "languageauto": "Automatica (lingua del browser)",
     "language": "Lingua",
+    "theme": "Tema",
+    "themehint": "Si applica subito e solo su questo dispositivo.",
+    "themes": {
+        "auto": "Automatico (come il sistema)",
+        "light": "Chiaro",
+        "dark": "Scuro"
+    },
     "date": "Data",
     "pastfillups": "Rifornimenti precedenti",
     "fuelsubtype": "Sottotipo di carburante",
