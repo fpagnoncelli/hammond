@@ -7,6 +7,7 @@ import { availableLanguages } from '@src/i18n'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
 import { toastError, toastSuccess } from '@utils/notify'
+import { setTheme, theme, themes } from '@utils/theme'
 
 export default {
   components: { Layout, CurrencyAutocomplete },
@@ -31,6 +32,7 @@ export default {
         language: this.me.language || '',
       },
       availableLanguages,
+      themes,
       tryingToSave: false,
       tryingToSavePass: false,
       changePassModel: {
@@ -46,6 +48,10 @@ export default {
   },
   computed: {
     ...mapState(useVehiclesStore, ['distanceUnitMasters']),
+    theme: {
+      get: () => theme.value,
+      set: setTheme,
+    },
     passwordValid() {
       if (this.changePassModel.new === '' || this.changePassModel.renew === '') {
         return true
@@ -130,6 +136,11 @@ export default {
               <option v-for="option in availableLanguages" :key="option.code" :value="option.code">
                 {{ option.name }}
               </option>
+            </o-select>
+          </o-field>
+          <o-field :label="$t('theme')" :message="$t('themehint')">
+            <o-select v-model="theme" expanded>
+              <option v-for="option in themes" :key="option" :value="option">{{ $t(`themes.${option}`) }}</option>
             </o-select>
           </o-field>
           <br />
