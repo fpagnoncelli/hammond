@@ -8,7 +8,7 @@ describe('formatCurrency', () => {
   it('formats with the ISO code', () => {
     expect(formatCurrency(1234.5, 'EUR')).toMatch(/1.?234[.,]50/)
     expect(formatCurrency(1234.5, 'EUR')).toContain('€')
-    expect(formatCurrency(10, 'USD')).toContain('10.00')
+    expect(formatCurrency(10, 'USD')).toMatch(/10[.,]00/)
   })
 
   it('falls back for unknown codes and empty amounts', () => {

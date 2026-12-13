@@ -51,6 +51,7 @@
         "admin": "Amministrazione",
         "sitesettings": "Impostazioni del sito",
         "users": "Utenti",
+        "backups": "Backup",
         "login": "Accedi"
     },
     "enterusername": "Inserisci il tuo nome utente",
@@ -236,5 +237,30 @@
         "disabled": "Questo utente è disattivato.",
         "email_not_verified": "L'email dell'account non è verificata presso il provider.",
         "failed": "Accesso con il provider non riuscito."
+    },
+    "backups": {
+        "desc": "Un backup contiene tutti i dati di Hammond: veicoli, rifornimenti, spese, utenti e allegati.",
+        "scheduled": "Ne viene creato uno ogni {hours} ore e si conservano gli ultimi {keep}.",
+        "notscheduled": "I backup automatici sono disattivati.",
+        "folder": "Sono salvati in",
+        "folderhint": "Per sopravvivere a un guasto del disco, questa cartella deve stare su un altro disco: impostala con BACKUP_DIR.",
+        "create": "Crea un backup ora",
+        "upload": "Carica un backup",
+        "restore": "Ripristina",
+        "delete": "Elimina backup",
+        "kind": "Tipo",
+        "size": "Dimensione",
+        "none": "Ancora nessun backup",
+        "created": "Backup creato",
+        "uploaded": "Backup caricato, ora puoi ripristinarlo",
+        "deleted": "Backup eliminato",
+        "restored": "Dati ripristinati",
+        "deleteconfirm": "Il backup del {date} verrà eliminato. L'operazione non si può annullare.",
+        "restoreconfirm": "Tutti i dati attuali verranno sostituiti con quelli del backup del {date}. Prima i dati attuali vengono salvati in un nuovo backup, così puoi tornare indietro.",
+        "kinds": {
+            "backup": "Backup",
+            "before_restore": "Prima di un ripristino",
+            "uploaded": "Caricato"
+        }
     }
 }

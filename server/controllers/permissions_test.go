@@ -50,6 +50,7 @@ func newTestApp(t *testing.T) *testApp {
 	RegisterFilesController(router)
 	RegisteImportController(router)
 	RegisterReportsController(router)
+	RegisterBackupController(router)
 	return &testApp{t: t, r: r}
 }
 

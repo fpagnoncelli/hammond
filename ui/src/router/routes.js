@@ -127,6 +127,19 @@ export default [
     }),
   },
   {
+    path: '/admin/backups',
+    name: 'backups',
+    component: lazyLoadView(() => import('@views/backups.vue')),
+    meta: {
+      authRequired: true,
+      roles: ['ADMIN'],
+    },
+    props: () => ({
+      user: useAuthStore().currentUser || {},
+      me: useUsersStore().me || {},
+    }),
+  },
+  {
     path: '/settings',
     name: 'settings',
     component: lazyLoadView(() => import('@views/settings.vue')),
