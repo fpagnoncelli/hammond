@@ -10,6 +10,12 @@ type LoginResponse struct {
 	Role         string `json:"role"`
 }
 
+// UserNameModel is what users can see of each other.
+type UserNameModel struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
 type LoginRequest struct {
 	Email    string `form:"email" json:"email" binding:"required,email"`
 	Password string `form:"password" json:"password" binding:"required,max=255"`

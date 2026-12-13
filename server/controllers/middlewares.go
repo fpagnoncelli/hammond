@@ -70,6 +70,12 @@ func AuthMiddleware(auto401 bool) gin.HandlerFunc {
 			my_user_id, _ := claims["id"].(string)
 			//fmt.Println(my_user_id,claims["id"])
 			UpdateContextUserModel(c, my_user_id)
+			// A token outlives the account it was issued for: deleted and
+			// disabled users must not keep their access until it expires.
+			user := c.MustGet("userModel").(db.User)
+			if auto401 && (user.ID == "" || user.IsDisabled) {
+				c.AbortWithStatus(http.StatusUnauthorized)
+			}
 		}
 	}
 }

@@ -6,6 +6,8 @@ import (
 	"mime/multipart"
 	"net/http"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"hammond/common"
 	"hammond/db"
@@ -18,11 +20,11 @@ import (
 func RegisterFilesController(router *gin.RouterGroup) {
 	router.POST("/upload", uploadFile)
 	router.POST("/quickEntries", createQuickEntry)
-	router.GET("/quickEntries", getAllQuickEntries)
+	router.GET("/quickEntries", ShouldBeAdmin(), getAllQuickEntries)
 	router.GET("/me/quickEntries", getMyQuickEntries)
-	router.GET("/quickEntries/:id", getQuickEntryById)
-	router.POST("/quickEntries/:id/process", setQuickEntryAsProcessed)
-	router.DELETE("/quickEntries/:id", deleteQuickEntryById)
+	router.GET("/quickEntries/:id", requireOwnQuickEntry, getQuickEntryById)
+	router.POST("/quickEntries/:id/process", requireOwnQuickEntry, setQuickEntryAsProcessed)
+	router.DELETE("/quickEntries/:id", requireOwnQuickEntry, deleteQuickEntryById)
 
 	router.GET("/attachments/:id/file", getAttachmentFile)
 }
@@ -125,16 +127,38 @@ func getAttachmentFile(c *gin.Context) {
 	if c.ShouldBindUri(&searchByIdQuery) == nil {
 
 		attachment, err := db.GetAttachmentById(searchByIdQuery.Id)
-		if err == nil {
-			if _, err = os.Stat(attachment.Path); os.IsNotExist(err) {
-				c.Status(404)
-			} else {
-				c.File(attachment.Path)
-			}
+		if err != nil {
+			abortNotFound(c, "attachment")
+			return
+		}
+		ok, err := service.CanAccessAttachment(attachment, c.MustGet("userId").(string))
+		if !allowed(c, "attachment", ok, err) {
+			return
+		}
+		if _, err = os.Stat(attachment.Path); err != nil {
+			abortNotFound(c, "attachment")
+			return
+		}
+		c.Header("X-Content-Type-Options", "nosniff")
+		if opensInBrowser(attachment.Path) {
+			c.File(attachment.Path)
+		} else {
+			c.FileAttachment(attachment.Path, attachment.OriginalName)
 		}
 	} else {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 	}
+}
+
+// opensInBrowser tells which attachments are shown in the browser. The others are
+// downloaded: an uploaded HTML or SVG file opened here would run its scripts as
+// Hammond, with the session of whoever opened it.
+func opensInBrowser(path string) bool {
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".bmp", ".heic", ".pdf":
+		return true
+	}
+	return false
 }
 
 func getFileBytes(c *gin.Context, fileVariable string) ([]byte, error) {

@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"errors"
 	"net/http"
 
 	"hammond/common"
@@ -13,34 +12,34 @@ import (
 
 func RegisterVehicleController(router *gin.RouterGroup) {
 	router.POST("/vehicles", createVehicle)
-	router.GET("/vehicles", getAllVehicles)
-	router.GET("/vehicles/:id", getVehicleById)
-	router.PUT("/vehicles/:id", updateVehicle)
-	router.DELETE("/vehicles/:id", deleteVehicle)
-	router.GET("/vehicles/:id/stats", getVehicleStats)
-	router.GET("/vehicles/:id/users", getVehicleUsers)
-	router.POST("/vehicles/:id/users/:subId", shareVehicle)
-	router.DELETE("/vehicles/:id/users/:subId", unshareVehicle)
-	router.POST("/vehicles/:id/users/:subId/transfer", transferVehicle)
+	router.GET("/vehicles", ShouldBeAdmin(), getAllVehicles)
+	router.GET("/vehicles/:id", requireVehicleAccess, getVehicleById)
+	router.PUT("/vehicles/:id", requireVehicleAccess, requireVehicleOwner, updateVehicle)
+	router.DELETE("/vehicles/:id", requireVehicleAccess, requireVehicleOwner, deleteVehicle)
+	router.GET("/vehicles/:id/stats", requireVehicleAccess, getVehicleStats)
+	router.GET("/vehicles/:id/users", requireVehicleAccess, getVehicleUsers)
+	router.POST("/vehicles/:id/users/:subId", requireVehicleAccess, requireVehicleOwner, shareVehicle)
+	router.DELETE("/vehicles/:id/users/:subId", requireVehicleAccess, unshareVehicle)
+	router.POST("/vehicles/:id/users/:subId/transfer", requireVehicleAccess, requireVehicleOwner, transferVehicle)
 
 	router.GET("/me/vehicles", getMyVehicles)
 	router.GET("/me/stats", getMystats)
 
-	router.GET("/vehicles/:id/fillups", getFillupsByVehicleId)
-	router.GET("/vehicles/:id/fuelSubTypes", getFuelSubTypesByVehicleId)
-	router.POST("/vehicles/:id/fillups", createFillup)
-	router.GET("/vehicles/:id/fillups/:subId", getFillupById)
-	router.PUT("/vehicles/:id/fillups/:subId", updateFillup)
-	router.DELETE("/vehicles/:id/fillups/:subId", deleteFillup)
+	router.GET("/vehicles/:id/fillups", requireVehicleAccess, getFillupsByVehicleId)
+	router.GET("/vehicles/:id/fuelSubTypes", requireVehicleAccess, getFuelSubTypesByVehicleId)
+	router.POST("/vehicles/:id/fillups", requireVehicleAccess, createFillup)
+	router.GET("/vehicles/:id/fillups/:subId", requireVehicleAccess, requireFillupAccess, getFillupById)
+	router.PUT("/vehicles/:id/fillups/:subId", requireVehicleAccess, requireFillupAccess, updateFillup)
+	router.DELETE("/vehicles/:id/fillups/:subId", requireVehicleAccess, requireFillupAccess, deleteFillup)
 
-	router.GET("/vehicles/:id/expenses", getExpensesByVehicleId)
-	router.POST("/vehicles/:id/expenses", createExpense)
-	router.GET("/vehicles/:id/expenses/:subId", getExpenseById)
-	router.PUT("/vehicles/:id/expenses/:subId", updateExpense)
-	router.DELETE("/vehicles/:id/expenses/:subId", deleteExpense)
+	router.GET("/vehicles/:id/expenses", requireVehicleAccess, getExpensesByVehicleId)
+	router.POST("/vehicles/:id/expenses", requireVehicleAccess, createExpense)
+	router.GET("/vehicles/:id/expenses/:subId", requireVehicleAccess, requireExpenseAccess, getExpenseById)
+	router.PUT("/vehicles/:id/expenses/:subId", requireVehicleAccess, requireExpenseAccess, updateExpense)
+	router.DELETE("/vehicles/:id/expenses/:subId", requireVehicleAccess, requireExpenseAccess, deleteExpense)
 
-	router.POST("/vehicles/:id/attachments", createVehicleAttachment)
-	router.GET("/vehicles/:id/attachments", getVehicleAttachments)
+	router.POST("/vehicles/:id/attachments", requireVehicleAccess, createVehicleAttachment)
+	router.GET("/vehicles/:id/attachments", requireVehicleAccess, getVehicleAttachments)
 }
 
 func createVehicle(c *gin.Context) {
@@ -166,6 +165,9 @@ func createFillup(c *gin.Context) {
 			c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 			return
 		}
+		if !canSaveEntry(c, request.VehicleID, request.UserID) {
+			return
+		}
 		fillup, err := service.CreateFillup(request)
 		if err != nil {
 			c.JSON(http.StatusUnprocessableEntity, common.NewError("createFillup", err))
@@ -186,6 +188,9 @@ func createExpense(c *gin.Context) {
 			c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 			return
 		}
+		if !canSaveEntry(c, request.VehicleID, request.UserID) {
+			return
+		}
 		expense, err := service.CreateExpense(request)
 		if err != nil {
 			c.JSON(http.StatusUnprocessableEntity, common.NewError("createExpense", err))
@@ -202,6 +207,9 @@ func updateExpense(c *gin.Context) {
 	var updateExpenseModel models.UpdateExpenseRequest
 	if err := c.ShouldBindUri(&searchByIdQuery); err == nil {
 		if err := c.ShouldBind(&updateExpenseModel); err == nil {
+			if !canSaveEntry(c, updateExpenseModel.VehicleID, updateExpenseModel.UserID) {
+				return
+			}
 			err := service.UpdateExpense(searchByIdQuery.SubId, updateExpenseModel)
 			if err != nil {
 				c.JSON(http.StatusUnprocessableEntity, common.NewError("getExpenseById", err))
@@ -220,6 +228,9 @@ func updateFillup(c *gin.Context) {
 	var updateFillupModel models.UpdateFillupRequest
 	if err := c.ShouldBindUri(&searchByIdQuery); err == nil {
 		if err := c.ShouldBind(&updateFillupModel); err == nil {
+			if !canSaveEntry(c, updateFillupModel.VehicleID, updateFillupModel.UserID) {
+				return
+			}
 			err := service.UpdateFillup(searchByIdQuery.SubId, updateFillupModel)
 			if err != nil {
 				c.JSON(http.StatusUnprocessableEntity, common.NewError("getFillupById", err))
@@ -392,16 +403,7 @@ func deleteVehicle(c *gin.Context) {
 
 	if err := c.ShouldBindUri(&searchByIdQuery); err == nil {
 
-		canDelete, err := service.CanDeleteVehicle(searchByIdQuery.Id, c.MustGet("userId").(string))
-		if err != nil {
-			c.JSON(http.StatusUnprocessableEntity, common.NewError("shareVehicle", err))
-			return
-		}
-		if !canDelete {
-			c.JSON(http.StatusUnprocessableEntity, common.NewError("shareVehicle", errors.New("you are not allowed to delete this vehicle")))
-			return
-		}
-		err = service.DeleteVehicle(searchByIdQuery.Id)
+		err := service.DeleteVehicle(searchByIdQuery.Id)
 		if err != nil {
 			c.JSON(http.StatusUnprocessableEntity, common.NewError("shareVehicle", err))
 			return
@@ -449,6 +451,12 @@ func unshareVehicle(c *gin.Context) {
 
 	if err := c.ShouldBindUri(&searchByIdQuery); err == nil {
 
+		// Anybody can leave a vehicle; removing someone else is up to the owner.
+		if searchByIdQuery.SubId != currentUserID(c) {
+			if requireVehicleOwner(c); c.IsAborted() {
+				return
+			}
+		}
 		err := service.UnshareVehicle(searchByIdQuery.Id, searchByIdQuery.SubId)
 		if err != nil {
 			c.JSON(http.StatusUnprocessableEntity, common.NewError("shareVehicle", err))

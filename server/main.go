@@ -30,7 +30,8 @@ func main() {
 		db.Migrate()
 	}
 	r := gin.New()
-	r.Use(gin.LoggerWithConfig(gin.LoggerConfig{SkipPaths: []string{healthLivePath, healthReadyPath}}))
+	// Attachment links carry the access token in the query string: keep it out of the log.
+	r.Use(gin.LoggerWithConfig(gin.LoggerConfig{SkipQueryString: true, SkipPaths: []string{healthLivePath, healthReadyPath}}))
 	r.Use(gin.Recovery())
 	// Registered before setupSettings so probes never touch the settings table.
 	registerHealth(r)
@@ -39,10 +40,6 @@ func main() {
 	r.Use(location.Default())
 	registerFrontend(r, "./dist")
 	router := r.Group("/api")
-
-	dataPath := os.Getenv("DATA")
-
-	router.Static("/assets/", dataPath)
 
 	controllers.RegisterAnonController(router)
 	controllers.RegisterAnonMasterConroller(router)

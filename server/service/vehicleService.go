@@ -47,12 +47,14 @@ func GetVehicleOwner(vehicleId string) (string, error) {
 func GetVehicleUsers(vehicleId string) (*[]db.UserVehicle, error) {
 	return db.GetVehicleUsers(vehicleId)
 }
-func CanDeleteVehicle(vehicleId, userId string) (bool, error) {
-	owner, err := db.GetVehicleOwner(vehicleId)
-	if err != nil {
-		return false, err
-	}
-	return owner == userId, nil
+
+// CanAccessVehicle tells whether the user owns the vehicle or has it shared.
+func CanAccessVehicle(vehicleId, userId string) (bool, error) {
+	return db.IsVehicleUser(vehicleId, userId)
+}
+
+func IsVehicleOwner(vehicleId, userId string) (bool, error) {
+	return db.IsVehicleOwner(vehicleId, userId)
 }
 
 func DeleteVehicle(vehicleId string) error {
@@ -62,6 +64,9 @@ func DeleteVehicle(vehicleId string) error {
 }
 
 func ShareVehicle(vehicleId, userId string) error {
+	if _, err := db.GetUserById(userId); err != nil {
+		return err
+	}
 	return db.ShareVehicle(vehicleId, userId)
 }
 func TransferVehicle(vehicleId, ownerId, newUserID string) error {
@@ -71,6 +76,14 @@ func TransferVehicle(vehicleId, ownerId, newUserID string) error {
 	}
 	if vehicleOwnerId != ownerId {
 		return fmt.Errorf("Only vehicle owner can transfer the vehicle")
+	}
+	// Otherwise the vehicle would be left without an owner.
+	shared, err := CanAccessVehicle(vehicleId, newUserID)
+	if err != nil {
+		return err
+	}
+	if !shared {
+		return fmt.Errorf("share the vehicle with the new owner first")
 	}
 
 	return db.TransferVehicle(vehicleId, ownerId, newUserID)

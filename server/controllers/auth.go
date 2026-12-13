@@ -29,21 +29,11 @@ func RegisterAuthController(router *gin.RouterGroup) {
 
 }
 
-func ShouldBeAdmin() gin.HandlerFunc {
-	return func(c *gin.Context) {
-		model := c.MustGet("userModel").(db.User)
-		if model.Role != db.ADMIN {
-			c.JSON(http.StatusUnauthorized, gin.H{})
-		} else {
-			c.Next()
-		}
-	}
-}
-
 func me(c *gin.Context) {
 	user, err := service.GetUserById(c.MustGet("userId").(string))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{})
+		return
 	}
 	c.JSON(http.StatusOK, user)
 }
@@ -66,7 +56,8 @@ func initializeSystem(c *gin.Context) {
 
 	canInitialize, err := service.CanInitializeSystem()
 	if !canInitialize {
-		c.JSON(http.StatusUnprocessableEntity, err)
+		c.JSON(http.StatusForbidden, common.NewError("initializeSystem", err))
+		return
 	}
 
 	var registerRequest models.RegisterRequest
@@ -149,7 +140,7 @@ func refresh(c *gin.Context) {
 		// Get the user record from database or
 		// run through your business logic to verify if the user can log in
 		user, err := service.GetUserById(id)
-		if err == nil {
+		if err == nil && !user.IsDisabled {
 
 			token, refreshToken := common.GenToken(user.ID, user.Role)
 
