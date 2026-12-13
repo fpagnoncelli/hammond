@@ -38,6 +38,7 @@ export default {
       return [
         { name: 'site-settings', title: this.$t('menu.sitesettings') },
         { name: 'users', title: this.$t('menu.users') },
+        { name: 'backups', title: this.$t('menu.backups') },
       ]
     },
     endRoutes() {

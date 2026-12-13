@@ -72,6 +72,7 @@ The project is written using Go for the backend and Vuejs for the front end.
 - Quick Entries (take a photo of a receipt or pump screen to make entry later)
 - Vehicle level and overall reporting
 - Import from Fuelly and Drivvo
+- Scheduled backups, with download and restore from the UI
 
 ## Installation
 
@@ -140,7 +141,7 @@ What they set up:
 - Runs as UID 1000 with a read-only root filesystem, no capabilities and the `RuntimeDefault` seccomp profile.
 - Probes: `/api/health/live` (process up, no database access) and `/api/health/ready` (database reachable).
 - Hammond stops cleanly on `SIGTERM`, finishing requests in progress.
-- `DISABLE_BACKUPS=true`: back up the volumes with your cluster tooling (Velero, volume snapshots, …).
+- `DISABLE_BACKUPS=true`: back up the volumes with your cluster tooling (Velero, volume snapshots, …). Admins can still make and restore backups by hand.
 
 The Docker image still runs as root by default, so existing installations keep working with volumes owned by root. To run it as non-root with Docker, give the user group 0 or make sure it owns the volumes, e.g. `docker run --user 1000:0 …`.
 
@@ -149,8 +150,30 @@ The Docker image still runs as root by default, so existing installations keep w
 | Name | Description                                                                                                                | Default |
 | ---- | -------------------------------------------------------------------------------------------------------------------------- | ------- |
 | JWT_SECRET | The secret used to sign login tokens. If it is not set (or still set to one of the old example values), Hammond generates a random secret on first start and keeps it in `/config/jwt_secret`. | (generated) |
-| DISABLE_BACKUPS | Set to `true` to turn off the built-in backup (a tarball of `/config` every 48 hours), e.g. when the volumes are backed up by other means | false |
+| BACKUP_DIR | Where [backups](#backups) are saved. | `/config/backups` |
+| BACKUP_INTERVAL_HOURS | Hours between automatic backups. | 48 |
+| BACKUP_KEEP | How many automatic and manual backups to keep. | 5 |
+| DISABLE_BACKUPS | Set to `true` to turn off automatic backups, e.g. when the volumes are backed up by other means. | false |
 | PORT | Change the internal port of the application. If you change this you might have to change your docker configuration as well | (empty) |
+
+### Backups
+
+Hammond regularly saves the database and the attachments in a `.tar.gz` file. Admins can make, download, upload, restore and delete backups in **Admin → Backups**.
+
+By default backups are in `/config/backups`, next to the data: they help against mistakes, not against a broken disk. Better keep them on another disk or a NAS:
+
+```yaml
+    environment:
+      - BACKUP_DIR=/backups
+    volumes:
+      - /path/to/config:/config
+      - /path/to/data:/assets
+      - /path/on/another/disk:/backups
+```
+
+Restoring replaces all the data, users included. The current data is saved in a new backup first, so a restore can be undone. To move to a new installation, set it up with any admin user, then upload and restore the backup.
+
+A backup contains everything, password hashes included: keep it safe. The generated `JWT_SECRET` is not in it.
 
 ### Single sign-on (OpenID Connect)
 

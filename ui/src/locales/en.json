@@ -51,6 +51,7 @@
         "admin": "Admin",
         "sitesettings": "Site Settings",
         "users": "Users",
+        "backups": "Backups",
         "login": "Log in"
     },
     "enterusername": "Enter your username",
@@ -236,5 +237,30 @@
         "disabled": "This user is disabled.",
         "email_not_verified": "The account email is not verified at the provider.",
         "failed": "Logging in with the provider failed."
+    },
+    "backups": {
+        "desc": "A backup holds all the data of Hammond: vehicles, fillups, expenses, users and attachments.",
+        "scheduled": "One is made every {hours} hours and the last {keep} are kept.",
+        "notscheduled": "Automatic backups are turned off.",
+        "folder": "They are saved in",
+        "folderhint": "To survive a broken disk, this folder must be on another one: set it with BACKUP_DIR.",
+        "create": "Back up now",
+        "upload": "Upload a backup",
+        "restore": "Restore",
+        "delete": "Delete backup",
+        "kind": "Type",
+        "size": "Size",
+        "none": "No backups yet",
+        "created": "Backup created",
+        "uploaded": "Backup uploaded, you can now restore it",
+        "deleted": "Backup deleted",
+        "restored": "Data restored",
+        "deleteconfirm": "The backup of {date} will be deleted. This cannot be undone.",
+        "restoreconfirm": "All the current data will be replaced with the backup of {date}. The current data is saved in a new backup first, so you can go back.",
+        "kinds": {
+            "backup": "Backup",
+            "before_restore": "Before a restore",
+            "uploaded": "Uploaded"
+        }
     }
 }

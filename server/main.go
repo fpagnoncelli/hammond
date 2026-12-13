@@ -54,6 +54,7 @@ func main() {
 	controllers.RegisterFilesController(router)
 	controllers.RegisteImportController(router)
 	controllers.RegisterReportsController(router)
+	controllers.RegisterBackupController(router)
 
 	go assetEnv()
 	scheduler := intiCron()
@@ -110,7 +111,7 @@ func setupSettings() gin.HandlerFunc {
 }
 
 func intiCron() gocron.Scheduler {
-	if os.Getenv("DISABLE_BACKUPS") == "true" {
+	if !service.GetBackupConfig().Scheduled {
 		log.Println("Scheduled backups disabled (DISABLE_BACKUPS=true)")
 		return nil
 	}
@@ -120,12 +121,13 @@ func intiCron() gocron.Scheduler {
 		return nil
 	}
 	if _, err := scheduler.NewJob(
-		gocron.DurationJob(48*time.Hour),
+		gocron.DurationJob(time.Hour),
 		gocron.NewTask(func() {
-			if _, err := service.CreateBackup(); err != nil {
+			if err := service.CreateScheduledBackup(); err != nil {
 				log.Printf("backup failed: %v", err)
 			}
 		}),
+		gocron.WithStartAt(gocron.WithStartImmediately()),
 	); err != nil {
 		log.Printf("cannot schedule backup: %v", err)
 		return scheduler
