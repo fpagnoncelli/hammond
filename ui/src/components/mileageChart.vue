@@ -12,7 +12,8 @@ import {
   PointElement,
   Tooltip,
 } from 'chart.js'
-import { mileageUnits } from '@utils/mileage'
+import { formatDate } from '@utils/format-date'
+import { byTank, mileageUnit } from '@utils/mileage'
 import { isDark } from '@utils/theme'
 
 ChartJS.register(CategoryScale, Colors, Filler, Legend, LinearScale, LineElement, PointElement, Tooltip)
@@ -35,15 +36,17 @@ export default {
   computed: {
     data() {
       return {
-        labels: this.chartData.map((x) => x.date.substr(0, 10)),
-        datasets: [
-          {
-            stepped: true,
-            label: `Mileage (${mileageUnits[this.mileageOption]})`,
-            fill: true,
-            data: this.chartData.map((x) => x.mileage),
-          },
-        ],
+        labels: this.chartData.map((x) => formatDate(x.date)),
+        datasets: byTank(
+          this.vehicle,
+          this.chartData.filter((x) => x.mileage)
+        ).map(({ name, entries }) => ({
+          stepped: true,
+          label: `${name || this.$t('consumption')} (${mileageUnit(this.mileageOption, entries[0]?.fuelUnitDetail.key)})`,
+          fill: true,
+          spanGaps: true,
+          data: this.chartData.map((x) => (entries.includes(x) ? x.mileage : null)),
+        })),
       }
     },
     options() {
@@ -81,7 +84,8 @@ export default {
           },
         })
         .then((response) => {
-          this.chartData = response.data || []
+          // Oldest first.
+          this.chartData = response.data.reverse()
         })
         .catch((err) => console.log(err))
     },

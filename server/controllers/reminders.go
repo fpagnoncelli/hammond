@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"net/http"
+	"slices"
 
 	"hammond/common"
 	"hammond/db"
@@ -28,7 +29,8 @@ func getMyReminders(c *gin.Context) {
 		reminderResult(c, nil, err)
 		return
 	}
-	reminders, err := service.GetReminders(*vehicles)
+	active := slices.DeleteFunc(*vehicles, func(v db.Vehicle) bool { return v.IsArchived })
+	reminders, err := service.GetReminders(active)
 	reminderResult(c, reminders, err)
 }
 

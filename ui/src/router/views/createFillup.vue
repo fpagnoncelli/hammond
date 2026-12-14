@@ -9,6 +9,7 @@ import { useOfflineStore } from '@state/offline'
 import { useUsersStore } from '@state/users'
 import { useVehiclesStore } from '@state/vehicles'
 import { formatDate } from '@utils/format-date'
+import { looksMissed, tankOf } from '@utils/mileage'
 import { toastError, toastSuccess } from '@utils/notify'
 
 const round = (n, decimals) => Number(n.toFixed(decimals))
@@ -51,13 +52,32 @@ export default {
     ...mapState(useUsersStore, ['me']),
     ...mapState(useVehiclesStore, ['fuelUnitMasters', 'fuelTypeMasters', 'vehicles']),
     myVehicles() {
-      return this.vehicles
+      return this.vehicles.filter((vehicle) => !vehicle.isArchived || vehicle.id === this.vehicle.id)
+    },
+    // Earlier fillups of the same tank, newest first.
+    sameTank() {
+      const { separateTanks, fillups } = this.selectedVehicle
+      return (fillups || []).filter((fillup) => !separateTanks || tankOf(fillup) === tankOf(this.fillupModel))
+    },
+    maybeMissed() {
+      const { id, odoReading, hasMissedFillup } = this.fillupModel
+      const readings = this.sameTank.map((fillup) => fillup.odoReading)
+      return !id && !hasMissedFillup && looksMissed(readings, odoReading)
+    },
+    fuelUnitKey() {
+      return (this.fuelUnitMasters[this.fillupModel.fuelUnit] || this.selectedVehicle.fuelUnitDetail).key
     },
     fuelSubTypeOptions() {
       return this.fuelSubTypes.map((x) => ({ label: x, value: x }))
     },
   },
   watch: {
+    // Litres for one tank may be kWh for the other.
+    'fillupModel.fuelSubType'() {
+      if (!this.fillupModel.id && this.selectedVehicle.separateTanks && this.sameTank.length) {
+        this.fillupModel.fuelUnit = this.sameTank[0].fuelUnit
+      }
+    },
     quickEntry(newOne, old) {
       if (old == null && newOne !== null) {
         this.processQuickEntry = true
@@ -205,6 +225,7 @@ export default {
           v-model="fillupModel.fuelSubType"
           :options="fuelSubTypeOptions"
           placeholder="Octane etc."
+          :required="selectedVehicle.separateTanks"
           clearable
         />
       </o-field>
@@ -226,7 +247,7 @@ export default {
           </option>
         </o-select>
       </o-field>
-      <o-field :label="$t('per', [$t('price'), $t('unit.short.' + vehicle.fuelUnitDetail.key)])" addons>
+      <o-field :label="$t('per', [$t('price'), $t('unit.short.' + fuelUnitKey)])" addons>
         <p class="control">
           <span class="button is-static">{{ me.currency }}</span>
         </p>
@@ -268,6 +289,7 @@ export default {
       <o-field>
         <o-checkbox v-model="fillupModel.hasMissedFillup">{{ $t('missfillupbefore') }}</o-checkbox>
       </o-field>
+      <p v-if="maybeMissed" class="notification is-block is-warning is-light">{{ $t('maybemissed') }}</p>
       <o-field>
         <o-switch v-model="showMore">{{ $t('fillmoredetails') }}</o-switch>
       </o-field>

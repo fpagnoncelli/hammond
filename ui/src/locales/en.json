@@ -255,6 +255,13 @@
     "userdeleted": "User deleted",
     "userupdated": "User saved",
     "keeppassword": "Leave empty to keep the current one",
+    "separatetanks": "Each fuel subtype has its own tank",
+    "separatetankshint": "For petrol and LPG, or plug-in hybrids: consumption is calculated for each subtype. Leave it off if subtypes share a tank, such as 95 and 98 octane.",
+    "vehiclenoteshint": "Tyre size, oil type...",
+    "archived": "Archived",
+    "archivedhint": "For vehicles you no longer have: they leave the home page and keep their history.",
+    "archivedvehicles": "Archived vehicles",
+    "maybemissed": "This is much more distance than usual since the last fillup. If you did not record one, tick the box above: consumption will stay correct.",
     "reminders": {
         "title": "Reminders",
         "add": "Add reminder",

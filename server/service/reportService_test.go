@@ -111,3 +111,28 @@ func TestComputeMileageGallons(t *testing.T) {
 		}
 	}
 }
+
+func TestComputeMileageByTank(t *testing.T) {
+	of := func(f db.Fillup, subType string) db.Fillup {
+		f.FuelSubType = subType
+		return f
+	}
+	data := []db.Fillup{
+		of(fill(185200, 40.609, true, false), "GPL"),
+		of(fill(185400, 11.25, false, false), "Benzina"),
+		of(fill(185672, 40.53, true, false), "gpl "),
+		of(fill(186000, 30, true, false), "Benzina"),
+		of(fill(187000, 60, true, false), "Benzina"),
+	}
+	got := computeMileageByTank(data, "litre_100km")
+	if len(got) != 3 {
+		t.Fatalf("got %d entries, want 3", len(got))
+	}
+	if got[0].OdoReading != 187000 || !near(got[0].Mileage, 6) {
+		t.Errorf("petrol: %v at %d", got[0].Mileage, got[0].OdoReading)
+	}
+	// The petrol bought in between does not count.
+	if got[2].OdoReading != 185672 || !near(got[2].Mileage, 40.53/472*100) {
+		t.Errorf("LPG: %v at %d", got[2].Mileage, got[2].OdoReading)
+	}
+}

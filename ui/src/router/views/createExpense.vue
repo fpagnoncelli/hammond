@@ -46,7 +46,7 @@ export default {
     ...mapState(useUsersStore, ['me']),
     ...mapState(useVehiclesStore, ['fuelUnitMasters', 'fuelTypeMasters', 'vehicles']),
     myVehicles() {
-      return this.vehicles
+      return this.vehicles.filter((vehicle) => !vehicle.isArchived || vehicle.id === this.vehicle.id)
     },
   },
   watch: {

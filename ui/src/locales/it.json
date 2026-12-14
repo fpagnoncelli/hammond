@@ -255,6 +255,13 @@
     "userdeleted": "Utente eliminato",
     "userupdated": "Utente salvato",
     "keeppassword": "Lascia vuoto per mantenere quella attuale",
+    "separatetanks": "Ogni sottotipo di carburante ha il suo serbatoio",
+    "separatetankshint": "Per benzina e GPL, o ibride plug-in: il consumo viene calcolato per ogni sottotipo. Lascialo spento se i sottotipi usano lo stesso serbatoio, come 95 e 98 ottani.",
+    "vehiclenoteshint": "Misura gomme, tipo di olio...",
+    "archived": "Archiviato",
+    "archivedhint": "Per i veicoli che non hai più: escono dalla home e mantengono lo storico.",
+    "archivedvehicles": "Veicoli archiviati",
+    "maybemissed": "Dall'ultimo rifornimento sono passati molti più chilometri del solito. Se non ne hai registrato uno, spunta la casella qui sopra: il consumo resterà corretto.",
     "reminders": {
         "title": "Scadenze",
         "add": "Aggiungi scadenza",
