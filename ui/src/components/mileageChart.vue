@@ -12,16 +12,11 @@ import {
   PointElement,
   Tooltip,
 } from 'chart.js'
+import { mileageUnits } from '@utils/mileage'
 import { isDark } from '@utils/theme'
 
 ChartJS.register(CategoryScale, Colors, Filler, Legend, LinearScale, LineElement, PointElement, Tooltip)
 
-const mileageLabels = {
-  litre_100km: 'L/100km',
-  km_litre: 'km/L',
-  mpg: 'mpg US',
-  mpg_uk: 'mpg UK',
-}
 
 export default {
   components: { LineChart },
@@ -44,7 +39,7 @@ export default {
         datasets: [
           {
             stepped: true,
-            label: `Mileage (${mileageLabels[this.mileageOption] || ''})`,
+            label: `Mileage (${mileageUnits[this.mileageOption]})`,
             fill: true,
             data: this.chartData.map((x) => x.mileage),
           },

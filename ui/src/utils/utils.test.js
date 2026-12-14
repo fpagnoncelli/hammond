@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { formatCurrency } from './currency'
 import { dateRangeStart } from './date-range'
-import formatDate, { parseAndFormatDate } from './format-date'
+import { createPinia, setActivePinia } from 'pinia'
+import { useUsersStore } from '@state/users'
+import { formatDate, formatDateTime } from './format-date'
+import { averageMileage } from './mileage'
 import { csvToFillups } from './generic-import'
 
 describe('formatCurrency', () => {
@@ -18,9 +21,25 @@ describe('formatCurrency', () => {
 })
 
 describe('format-date', () => {
-  it('formats dates', () => {
-    expect(formatDate(new Date(2002, 5, 1))).toBe('Jun 1st, 2002')
-    expect(parseAndFormatDate('2017-12-11T10:00:00')).toBe('Dec 11, 2017')
+  it('uses the format chosen by the user', () => {
+    setActivePinia(createPinia())
+    expect(formatDate(new Date(2002, 5, 1))).toBe('06/01/2002')
+    useUsersStore().me = { dateFormat: 'dd/MM/yyyy' }
+    expect(formatDate('2017-12-11T10:00:00')).toBe('11/12/2017')
+    expect(formatDateTime('2017-12-11T10:00:00')).toBe('11/12/2017 10:00')
+  })
+})
+
+describe('averageMileage', () => {
+  it('weighs every stretch by its distance', () => {
+    const entries = [
+      { distance: 900, fuel: 45 }, // 5 L/100km
+      { distance: 100, fuel: 10 }, // 10 L/100km
+      { distance: 0, fuel: 0 }, // not a full tank
+    ]
+    expect(averageMileage(entries, 'litre_100km')).toBeCloseTo(5.5)
+    expect(averageMileage(entries, 'km_litre')).toBeCloseTo(1000 / 55)
+    expect(averageMileage([], 'mpg')).toBeNull()
   })
 })
 

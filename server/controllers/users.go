@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"errors"
 	"net/http"
 
 	"hammond/common"
@@ -9,10 +10,13 @@ import (
 	"hammond/service"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 func RegisterUserController(router *gin.RouterGroup) {
 	router.GET("/users", allUsers)
+	router.PUT("/users/:id", ShouldBeAdmin(), updateUser)
+	router.DELETE("/users/:id", ShouldBeAdmin(), deleteUser)
 	router.POST("/users/:id/enable", ShouldBeAdmin(), enableUser)
 	router.POST("/users/:id/disable", ShouldBeAdmin(), disableUser)
 }
@@ -35,6 +39,38 @@ func allUsers(c *gin.Context) {
 	c.JSON(http.StatusOK, users)
 
 }
+func updateUser(c *gin.Context) {
+	var request models.UpdateUserRequest
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+		return
+	}
+	if c.Param("id") == currentUserID(c) && *request.Role != db.ADMIN {
+		c.JSON(http.StatusUnprocessableEntity, common.NewError("user", errors.New("you cannot remove your own admin role")))
+		return
+	}
+	userError(c, service.UpdateUser(c.Param("id"), request))
+}
+
+func deleteUser(c *gin.Context) {
+	if c.Param("id") == currentUserID(c) {
+		c.JSON(http.StatusUnprocessableEntity, common.NewError("user", errors.New("you cannot delete yourself")))
+		return
+	}
+	userError(c, service.DeleteUser(c.Param("id")))
+}
+
+func userError(c *gin.Context, err error) {
+	switch {
+	case err == nil:
+		c.JSON(http.StatusOK, gin.H{})
+	case errors.Is(err, gorm.ErrRecordNotFound):
+		abortNotFound(c, "user")
+	default:
+		c.JSON(http.StatusUnprocessableEntity, common.NewError("user", err))
+	}
+}
+
 func enableUser(c *gin.Context) {
 	var searchByIdQuery models.SearchByIdQuery
 	if err := c.ShouldBindUri(&searchByIdQuery); err == nil {

@@ -8,7 +8,7 @@ import { useUsersStore } from '@state/users'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
 import { formatCurrency } from '@utils/currency'
-import { parseAndFormatDate } from '@utils/format-date'
+import { formatDate } from '@utils/format-date'
 
 export default {
   components: { Layout, CreateQuickEntry, StatsWidget },
@@ -44,9 +44,7 @@ export default {
     },
   },
   methods: {
-    formatDate(date) {
-      return parseAndFormatDate(date)
-    },
+    formatDate,
     formatCurrency(number) {
       return formatCurrency(number, this.me.currency)
     },

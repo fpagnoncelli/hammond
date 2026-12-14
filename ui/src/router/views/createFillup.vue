@@ -1,7 +1,6 @@
 <script>
 import axios from 'axios'
 import { mapState } from 'pinia'
-import { format } from 'date-fns'
 import Layout from '@layouts/main.vue'
 import QuickEntryDisplay from '@components/quickEntryDisplay.vue'
 import TextAutocomplete from '@components/textAutocomplete.vue'
@@ -9,9 +8,10 @@ import { useAuthStore } from '@state/auth'
 import { useOfflineStore } from '@state/offline'
 import { useUsersStore } from '@state/users'
 import { useVehiclesStore } from '@state/vehicles'
+import { formatDate } from '@utils/format-date'
 import { toastError, toastSuccess } from '@utils/notify'
 
-const round2 = (n) => Math.round(n * 100) / 100
+const round = (n, decimals) => Number(n.toFixed(decimals))
 
 export default {
   components: { Layout, QuickEntryDisplay, TextAutocomplete },
@@ -39,6 +39,8 @@ export default {
       selectedVehicle: this.vehicle,
       fillupModel: this.fillup,
       processQuickEntry: false,
+      // Whether the price comes from the total or the other way round.
+      totalTyped: false,
     }
   },
   head: {
@@ -56,12 +58,6 @@ export default {
     },
   },
   watch: {
-    'fillupModel.fuelQuantity'() {
-      this.fillupModel.totalAmount = round2(this.fillupModel.fuelQuantity * this.fillupModel.perUnitPrice)
-    },
-    'fillupModel.perUnitPrice'() {
-      this.fillupModel.totalAmount = round2(this.fillupModel.fuelQuantity * this.fillupModel.perUnitPrice)
-    },
     quickEntry(newOne, old) {
       if (old == null && newOne !== null) {
         this.processQuickEntry = true
@@ -82,9 +78,17 @@ export default {
     this.fetchVehicleFuelSubTypes()
   },
   methods: {
-    formatDate(date) {
-      const finalFormat = this.me.dateFormat ? this.me.dateFormat : 'MM/dd/yyyy'
-      return format(date, finalFormat)
+    formatDate,
+    // Price and total: the one not typed is calculated.
+    calculate(totalTyped = this.totalTyped) {
+      this.totalTyped = totalTyped
+      const { fuelQuantity, perUnitPrice, totalAmount } = this.fillupModel
+      if (!fuelQuantity) return
+      if (totalTyped) {
+        this.fillupModel.perUnitPrice = round(totalAmount / fuelQuantity, 3)
+      } else if (perUnitPrice != null) {
+        this.fillupModel.totalAmount = round(fuelQuantity * perUnitPrice, 2)
+      }
     },
     fetchVehicleUsers() {
       useVehiclesStore()
@@ -214,6 +218,7 @@ export default {
           expanded
           required
           autofocus
+          @update:model-value="calculate()"
         ></o-input>
         <o-select v-model="fillupModel.fuelUnit" :placeholder="$t('fuelunit')" required>
           <option v-for="(option, key) in fuelUnitMasters" :key="key" :value="Number(key)">
@@ -233,6 +238,7 @@ export default {
           step=".001"
           expanded
           required
+          @update:model-value="calculate(false)"
         ></o-input>
       </o-field>
       <o-field :label="$t('totalamountpaid')" addons>
@@ -247,6 +253,7 @@ export default {
           step=".001"
           expanded
           required
+          @update:model-value="calculate(true)"
         ></o-input>
       </o-field>
       <o-field :label="$t('odometer')" addons>

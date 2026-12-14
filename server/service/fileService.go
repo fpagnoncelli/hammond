@@ -1,6 +1,7 @@
 package service
 
 import (
+	"log"
 	"os"
 	"path"
 	"path/filepath"
@@ -69,6 +70,27 @@ func CanAccessAttachment(attachment *db.Attachment, userId string) (bool, error)
 		return true, nil
 	}
 	return db.IsAttachmentSharedWith(attachment.ID, userId)
+}
+
+func GetVehicleAttachment(vehicleId, attachmentId string) (*db.Attachment, error) {
+	return db.GetVehicleAttachment(vehicleId, attachmentId)
+}
+
+// DeleteAttachment removes the attachment and its file.
+func DeleteAttachment(attachment *db.Attachment) error {
+	if err := db.DeleteAttachment(attachment.ID); err != nil {
+		return err
+	}
+	removeFile(attachment.Path)
+	return nil
+}
+
+// removeFile deletes a file nothing refers to any more. Failing only leaves it
+// behind.
+func removeFile(path string) {
+	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+		log.Printf("cannot delete %s: %v", path, err)
+	}
 }
 
 func GetFilePath(originalName string) string {

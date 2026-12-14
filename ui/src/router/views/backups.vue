@@ -1,7 +1,7 @@
 <script>
 import axios from 'axios'
-import { format, parseISO } from 'date-fns'
 import Layout from '@layouts/main.vue'
+import { formatDateTime } from '@utils/format-date'
 import { confirmDialog, toastError, toastSuccess } from '@utils/notify'
 
 const units = ['B', 'KB', 'MB', 'GB', 'TB']
@@ -10,10 +10,6 @@ export default {
   components: { Layout },
   props: {
     user: {
-      type: Object,
-      required: true,
-    },
-    me: {
       type: Object,
       required: true,
     },
@@ -33,9 +29,7 @@ export default {
     this.load()
   },
   methods: {
-    formatDate(date) {
-      return format(parseISO(date), `${this.me.dateFormat || 'MM/dd/yyyy'} HH:mm`)
-    },
+    formatDateTime,
     formatSize(bytes) {
       let size = bytes
       let unit = 0
@@ -84,7 +78,7 @@ export default {
     remove(backup) {
       confirmDialog({
         title: this.$t('backups.delete'),
-        message: this.$t('backups.deleteconfirm', { date: this.formatDate(backup.createdAt) }),
+        message: this.$t('backups.deleteconfirm', { date: formatDateTime(backup.createdAt) }),
         confirmText: this.$t('delete'),
         cancelText: this.$t('cancel'),
         onConfirm: () =>
@@ -94,7 +88,7 @@ export default {
     restore(backup) {
       confirmDialog({
         title: this.$t('backups.restore'),
-        message: this.$t('backups.restoreconfirm', { date: this.formatDate(backup.createdAt) }),
+        message: this.$t('backups.restoreconfirm', { date: formatDateTime(backup.createdAt) }),
         confirmText: this.$t('backups.restore'),
         cancelText: this.$t('cancel'),
         onConfirm: () => this.doRestore(backup),
@@ -148,7 +142,7 @@ export default {
 
       <o-table :data="backups" hoverable mobile-cards row-key="name" paginated :per-page="10">
         <o-table-column v-slot="props" field="createdAt" :label="$t('created')">
-          {{ formatDate(props.row.createdAt) }}
+          {{ formatDateTime(props.row.createdAt) }}
         </o-table-column>
         <o-table-column v-slot="props" field="kind" :label="$t('backups.kind')">
           {{ $t(`backups.kinds.${props.row.kind}`) }}

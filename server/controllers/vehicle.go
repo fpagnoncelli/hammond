@@ -40,6 +40,7 @@ func RegisterVehicleController(router *gin.RouterGroup) {
 
 	router.POST("/vehicles/:id/attachments", requireVehicleAccess, createVehicleAttachment)
 	router.GET("/vehicles/:id/attachments", requireVehicleAccess, getVehicleAttachments)
+	router.DELETE("/vehicles/:id/attachments/:subId", requireVehicleAccess, deleteVehicleAttachment)
 }
 
 func createVehicle(c *gin.Context) {
@@ -361,6 +362,25 @@ func getVehicleAttachments(c *gin.Context) {
 	} else {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 	}
+}
+
+// deleteVehicleAttachment is for who uploaded the file and for the vehicle owner.
+func deleteVehicleAttachment(c *gin.Context) {
+	attachment, err := service.GetVehicleAttachment(c.Param("id"), c.Param("subId"))
+	if err != nil {
+		abortNotFound(c, "attachment")
+		return
+	}
+	if attachment.UserID != currentUserID(c) {
+		if requireVehicleOwner(c); c.IsAborted() {
+			return
+		}
+	}
+	if err := service.DeleteAttachment(attachment); err != nil {
+		c.JSON(http.StatusInternalServerError, common.NewError("deleteVehicleAttachment", err))
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{})
 }
 
 func getVehicleUsers(c *gin.Context) {

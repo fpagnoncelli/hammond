@@ -137,10 +137,7 @@ export default [
       authRequired: true,
       roles: ['ADMIN'],
     },
-    props: () => ({
-      user: useAuthStore().currentUser || {},
-      me: useUsersStore().me || {},
-    }),
+    props: currentUserProps,
   },
   {
     path: '/settings',

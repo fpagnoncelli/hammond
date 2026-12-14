@@ -3,7 +3,7 @@ import { h } from 'vue'
 import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
 import { useVehiclesStore } from '@state/vehicles'
-import { parseAndFormatDateTime } from '@utils/format-date'
+import { formatDateTime } from '@utils/format-date'
 import { openModal } from '@utils/notify'
 
 export default {
@@ -39,9 +39,7 @@ export default {
     useVehiclesStore().fetchQuickEntries({ force: true })
   },
   methods: {
-    parseAndFormatDateTime(date) {
-      return parseAndFormatDateTime(date)
-    },
+    formatDateTime,
     imageUrl(entry) {
       return `/api/attachments/${entry.attachmentId}/file?access_token=${this.user.token}`
     },
@@ -77,7 +75,7 @@ export default {
           <div class="card">
             <div class="card-header">
               <div class="card-header-title">
-                {{ parseAndFormatDateTime(entry.createdAt) }}
+                {{ formatDateTime(entry.createdAt) }}
               </div>
               <span v-if="entry.processDate === null" class="tag is-primary is-align-self-center mr-2">{{
                 $t('unprocessed')
@@ -106,7 +104,7 @@ export default {
               <a v-if="entry.processDate === null" class="card-footer-item" @click="markProcessed(entry)">{{
                 $t('processed')
               }}</a>
-              <p v-else class="card-footer-item">{{ $t('processedon') }} {{ parseAndFormatDateTime(entry.processDate) }}</p>
+              <p v-else class="card-footer-item">{{ $t('processedon') }} {{ formatDateTime(entry.processDate) }}</p>
               <a class="card-footer-item" @click="deleteQuickEntry(entry)"> {{ $t('delete') }}</a>
             </footer>
           </div>

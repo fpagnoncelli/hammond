@@ -48,6 +48,7 @@ func computeMileage(data []db.Fillup, mileageOption string) []models.MileageMode
 		}
 
 		entry := models.MileageModel{
+			FillupID:     f.ID,
 			Date:         f.Date,
 			VehicleID:    f.VehicleID,
 			FuelUnit:     f.FuelUnit,
@@ -68,6 +69,7 @@ func computeMileage(data []db.Fillup, mileageOption string) []models.MileageMode
 						entry.Mileage = distance / fuelSinceFull
 					}
 					entry.CostPerMile = costSinceFull / distance
+					entry.Distance, entry.Fuel = distance, fuelSinceFull
 				}
 			}
 			lastFull = i

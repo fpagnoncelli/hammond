@@ -308,6 +308,55 @@ func GetVehicleAttachments(vehicleId string) (*[]Attachment, error) {
 	}
 	return &attachments, nil
 }
+func GetVehicleAttachment(vehicleId, attachmentId string) (*Attachment, error) {
+	var attachment Attachment
+	err := DB.Joins("JOIN vehicle_attachments ON vehicle_attachments.attachment_id = attachments.id").
+		Where("vehicle_attachments.vehicle_id = ? AND attachments.id = ?", vehicleId, attachmentId).
+		First(&attachment).Error
+	return &attachment, err
+}
+
+func DeleteAttachment(id string) error {
+	return DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("attachment_id = ?", id).Delete(&VehicleAttachment{}).Error; err != nil {
+			return err
+		}
+		return tx.Where("id = ?", id).Delete(&Attachment{}).Error
+	})
+}
+
+// CountOwnedVehicles ignores the links left by vehicles that no longer exist.
+func CountOwnedVehicles(userId string) (count int64, err error) {
+	err = DB.Model(&UserVehicle{}).
+		Joins("JOIN vehicles ON vehicles.id = user_vehicles.vehicle_id").
+		Where("user_vehicles.user_id = ? AND user_vehicles.is_owner = 1", userId).
+		Count(&count).Error
+	return count, err
+}
+
+// DeleteUser removes the user with their quick entries, and returns the files of
+// those. Fillups, expenses and attachments on shared vehicles stay.
+func DeleteUser(id string) (files []string, err error) {
+	err = DB.Transaction(func(tx *gorm.DB) error {
+		photos := tx.Model(&QuickEntry{}).Select("attachment_id").Where("user_id = ?", id)
+		if err := tx.Model(&Attachment{}).Where("id IN (?)", photos).Pluck("path", &files).Error; err != nil {
+			return err
+		}
+		for _, err := range []error{
+			tx.Where("id IN (?)", photos).Delete(&Attachment{}).Error,
+			tx.Where("user_id = ?", id).Delete(&QuickEntry{}).Error,
+			tx.Where("user_id = ?", id).Delete(&UserVehicle{}).Error,
+			tx.Where("id = ?", id).Delete(&User{}).Error,
+		} {
+			if err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	return files, err
+}
+
 func GeAlertById(id string) (*VehicleAlert, error) {
 	var alert VehicleAlert
 	result := DB.Preload(clause.Associations).First(&alert, "id=?", id)

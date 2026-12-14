@@ -1,7 +1,6 @@
 <script>
 import axios from 'axios'
 import { mapState } from 'pinia'
-import { format } from 'date-fns'
 import Layout from '@layouts/main.vue'
 import QuickEntryDisplay from '@components/quickEntryDisplay.vue'
 import { useAuthStore } from '@state/auth'
@@ -9,6 +8,7 @@ import { useOfflineStore } from '@state/offline'
 import { useUsersStore } from '@state/users'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
+import { formatDate } from '@utils/format-date'
 import { toastError, toastSuccess } from '@utils/notify'
 
 export default {
@@ -66,10 +66,7 @@ export default {
     this.fetchVehicleUsers()
   },
   methods: {
-    formatDate(date) {
-      const finalFormat = this.me.dateFormat ? this.me.dateFormat : 'MM/dd/yyyy'
-      return format(date, finalFormat)
-    },
+    formatDate,
     getEmptyExpense() {
       return {
         vehicleId: this.selectedVehicle.id,
