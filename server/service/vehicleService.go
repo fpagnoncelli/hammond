@@ -27,6 +27,9 @@ func CreateVehicle(model models.CreateVehicleRequest, userId string) (*db.Vehicl
 		Notes:             model.Notes,
 		IsArchived:        model.IsArchived,
 	}
+	if model.Photo != nil {
+		vehicle.Photo = *model.Photo
+	}
 
 	tx := db.DB.Create(&vehicle)
 	if tx.Error != nil {
@@ -131,6 +134,9 @@ func UpdateVehicle(vehicleID string, model models.UpdateVehicleRequest) error {
 	toUpdate.SeparateTanks = model.SeparateTanks
 	toUpdate.Notes = model.Notes
 	toUpdate.IsArchived = model.IsArchived
+	if model.Photo != nil {
+		toUpdate.Photo = *model.Photo
+	}
 	//}).Error
 
 	return db.DB.Omit(clause.Associations).Save(toUpdate).Error
@@ -157,6 +163,7 @@ func CreateFillup(model models.CreateFillupRequest) (*db.Fillup, error) {
 		FuelQuantity:    model.FuelQuantity,
 		PerUnitPrice:    model.PerUnitPrice,
 		TotalAmount:     model.TotalAmount,
+		Discount:        model.Discount,
 		OdoReading:      model.OdoReading,
 		IsTankFull:      model.IsTankFull,
 		HasMissedFillup: model.HasMissedFillup,
@@ -239,7 +246,7 @@ func UpdateFillup(fillupId string, model models.UpdateFillupRequest) error {
 		}
 	}
 	// Listing the columns also saves empty values, e.g. a removed comment.
-	return db.DB.Model(&toUpdate).Select("VehicleID", "FuelUnit", "FuelQuantity", "PerUnitPrice", "TotalAmount",
+	return db.DB.Model(&toUpdate).Select("VehicleID", "FuelUnit", "FuelQuantity", "PerUnitPrice", "TotalAmount", "Discount",
 		"OdoReading", "IsTankFull", "HasMissedFillup", "Comments", "FillingStation", "UserID", "FuelSubType", "Date",
 	).Updates(db.Fillup{
 		VehicleID:       model.VehicleID,
@@ -247,6 +254,7 @@ func UpdateFillup(fillupId string, model models.UpdateFillupRequest) error {
 		FuelQuantity:    model.FuelQuantity,
 		PerUnitPrice:    model.PerUnitPrice,
 		TotalAmount:     model.TotalAmount,
+		Discount:        model.Discount,
 		OdoReading:      model.OdoReading,
 		IsTankFull:      model.IsTankFull,
 		HasMissedFillup: model.HasMissedFillup,
