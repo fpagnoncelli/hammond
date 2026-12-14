@@ -245,6 +245,16 @@
         "email_not_verified": "L'email dell'account non è verificata presso il provider.",
         "failed": "Accesso con il provider non riuscito."
     },
+    "avgconsumption": "Consumo medio",
+    "consumption": "Consumo",
+    "deleteattachment": "Elimina allegato",
+    "deleteattachmentconfirm": "\"{name}\" verrà eliminato. L'operazione non si può annullare.",
+    "edituser": "Modifica utente",
+    "deleteuser": "Elimina utente",
+    "deleteuserconfirm": "{name} e le sue registrazioni rapide verranno eliminati. Rifornimenti e spese sui veicoli condivisi restano. L'operazione non si può annullare.",
+    "userdeleted": "Utente eliminato",
+    "userupdated": "Utente salvato",
+    "keeppassword": "Lascia vuoto per mantenere quella attuale",
     "offline": {
         "title": "Sei offline.",
         "desc": "Vedi gli ultimi dati caricati. Puoi comunque aggiungere rifornimenti e spese.",

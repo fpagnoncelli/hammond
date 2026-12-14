@@ -10,8 +10,9 @@ import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
 import { formatCurrency } from '@utils/currency'
 import { dateRangeStart } from '@utils/date-range'
-import { parseAndFormatDate } from '@utils/format-date'
-import { openModal, toastError, toastSuccess } from '@utils/notify'
+import { formatDate } from '@utils/format-date'
+import { averageMileage, mileageUnits } from '@utils/mileage'
+import { confirmDialog, openModal, toastError, toastSuccess } from '@utils/notify'
 
 const hiddenMobile = { class: 'is-hidden-mobile' }
 const hiddenDesktop = { class: 'is-hidden-desktop' }
@@ -36,13 +37,9 @@ export default {
       stats: null,
       users: [],
       dateRangeOption: 'past_30_days',
-      mileageOptions: [
-        { label: 'L/100km', value: 'litre_100km' },
-        { label: 'km/L', value: 'km_litre' },
-        { label: 'mpg US', value: 'mpg' },
-        { label: 'mpg UK', value: 'mpg_uk' },
-      ],
-      mileageOption: 'litre_100km',
+      mileageUnits,
+      mileageOption: window.localStorage.getItem('mileageOption') || 'litre_100km',
+      mileages: [],
       hiddenMobile,
       hiddenDesktop,
     }
@@ -84,7 +81,7 @@ export default {
         return []
       }
       return this.stats.map((x) => [
-        { label: this.$t('currency'), value: x.currency },
+        { label: this.$t('avgconsumption'), value: this.formatMileage(averageMileage(this.mileages, this.mileageOption)) },
         { label: this.$t('totalexpenses'), value: this.formatCurrency(x.expenditureTotal, x.currency) },
         {
           label: this.$t('fillupcost'),
@@ -95,7 +92,7 @@ export default {
           value: `${this.formatCurrency(x.expenditureExpenses, x.currency)} (${x.countExpenses})`,
         },
         { label: this.$t('avgfillupexpense'), value: this.formatCurrency(x.avgFillupCost, x.currency) },
-        { label: this.$t('avgfillupqty'), value: `${x.avgFuelQty} ${this.fuelUnitShort}` },
+        { label: this.$t('avgfillupqty'), value: `${this.formatNumber(x.avgFuelQty)} ${this.fuelUnitShort}` },
         {
           label: this.$t('avgfuelcost'),
           value: this.$t('per', [this.formatCurrency(x.avgFuelPrice, x.currency), this.fuelUnitShort]),
@@ -103,7 +100,14 @@ export default {
       ])
     },
   },
+  watch: {
+    mileageOption(option) {
+      window.localStorage.setItem('mileageOption', option)
+      this.fetchMileages()
+    },
+  },
   mounted() {
+    this.fetchMileages()
     this.fetchFillups()
     this.fetchExpenses()
     this.fetchAttachments()
@@ -111,6 +115,38 @@ export default {
     this.fetchVehicleUsers()
   },
   methods: {
+    formatNumber(value) {
+      return value.toLocaleString(undefined, { maximumFractionDigits: 2 })
+    },
+    formatMileage(value) {
+      return value ? `${this.formatNumber(value)} ${mileageUnits[this.mileageOption]}` : '-'
+    },
+    mileageOf(fillup) {
+      return this.formatMileage(this.mileages.find((entry) => entry.fillupId === fillup.id)?.mileage)
+    },
+    fetchMileages() {
+      axios
+        .get(`/api/vehicles/${this.vehicle.id}/mileage`, {
+          params: { since: dateRangeStart('all_time'), mileageOption: this.mileageOption },
+        })
+        .then((response) => {
+          this.mileages = response.data
+        })
+        .catch((err) => console.log(err))
+    },
+    deleteAttachment(attachment) {
+      confirmDialog({
+        title: this.$t('deleteattachment'),
+        message: this.$t('deleteattachmentconfirm', { name: attachment.title }),
+        confirmText: this.$t('delete'),
+        cancelText: this.$t('cancel'),
+        onConfirm: () =>
+          axios
+            .delete(`/api/vehicles/${this.vehicle.id}/attachments/${attachment.id}`)
+            .then(() => this.fetchAttachments())
+            .catch((ex) => toastError(ex.message)),
+      })
+    },
     fetchAttachments() {
       useVehiclesStore()
         .fetchAttachmentsByVehicleId({ vehicleId: this.vehicle.id })
@@ -158,6 +194,7 @@ export default {
           .deleteFillupById({ vehicleId: this.vehicle.id, fillupId })
           .then(() => {
             this.fetchVehicleStats()
+            this.fetchMileages()
             this.fetchFillups()
           })
           .catch((err) => console.log(err))
@@ -220,9 +257,7 @@ export default {
           this.tryingToUpload = false
         })
     },
-    formatDate(date) {
-      return parseAndFormatDate(date)
-    },
+    formatDate,
     formatCurrency(number, currencyCode) {
       return formatCurrency(number, currencyCode || this.me.currency)
     },
@@ -280,7 +315,7 @@ export default {
         </div>
       </div>
     </div>
-    <div v-for="(currencyLevel, index) in summaryObject" :key="index" class="level box">
+    <div v-for="(currencyLevel, index) in summaryObject" :key="index" class="level box is-flex-wrap-wrap">
       <div v-for="item in currencyLevel" :key="item.label" class="level-item has-text-centered">
         <div>
           <p class="heading">{{ item.label }}</p>
@@ -344,6 +379,9 @@ export default {
           numeric
         >
           {{ formatCurrency(props.row.totalAmount, props.row.currency) }}
+        </o-table-column>
+        <o-table-column v-slot="props" field="mileage" :label="$t('consumption')" numeric>
+          {{ mileageOf(props.row) }}
         </o-table-column>
         <o-table-column v-slot="props" width="20" field="isTankFull" :label="$t('fulltank')" :td-attrs="hiddenMobile">
           <o-icon pack="fas" :icon="props.row.isTankFull ? 'check' : 'times'" variant="info"></o-icon>
@@ -474,6 +512,13 @@ export default {
           >
             <o-icon variant="primary" icon="download"></o-icon>
           </o-button>
+          <o-button
+            v-if="vehicle.isOwner || props.row.userId === me.id"
+            :title="$t('deleteattachment')"
+            @click="deleteAttachment(props.row)"
+          >
+            <o-icon icon="trash" variant="danger"></o-icon>
+          </o-button>
         </o-table-column>
         <template #empty>{{ $t('noattachments') }}</template>
       </o-table>
@@ -487,9 +532,7 @@ export default {
           <div class="columns is-pulled-right is-medium">
             <div class="column">
               <o-select v-model="mileageOption">
-                <option v-for="option in mileageOptions" :key="option.value" :value="option.value">
-                  {{ option.label }}
-                </option>
+                <option v-for="(unit, option) in mileageUnits" :key="option" :value="option">{{ unit }}</option>
               </o-select>
             </div>
             <div class="column">

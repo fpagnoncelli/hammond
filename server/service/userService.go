@@ -1,6 +1,7 @@
 package service
 
 import (
+	"errors"
 	"strings"
 
 	"hammond/db"
@@ -48,6 +49,52 @@ func UpdatePassword(id, password string) (bool, error) {
 	}
 	return true, nil
 }
+
+var (
+	ErrEmailTaken   = errors.New("another user already has this email")
+	ErrOwnsVehicles = errors.New("this user still owns vehicles: transfer or delete them first")
+)
+
+func UpdateUser(id string, model models.UpdateUserRequest) error {
+	user, err := db.GetUserById(id)
+	if err != nil {
+		return err
+	}
+	email := strings.ToLower(model.Email)
+	if other, err := db.FindOneUser(&db.User{Email: email}); err == nil && other.ID != id {
+		return ErrEmailTaken
+	}
+	user.Name, user.Email, user.Role = model.Name, email, *model.Role
+	if model.Password != "" {
+		if err := user.SetPassword(model.Password); err != nil {
+			return err
+		}
+	}
+	return db.UpdateUser(user)
+}
+
+// DeleteUser refuses users who own vehicles, which would be left without owner.
+func DeleteUser(id string) error {
+	if _, err := db.GetUserById(id); err != nil {
+		return err
+	}
+	owned, err := db.CountOwnedVehicles(id)
+	if err != nil {
+		return err
+	}
+	if owned > 0 {
+		return ErrOwnsVehicles
+	}
+	files, err := db.DeleteUser(id)
+	if err != nil {
+		return err
+	}
+	for _, file := range files {
+		removeFile(file)
+	}
+	return nil
+}
+
 func SetDisabledStatusForUser(userId string, isDisabled bool) error {
 	return db.SetDisabledStatusForUser(userId, isDisabled)
 }

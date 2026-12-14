@@ -245,6 +245,16 @@
         "email_not_verified": "The account email is not verified at the provider.",
         "failed": "Logging in with the provider failed."
     },
+    "avgconsumption": "Average consumption",
+    "consumption": "Consumption",
+    "deleteattachment": "Delete attachment",
+    "deleteattachmentconfirm": "\"{name}\" will be deleted. This cannot be undone.",
+    "edituser": "Edit user",
+    "deleteuser": "Delete user",
+    "deleteuserconfirm": "{name} and their quick entries will be deleted. Fillups and expenses on shared vehicles stay. This cannot be undone.",
+    "userdeleted": "User deleted",
+    "userupdated": "User saved",
+    "keeppassword": "Leave empty to keep the current one",
     "offline": {
         "title": "You are offline.",
         "desc": "You see the last data loaded. You can still add fillups and expenses.",

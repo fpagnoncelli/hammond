@@ -4,7 +4,7 @@ import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
 import { useUsersStore } from '@state/users'
 import { useVehiclesStore } from '@state/vehicles'
-import { parseAndFormatDate } from '@utils/format-date'
+import { formatDate } from '@utils/format-date'
 import { confirmDialog, toastError, toastSuccess } from '@utils/notify'
 
 export default {
@@ -31,6 +31,7 @@ export default {
     title: 'User Management ',
   },
   computed: {
+    ...mapState(useUsersStore, ['me']),
     ...mapState(useVehiclesStore, ['currencyMasters', 'distanceUnitMasters', 'roleMasters']),
   },
   mounted() {
@@ -47,6 +48,29 @@ export default {
         role: 1,
       }
     },
+    editUser({ id, name, email, role }) {
+      this.registerModel = { id, name, email, role, password: '' }
+      this.showUserForm = true
+    },
+    deleteUser(user) {
+      confirmDialog({
+        title: this.$t('deleteuser'),
+        message: this.$t('deleteuserconfirm', { name: user.name }),
+        confirmText: this.$t('delete'),
+        cancelText: this.$t('cancel'),
+        onConfirm: () =>
+          axios
+            .delete(`/api/users/${user.id}`)
+            .then(() => {
+              toastSuccess(this.$t('userdeleted'))
+              this.getUsers()
+            })
+            .catch(this.showError),
+      })
+    },
+    showError(ex) {
+      toastError(ex.response?.data?.errors?.user || ex.message)
+    },
     getUsers() {
       useUsersStore()
         .users()
@@ -54,9 +78,7 @@ export default {
           this.users = data || []
         })
     },
-    formatDate(date) {
-      return parseAndFormatDate(date)
-    },
+    formatDate,
     rowClass(row) {
       return row.isDisabled ? 'is-disabled' : ''
     },
@@ -84,20 +106,19 @@ export default {
       this.registerModel = this.emptyUser()
       this.showUserForm = false
     },
-    register() {
+    saveUser() {
       this.isWorking = true
-      axios
-        .post('/api/register', this.registerModel)
-        .then((response) => {
-          if (response.data.success) {
-            toastSuccess(this.$t('usercreatedsuccessfully'), { duration: 10000, position: 'bottom' })
-            this.getUsers()
-            this.resetUserForm()
-          }
+      const { id } = this.registerModel
+      const request = id
+        ? axios.put(`/api/users/${id}`, this.registerModel)
+        : axios.post('/api/register', this.registerModel)
+      request
+        .then(() => {
+          toastSuccess(this.$t(id ? 'userupdated' : 'usercreatedsuccessfully'))
+          this.getUsers()
+          this.resetUserForm()
         })
-        .catch((ex) => {
-          toastError(ex.message)
-        })
+        .catch(this.showError)
         .finally(() => (this.isWorking = false))
     },
   },
@@ -117,16 +138,26 @@ export default {
       </div>
 
       <div v-if="showUserForm" class="box content">
-        <h1 class="title">{{ $t('createnewuser') }}</h1>
-        <form @submit.prevent="register">
+        <h1 class="title">{{ $t(registerModel.id ? 'edituser' : 'createnewuser') }}</h1>
+        <form @submit.prevent="saveUser">
           <o-field :label="$t('name')">
             <o-input v-model="registerModel.name" required></o-input>
           </o-field>
           <o-field :label="$t('email')">
             <o-input v-model="registerModel.email" type="email" required></o-input>
           </o-field>
-          <o-field :label="$t('password')">
-            <o-input v-model="registerModel.password" type="password" required minlength="8" password-reveal></o-input>
+          <o-field
+            :label="$t(registerModel.id ? 'newpassword' : 'password')"
+            :message="registerModel.id ? $t('keeppassword') : ''"
+          >
+            <o-input
+              v-model="registerModel.password"
+              type="password"
+              autocomplete="new-password"
+              :required="!registerModel.id"
+              minlength="8"
+              password-reveal
+            ></o-input>
           </o-field>
           <o-field :label="$t('role')">
             <o-select v-model.number="registerModel.role" :placeholder="$t('role')" required expanded>
@@ -135,14 +166,14 @@ export default {
               </option>
             </o-select>
           </o-field>
-          <o-field :label="$t('currency')">
+          <o-field v-if="!registerModel.id" :label="$t('currency')">
             <o-select v-model="registerModel.currency" :placeholder="$t('currency')" required expanded>
               <option v-for="option in currencyMasters" :key="option.code" :value="option.code">
                 {{ `${option.namePlural} (${option.code})` }}
               </option>
             </o-select>
           </o-field>
-          <o-field :label="$t('distanceunit')">
+          <o-field v-if="!registerModel.id" :label="$t('distanceunit')">
             <o-select v-model.number="registerModel.distanceUnit" :placeholder="$t('distanceunit')" required expanded>
               <option v-for="(option, key) in distanceUnitMasters" :key="key" :value="Number(key)">
                 {{ `${$t('unit.long.' + option.key)} (${$t('unit.short.' + option.key)})` }}
@@ -158,7 +189,7 @@ export default {
       </div>
       <o-table :data="users" hoverable mobile-cards row-key="id" paginated :per-page="10" :row-class="rowClass">
         <o-table-column v-slot="props" field="name" :label="$t('name')">
-          {{ `${props.row.name}` }} <template v-if="props.row.id === user.id">({{ $t('you') }})</template>
+          {{ `${props.row.name}` }} <template v-if="props.row.id === me?.id">({{ $t('you') }})</template>
         </o-table-column>
         <o-table-column v-slot="props" field="email" :label="$t('email')">
           {{ `${props.row.email}` }}
@@ -170,18 +201,26 @@ export default {
           {{ formatDate(props.row.createdAt) }}
         </o-table-column>
         <o-table-column v-slot="props">
-          <o-button
-            v-if="props.row.isDisabled && props.row.roleDetail.key === 'USER'"
-            variant="success"
-            @click="changeDisabledStatus(props.row.id, false)"
-            >{{ $t('enable') }}</o-button
-          >
-          <o-button
-            v-if="!props.row.isDisabled && props.row.roleDetail.key === 'USER'"
-            variant="danger"
-            @click="changeDisabledStatus(props.row.id, true)"
-            >{{ $t('disable') }}</o-button
-          >
+          <div class="buttons">
+            <o-button
+              v-if="props.row.isDisabled && props.row.roleDetail.key === 'USER'"
+              variant="success"
+              @click="changeDisabledStatus(props.row.id, false)"
+              >{{ $t('enable') }}</o-button
+            >
+            <o-button
+              v-if="!props.row.isDisabled && props.row.roleDetail.key === 'USER'"
+              variant="danger"
+              @click="changeDisabledStatus(props.row.id, true)"
+              >{{ $t('disable') }}</o-button
+            >
+            <o-button :title="$t('edituser')" @click="editUser(props.row)">
+              <o-icon icon="edit" variant="info"></o-icon>
+            </o-button>
+            <o-button v-if="props.row.id !== me?.id" :title="$t('deleteuser')" @click="deleteUser(props.row)">
+              <o-icon icon="trash" variant="danger"></o-icon>
+            </o-button>
+          </div>
         </o-table-column>
       </o-table>
     </div>

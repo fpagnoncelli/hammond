@@ -71,6 +71,7 @@ The project is written using Go for the backend and Vuejs for the front end.
 - Save attachment against vehicles
 - Quick Entries (take a photo of a receipt or pump screen to make entry later)
 - Vehicle level and overall reporting
+- Fuel consumption of each fillup and on average
 - Light and dark theme
 - Installable on phones, with [offline use](#mobile-app-and-offline-use)
 - Import from Fuelly and Drivvo

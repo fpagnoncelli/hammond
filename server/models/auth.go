@@ -10,6 +10,14 @@ type LoginResponse struct {
 	Role         string `json:"role"`
 }
 
+// UpdateUserRequest changes another user; without a password it stays the same.
+type UpdateUserRequest struct {
+	Name     string   `json:"name" binding:"required"`
+	Email    string   `json:"email" binding:"required,email"`
+	Role     *db.Role `json:"role" binding:"required,oneof=0 1"`
+	Password string   `json:"password" binding:"omitempty,min=8,max=255"`
+}
+
 // UserNameModel is what users can see of each other.
 type UserNameModel struct {
 	ID   string `json:"id"`

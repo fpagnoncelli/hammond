@@ -8,6 +8,11 @@ import (
 )
 
 type MileageModel struct {
+	FillupID string `json:"fillupId"`
+	// Distance and fuel behind Mileage, in its units; 0 when there is none.
+	Distance float32 `json:"distance"`
+	Fuel     float32 `json:"fuel"`
+
 	Date         time.Time   `form:"date" json:"date" binding:"required" time_format:"2006-01-02"`
 	VehicleID    string      `form:"vehicleId" json:"vehicleId" binding:"required"`
 	FuelUnit     db.FuelUnit `form:"fuelUnit" json:"fuelUnit" binding:"required"`

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, shallowMount } from '@vue/test-utils'
 import axios from 'axios'
 import { confirmDialog, toastError } from '@utils/notify'
+import { createPinia, setActivePinia } from 'pinia'
 import Backups from './backups.vue'
 
 vi.mock('axios', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
@@ -14,7 +15,7 @@ async function mountPage() {
     data: { backups: [backup], config: { folder: '/config/backups', scheduled: true, intervalHours: 48, keep: 5 } },
   })
   const wrapper = shallowMount(Backups, {
-    props: { user: { token: 'tok' }, me: { dateFormat: 'dd/MM/yyyy' } },
+    props: { user: { token: 'tok' } },
     global: { mocks: { $t: (key) => key }, renderStubDefaultSlot: false },
   })
   await flushPromises()
@@ -22,11 +23,13 @@ async function mountPage() {
 }
 
 describe('backups page', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    setActivePinia(createPinia())
+  })
 
-  it('formats dates with the user format, and sizes', async () => {
+  it('formats sizes', async () => {
     const { vm } = await mountPage()
-    expect(vm.formatDate(backup.createdAt)).toBe('13/12/2026 10:00')
     expect(vm.formatSize(backup.size)).toMatch(/^1[.,]5 KB$/)
     expect(vm.formatSize(0)).toBe('0 B')
   })

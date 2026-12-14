@@ -1,14 +1,9 @@
-// https://date-fns.org/docs/format
+// Dates as the user chose in the settings.
 import { format, parseISO } from 'date-fns'
+import { useUsersStore } from '@state/users'
 
-export default function formatDate(date) {
-  return format(date, 'MMM do, yyyy')
-}
+const userFormat = () => useUsersStore().me?.dateFormat || 'MM/dd/yyyy'
+const toDate = (date) => (typeof date === 'string' ? parseISO(date) : date)
 
-export function parseAndFormatDate(date) {
-  return format(parseISO(date), 'MMM dd, yyyy')
-}
-
-export function parseAndFormatDateTime(date) {
-  return format(parseISO(date), 'MMM dd, yyyy hh:mm aa')
-}
+export const formatDate = (date) => format(toDate(date), userFormat())
+export const formatDateTime = (date) => format(toDate(date), `${userFormat()} HH:mm`)

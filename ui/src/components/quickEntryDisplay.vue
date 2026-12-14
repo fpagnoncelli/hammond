@@ -3,7 +3,7 @@ import { h } from 'vue'
 import { mapState } from 'pinia'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
-import { parseAndFormatDateTime } from '@utils/format-date'
+import { formatDateTime } from '@utils/format-date'
 import { openModal } from '@utils/notify'
 
 // Lets the user pick an unprocessed quick entry and shows its photo.
@@ -35,9 +35,7 @@ export default {
     },
   },
   methods: {
-    parseAndFormatDateTime(date) {
-      return parseAndFormatDateTime(date)
-    },
+    formatDateTime,
     onSelect(entry) {
       this.quickEntry = entry
       if (entry) {
@@ -69,7 +67,7 @@ export default {
         @update:model-value="onSelect"
       >
         <option v-for="option in unprocessedQuickEntries" :key="option.id" :value="option">
-          {{ $t('created') }}: {{ parseAndFormatDateTime(option.createdAt) }}
+          {{ $t('created') }}: {{ formatDateTime(option.createdAt) }}
         </option>
       </o-select>
       <p class="control">
