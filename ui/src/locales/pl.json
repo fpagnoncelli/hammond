@@ -319,7 +319,13 @@
         "ntfytopic": "Temat ntfy",
         "ntfyhint": "Zasubskrybuj ten sam temat w aplikacji ntfy, na {0}. Wybierz nazwę trudną do odgadnięcia: kto ją zna, może czytać Twoje przypomnienia.",
         "test": "Zapisz i wyślij test",
-        "sent": "Test wysłany"
+        "sent": "Test wysłany",
+        "pushon": "Włącz powiadomienia na tym urządzeniu",
+        "pushoff": "Wyłącz powiadomienia na tym urządzeniu",
+        "unsupported": "Ta przeglądarka nie może odbierać powiadomień z Hammond. Potrzebny jest HTTPS, a na iPhonie i iPadzie aplikacja dodana do ekranu początkowego.",
+        "blocked": "Powiadomienia z tej strony są zablokowane: zezwól na nie w ustawieniach przeglądarki.",
+        "pushfailed": "Przeglądarka nie mogła włączyć powiadomień. Spróbuj ponownie lub sprawdź, czy są dozwolone.",
+        "testonly": "Wyślij test"
     },
     "costs": {
         "title": "Koszty według roku",

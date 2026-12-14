@@ -65,7 +65,12 @@ func GetNotificationSettings(userId string) (*models.NotificationSettings, error
 		return nil, err
 	}
 	cfg := getNotificationConfig()
+	pushKey, _, err := pushKeys()
+	if err != nil {
+		return nil, err
+	}
 	return &models.NotificationSettings{
+		PushKey:        pushKey,
 		Email:          user.NotifyEmail,
 		NtfyTopic:      user.NtfyTopic,
 		EmailAvailable: cfg.emailEnabled(),
@@ -90,7 +95,8 @@ type channel struct {
 	send   func(title, message string) error
 }
 
-func userChannels(cfg notificationConfig, user db.User) (channels []channel) {
+func userChannels(cfg notificationConfig, user db.User) ([]channel, error) {
+	channels, err := pushChannels(user.ID)
 	if cfg.ntfyURL != "" && user.NtfyTopic != "" {
 		channels = append(channels, channel{user.ID + " ntfy", func(title, message string) error {
 			return postJSON(cfg.ntfyURL, cfg.ntfyToken, map[string]any{"topic": user.NtfyTopic, "title": title, "message": message, "tags": []string{"car"}})
@@ -101,7 +107,7 @@ func userChannels(cfg notificationConfig, user db.User) (channels []channel) {
 			return sendEmail(cfg, user.Email, title, message)
 		}})
 	}
-	return channels
+	return channels, err
 }
 
 func SendTestNotification(userId string) error {
@@ -109,7 +115,10 @@ func SendTestNotification(userId string) error {
 	if err != nil {
 		return err
 	}
-	channels := userChannels(getNotificationConfig(), *user)
+	channels, err := userChannels(getNotificationConfig(), *user)
+	if err != nil {
+		return err
+	}
 	if len(channels) == 0 {
 		return errNoChannels
 	}
@@ -137,7 +146,10 @@ func notifyReminders(cfg notificationConfig) error {
 		return err
 	}
 	for _, user := range *users {
-		channels := userChannels(cfg, user)
+		channels, err := userChannels(cfg, user)
+		if err != nil {
+			return err
+		}
 		if user.IsDisabled || len(channels) == 0 {
 			continue
 		}

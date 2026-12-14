@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"hammond/common"
+	"hammond/db"
 	"hammond/models"
 	"hammond/service"
 
@@ -38,6 +39,33 @@ func testNotification(c *gin.Context) {
 	if err := service.SendTestNotification(currentUserID(c)); err != nil {
 		log.Printf("test notification: %v", err)
 		c.JSON(http.StatusUnprocessableEntity, common.NewError("notifications", errors.New("the notification was not sent")))
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{})
+}
+
+func addPushDevice(c *gin.Context) {
+	var request models.PushDeviceRequest
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+		return
+	}
+	pushResult(c, service.AddPushDevice(currentUserID(c), request))
+}
+
+func deletePushDevice(c *gin.Context) {
+	var request models.DeletePushDeviceRequest
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+		return
+	}
+	// Knowing the endpoint is enough: only the browser and the server do.
+	pushResult(c, db.DeletePushDevice(request.Endpoint))
+}
+
+func pushResult(c *gin.Context, err error) {
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, common.NewError("notifications", err))
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{})

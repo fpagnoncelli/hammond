@@ -319,7 +319,13 @@
         "ntfytopic": "ntfy-emne",
         "ntfyhint": "Abonner på samme emne i ntfy-appen, på {0}. Vælg et navn, der er svært at gætte: Alle, der kender det, kan læse dine påmindelser.",
         "test": "Gem og send en test",
-        "sent": "Test sendt"
+        "sent": "Test sendt",
+        "pushon": "Slå notifikationer til på denne enhed",
+        "pushoff": "Slå notifikationer fra på denne enhed",
+        "unsupported": "Denne browser kan ikke modtage notifikationer fra Hammond. Det kræver HTTPS og, på iPhone og iPad, at appen er føjet til hjemmeskærmen.",
+        "blocked": "Notifikationer fra dette websted er blokeret: Tillad dem i browserens indstillinger.",
+        "pushfailed": "Browseren kunne ikke slå notifikationer til. Prøv igen, eller tjek, at de er tilladt.",
+        "testonly": "Send en test"
     },
     "costs": {
         "title": "Omkostninger pr. år",

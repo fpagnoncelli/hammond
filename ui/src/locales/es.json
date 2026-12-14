@@ -319,7 +319,13 @@
         "ntfytopic": "Tema de ntfy",
         "ntfyhint": "Suscríbete al mismo tema en la aplicación ntfy, en {0}. Elige un nombre difícil de adivinar: quien lo conozca puede leer tus recordatorios.",
         "test": "Guardar y enviar una prueba",
-        "sent": "Prueba enviada"
+        "sent": "Prueba enviada",
+        "pushon": "Activar los avisos en este dispositivo",
+        "pushoff": "Desactivar los avisos en este dispositivo",
+        "unsupported": "Este navegador no puede recibir avisos de Hammond. Hace falta HTTPS y, en iPhone y iPad, la aplicación añadida a la pantalla de inicio.",
+        "blocked": "Los avisos de este sitio están bloqueados: permítelos en los ajustes del navegador.",
+        "pushfailed": "El navegador no ha podido activar los avisos. Inténtalo de nuevo o comprueba que estén permitidos.",
+        "testonly": "Enviar una prueba"
     },
     "costs": {
         "title": "Costes por año",

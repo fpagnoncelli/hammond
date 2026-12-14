@@ -77,7 +77,7 @@ The maintainer decides what goes in and approves every release. Every change goe
 - Fillups and expenses for all your vehicles, shared between users
 - Fuel consumption of each fillup and on average, also with two fuels (petrol and LPG, plug-in hybrids)
 - Costs by year and by category, and the cost per kilometre or mile
-- Reminders by date or distance (road tax, insurance, servicing), with notifications by [ntfy, email or webhook](#notifications)
+- Reminders by date or distance (road tax, insurance, servicing), with [notifications](#notifications) on your devices, by email, ntfy or webhook
 - Recurring expenses, recorded by themselves on the due date (loan, insurance)
 - Installable on phones, with [offline use](#mobile-app-and-offline-use)
 - Quick entries: take a photo of a receipt or pump screen, fill in the details later
@@ -188,7 +188,11 @@ The data kept for offline use is removed from the device at logout. Entries not 
 
 ### Notifications
 
-Hammond can tell you when a reminder is due soon and when it is overdue. Configure one or more of these, then each user turns them on in **Settings**:
+Hammond can tell you when a reminder is due soon and when it is overdue. Each user turns notifications on in **Settings**.
+
+**On the phone or computer** there is nothing to configure: open Hammond on each device and turn them on there. They arrive even when the app is closed. The browser needs HTTPS, the server needs to reach the Internet, and on iPhone and iPad the app must be on the Home Screen. Notifications go through the push service of the browser (Google, Mozilla, Apple or Microsoft), encrypted so that it cannot read them.
+
+**Other ways** need one or more of these variables:
 
 | Name | Description | Default |
 | ---- | ----------- | ------- |
@@ -342,7 +346,7 @@ Distributed under the AGPL-3.0 License. See `LICENSE` for more information.
   - [x] Opens and shows the last data without a connection
   - [x] Offline fillups and expenses, sent when back online
   - [ ] Quick entries from the phone camera, and share target support (share a receipt photo to Hammond)
-  - [x] Notifications for vehicle reminders (ntfy, email, webhook)
+  - [x] Notifications for vehicle reminders (native, email, ntfy, webhook)
   - [x] Mobile layout for the most used screens
 
 <!-- CONTACT -->
