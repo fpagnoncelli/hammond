@@ -74,6 +74,7 @@ The project is written using Go for the backend and Vuejs for the front end.
 - Track fuel and other expenses
 - Reminders by date or distance (road tax, insurance, servicing)
 - Costs by year and by category, and the cost per kilometre or mile
+- Filling stations with the last price paid, and discounts
 - Reminder notifications by ntfy, email or webhook
 - Recurring expenses, recorded by themselves on the due date (loan, insurance)
 - Share vehicles across multiple users

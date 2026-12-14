@@ -82,6 +82,7 @@ type Vehicle struct {
 	SeparateTanks bool         `json:"separateTanks"`
 	Notes         string       `json:"notes"`
 	IsArchived    bool         `json:"isArchived"`
+	Photo         string       `json:"photo"` // a small one, as a data URL
 	Users         []User       `gorm:"many2many:user_vehicles;" json:"users"`
 	Fillups       []Fillup     `json:"fillups"`
 	Expenses      []Expense    `json:"expenses"`
@@ -123,7 +124,8 @@ type Fillup struct {
 	FuelUnit        FuelUnit     `json:"fuelUnit"`
 	FuelQuantity    float32      `json:"fuelQuantity"`
 	PerUnitPrice    float32      `json:"perUnitPrice"`
-	TotalAmount     float32      `json:"totalAmount"`
+	TotalAmount     float32      `json:"totalAmount"` // paid, after the discount
+	Discount        float32      `json:"discount"`
 	OdoReading      int          `json:"odoReading"`
 	IsTankFull      *bool        `json:"isTankFull"`
 	HasMissedFillup *bool        `json:"hasMissedFillup"`

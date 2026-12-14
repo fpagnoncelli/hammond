@@ -106,6 +106,9 @@ export default {
                   </a>
                 </div>
               </template>
+              <RouterLink v-if="vehicle.photo" :to="'/vehicles/' + vehicle.id">
+                <img :src="vehicle.photo" :alt="vehicle.nickname" class="vehicle-photo" />
+              </RouterLink>
               <div v-if="vehicle.fillups.length" class="card-content">
                 <div class="content">
                   <div class="columns">
@@ -150,3 +153,12 @@ export default {
     </section>
   </Layout>
 </template>
+
+<style scoped>
+.vehicle-photo {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+</style>

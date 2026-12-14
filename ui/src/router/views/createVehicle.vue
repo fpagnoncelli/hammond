@@ -5,6 +5,7 @@ import Layout from '@layouts/main.vue'
 import { useUsersStore } from '@state/users'
 import { useVehiclesStore } from '@state/vehicles'
 import { toastError, toastSuccess } from '@utils/notify'
+import { smallPhoto } from '@utils/photo'
 
 export default {
   components: { Layout },
@@ -50,6 +51,7 @@ export default {
           separateTanks: false,
           notes: '',
           isArchived: false,
+          photo: '',
         }
       }
       return {
@@ -65,7 +67,18 @@ export default {
         separateTanks: veh.separateTanks,
         notes: veh.notes,
         isArchived: veh.isArchived,
+        photo: veh.photo,
       }
+    },
+    async choosePhoto({ target }) {
+      const [file] = target.files
+      if (!file) return
+      try {
+        this.vehicleModel.photo = await smallPhoto(file)
+      } catch (err) {
+        toastError(this.$t('badphoto'))
+      }
+      target.value = ''
     },
     createVehicle() {
       this.tryingToCreate = true
@@ -150,6 +163,18 @@ export default {
       <o-field :label="$t('comments')">
         <o-input v-model="vehicleModel.notes" type="textarea" :placeholder="$t('vehiclenoteshint')" expanded></o-input>
       </o-field>
+      <o-field :label="$t('photo')">
+        <div>
+          <img v-if="vehicleModel.photo" :src="vehicleModel.photo" :alt="vehicleModel.nickname" class="photo mb-2" />
+          <div class="buttons">
+            <label class="button">
+              {{ $t('uploadphoto') }}
+              <input type="file" accept="image/*" class="is-sr-only" @change="choosePhoto" />
+            </label>
+            <o-button v-if="vehicleModel.photo" @click="vehicleModel.photo = ''">{{ $t('removephoto') }}</o-button>
+          </div>
+        </div>
+      </o-field>
       <o-field v-if="vehicle.id" :message="$t('archivedhint')">
         <o-checkbox v-model="vehicleModel.isArchived">{{ $t('archived') }}</o-checkbox>
       </o-field>
@@ -167,3 +192,10 @@ export default {
     </form>
   </Layout>
 </template>
+
+<style scoped>
+.photo {
+  display: block;
+  max-height: 200px;
+}
+</style>

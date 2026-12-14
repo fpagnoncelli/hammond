@@ -8,9 +8,11 @@ import { useAuthStore } from '@state/auth'
 import { useOfflineStore } from '@state/offline'
 import { useUsersStore } from '@state/users'
 import { useVehiclesStore } from '@state/vehicles'
+import { formatCurrency } from '@utils/currency'
 import { formatDate } from '@utils/format-date'
 import { looksMissed, tankOf } from '@utils/mileage'
 import { toastError, toastSuccess } from '@utils/notify'
+import { knownStations } from '@utils/stations'
 
 const round = (n, decimals) => Number(n.toFixed(decimals))
 
@@ -32,7 +34,7 @@ export default {
   data() {
     return {
       tryingToCreate: false,
-      showMore: false,
+      showMore: !!(this.fillup.discount || this.fillup.fillingStation || this.fillup.comments),
       quickEntry: null,
       users: [],
       fuelSubTypes: [],
@@ -66,6 +68,15 @@ export default {
     fuelUnitKey() {
       return (this.fuelUnitMasters[this.fillupModel.fuelUnit] || this.selectedVehicle.fuelUnitDetail).key
     },
+    stationOptions() {
+      const unit = this.$t('unit.short.' + this.fuelUnitKey)
+      return knownStations(this.vehicles, this.selectedVehicle, this.fillupModel).map(({ name, last }) => ({
+        value: name,
+        label: last
+          ? `${name} · ${formatCurrency(last.perUnitPrice, last.currency, 3)}/${unit} (${formatDate(last.date)})`
+          : name,
+      }))
+    },
     fuelSubTypeOptions() {
       return this.fuelSubTypes.map((x) => ({ label: x, value: x }))
     },
@@ -98,15 +109,16 @@ export default {
   },
   methods: {
     formatDate,
-    // Price and total: the one not typed is calculated.
+    // Price and total: the one not typed is calculated. The price is before the discount.
     calculate(totalTyped = this.totalTyped) {
       this.totalTyped = totalTyped
       const { fuelQuantity, perUnitPrice, totalAmount } = this.fillupModel
+      const discount = this.fillupModel.discount || 0
       if (!fuelQuantity) return
       if (totalTyped) {
-        this.fillupModel.perUnitPrice = round(totalAmount / fuelQuantity, 3)
+        this.fillupModel.perUnitPrice = round((totalAmount + discount) / fuelQuantity, 3)
       } else if (perUnitPrice != null) {
-        this.fillupModel.totalAmount = round(fuelQuantity * perUnitPrice, 2)
+        this.fillupModel.totalAmount = Math.max(0, round(fuelQuantity * perUnitPrice - discount, 2))
       }
     },
     fetchVehicleUsers() {
@@ -134,6 +146,7 @@ export default {
         perUnitPrice: null,
         fuelQuantity: null,
         totalAmount: null,
+        discount: null,
         odoReading: '',
         isTankFull: true,
         hasMissedFillup: false,
@@ -156,6 +169,7 @@ export default {
     createFillup() {
       this.tryingToCreate = true
       this.fillupModel.vehicleId = this.selectedVehicle.id
+      this.fillupModel.discount ||= 0
       const request = this.fillup.id
         ? axios.put(`/api/vehicles/${this.selectedVehicle.id}/fillups/${this.fillup.id}`, this.fillupModel)
         : useOfflineStore().save(`/api/vehicles/${this.selectedVehicle.id}/fillups`, this.fillupModel)
@@ -294,7 +308,18 @@ export default {
       </o-field>
       <fieldset v-if="showMore">
         <o-field :label="$t('fillingstation')">
-          <o-input v-model="fillupModel.fillingStation" type="text" expanded></o-input>
+          <TextAutocomplete v-model="fillupModel.fillingStation" :options="stationOptions" open-on-focus />
+        </o-field>
+        <o-field :label="`${$t('discount')} (${me.currency})`" :message="$t('discounthint')">
+          <o-input
+            v-model.number="fillupModel.discount"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step=".001"
+            expanded
+            @update:model-value="calculate()"
+          ></o-input>
         </o-field>
         <o-field :label="$t('comments')">
           <o-input v-model="fillupModel.comments" type="textarea" expanded></o-input>

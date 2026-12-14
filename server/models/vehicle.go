@@ -30,6 +30,8 @@ type CreateVehicleRequest struct {
 	SeparateTanks bool   `form:"separateTanks" json:"separateTanks"`
 	Notes         string `form:"notes" json:"notes"`
 	IsArchived    bool   `form:"isArchived" json:"isArchived"`
+	// Unchanged when missing.
+	Photo *string `form:"photo" json:"photo" binding:"omitnil,max=400000,eq=|startswith=data:image/jpeg;base64"`
 }
 
 type UpdateVehicleRequest struct {
@@ -51,6 +53,7 @@ type CreateFillupRequest struct {
 	FuelQuantity    float32      `form:"fuelQuantity" json:"fuelQuantity" binding:"required"`
 	PerUnitPrice    float32      `form:"perUnitPrice" json:"perUnitPrice" binding:"min=0"`
 	TotalAmount     float32      `form:"totalAmount" json:"totalAmount" binding:"min=0"`
+	Discount        float32      `form:"discount" json:"discount" binding:"min=0"`
 	OdoReading      int          `form:"odoReading" json:"odoReading" binding:"required"`
 	IsTankFull      *bool        `form:"isTankFull" json:"isTankFull" binding:"required"`
 	HasMissedFillup *bool        `form:"hasMissedFillup" json:"HasMissedFillup"`

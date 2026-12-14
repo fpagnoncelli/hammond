@@ -16,6 +16,7 @@ const columns = [
   ['expenseType'],
   ['comments'],
   ['user'],
+  ['discount'],
 ]
 
 // One row for each fillup and expense, oldest first. Where decimals use a comma

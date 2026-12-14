@@ -3,6 +3,7 @@ package controllers
 import (
 	"encoding/json"
 	"maps"
+	"strings"
 	"testing"
 
 	"hammond/db"
@@ -109,4 +110,43 @@ func TestEntryAttachments(t *testing.T) {
 	if got := entryIn(other); got != "" {
 		t.Errorf("after the expense was deleted: %q", got)
 	}
+}
+
+func TestVehiclePhotoAndDiscount(t *testing.T) {
+	a := newTestApp(t)
+	ann := a.user("ann", db.USER)
+	with := func(body gin.H, key string, value any) gin.H {
+		body[key] = value
+		return body
+	}
+	photo := "data:image/jpeg;base64,AAAA"
+	car := idOf(t, a.want(201, ann, "POST", "/vehicles", with(vehicleBody("car"), "photo", photo)))
+	saved := func() string {
+		var vehicle db.Vehicle
+		db.DB.First(&vehicle, "id = ?", car)
+		return vehicle.Photo
+	}
+	a.want(200, ann, "PUT", "/vehicles/"+car, vehicleBody("car"))
+	if saved() != photo {
+		t.Error("the photo is lost when the request has none")
+	}
+	for _, bad := range []string{"https://example.test/x.jpg", "data:image/svg+xml;base64,AAAA", photo + strings.Repeat("A", 400000)} {
+		a.want(422, ann, "PUT", "/vehicles/"+car, with(vehicleBody("car"), "photo", bad))
+	}
+	a.want(200, ann, "PUT", "/vehicles/"+car, with(vehicleBody("car"), "photo", ""))
+	if saved() != "" {
+		t.Error("the photo is still there")
+	}
+
+	url := "/vehicles/" + car + "/fillups"
+	id := idOf(t, a.want(201, ann, "POST", url, with(fillupBody(car, ann.ID), "discount", 2.5)))
+	for _, want := range []float32{2.5, 0} {
+		var fillup db.Fillup
+		db.DB.First(&fillup, "id = ?", id)
+		if fillup.Discount != want {
+			t.Errorf("discount %v, want %v", fillup.Discount, want)
+		}
+		a.want(200, ann, "PUT", url+"/"+id, fillupBody(car, ann.ID))
+	}
+	a.want(422, ann, "POST", url, with(fillupBody(car, ann.ID), "discount", -1))
 }
