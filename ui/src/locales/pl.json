@@ -316,6 +316,15 @@
         "test": "Zapisz i wyślij test",
         "sent": "Test wysłany"
     },
+    "costs": {
+        "title": "Koszty według roku",
+        "year": "Rok",
+        "distance": "Dystans",
+        "fuel": "Paliwo",
+        "per": "Koszt na {0}",
+        "detail": "Szczegóły",
+        "change": "W porównaniu z poprzednim rokiem"
+    },
     "offline": {
         "title": "Jesteś offline.",
         "desc": "Widzisz ostatnio wczytane dane. Nadal możesz dodawać tankowania i wydatki.",

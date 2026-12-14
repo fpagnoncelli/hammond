@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest'
+import { yearlyCosts } from './costs'
+
+const KM = 1
+const fillup = (date, odoReading, totalAmount, fuelSubType = 'LPG', rest = {}) => ({
+  date: `${date}T12:00:00`,
+  odoReading,
+  totalAmount,
+  fuelSubType,
+  currency: 'EUR',
+  distanceUnit: KM,
+  ...rest,
+})
+const expense = (date, amount, expenseType, rest = {}) => ({
+  date: `${date}T12:00:00`,
+  odoReading: 0,
+  amount,
+  expenseType,
+  currency: 'EUR',
+  distanceUnit: KM,
+  ...rest,
+})
+const summary = (rows) => rows.map(({ year, total, distance, perDistance }) => [year, total, distance, perDistance])
+
+describe('yearlyCosts', () => {
+  it('adds up each year and all of them', () => {
+    const rows = yearlyCosts(
+      [fillup('2025-02-01', 1000, 50), fillup('2025-12-20', 3000, 50), fillup('2026-01-10', 3500, 50)],
+      [expense('2025-05-01', 100, 'Tax'), expense('2026-06-01', 200, 'Service', { odoReading: 5000 })],
+      KM
+    )
+    expect(summary(rows)).toEqual([
+      [2026, 250, 2000, 0.125],
+      [2025, 200, 2000, 0.1],
+      [null, 450, 4000, 0.1125],
+    ])
+    expect(rows[0]).toMatchObject({ fuel: 50, other: 200 })
+  })
+
+  it('groups fuels and expense types, whatever the case', () => {
+    const [{ items }] = yearlyCosts(
+      [fillup('2026-01-01', 10, 5), fillup('2026-01-02', 20, 7, 'lpg '), fillup('2026-01-03', 30, 20, 'Petrol')],
+      [expense('2026-01-04', 1, 'LPG')],
+      KM
+    )
+    expect(items).toEqual([
+      { kind: 'fuel', name: 'Petrol', amount: 20 },
+      { kind: 'fuel', name: 'LPG', amount: 12 },
+      { kind: 'expense', name: 'LPG', amount: 1 },
+    ])
+  })
+
+  it('converts distances', () => {
+    const miles = [fillup('2026-01-01', 1000, 1, '', { distanceUnit: 0 }), fillup('2026-02-01', 1100, 1, '', { distanceUnit: 0 })]
+    expect(yearlyCosts(miles, [], KM)[0].distance).toBeCloseTo(160.93, 2)
+    expect(yearlyCosts(miles, [], 0)[0].distance).toBeCloseTo(100, 5)
+  })
+
+  it('has no cost by distance without readings or with two currencies', () => {
+    expect(summary(yearlyCosts([], [expense('2026-01-01', 10, 'Tax')], KM))).toEqual([[2026, 10, 0, null]])
+    const rows = yearlyCosts(
+      [fillup('2026-01-01', 100, 10), fillup('2026-02-01', 200, 20, '', { currency: 'CHF' })],
+      [],
+      KM
+    )
+    expect(rows.map((row) => [row.currency, row.total, row.perDistance])).toEqual([
+      ['EUR', 10, null],
+      ['CHF', 20, null],
+    ])
+    expect(yearlyCosts([], [], KM)).toEqual([])
+  })
+})

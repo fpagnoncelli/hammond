@@ -316,6 +316,15 @@
         "test": "Enregistrer et envoyer un test",
         "sent": "Test envoyé"
     },
+    "costs": {
+        "title": "Coûts par année",
+        "year": "Année",
+        "distance": "Distance",
+        "fuel": "Carburant",
+        "per": "Coût par {0}",
+        "detail": "Détail",
+        "change": "Par rapport à l'année précédente"
+    },
     "offline": {
         "title": "Vous êtes hors ligne.",
         "desc": "Vous voyez les dernières données chargées. Vous pouvez quand même ajouter des pleins et des dépenses.",
