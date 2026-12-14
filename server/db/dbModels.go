@@ -26,6 +26,10 @@ type User struct {
 	// Name of the identity provider that manages this user, empty for local users.
 	ManagedBy   string `json:"managedBy" gorm:"-"`
 	ManagedRole bool   `json:"managedRole" gorm:"-"`
+	// Where to send reminders. Who knows the ntfy topic can read it.
+	NotifyEmail    bool   `json:"-"`
+	NtfyTopic      string `json:"-"`
+	NotifyLanguage string `json:"-"` // for users who follow the browser
 }
 
 func (b *User) MarshalJSON() ([]byte, error) {
@@ -228,4 +232,11 @@ type Reminder struct {
 	Amount      float32 `json:"amount"`
 	AutoExpense bool    `json:"autoExpense"` // record the expense on the due date
 	UserID      string  `json:"userId"`      // who pays, and whose currency it is
+}
+
+// ReminderNotice is the last notification sent for a reminder to a target.
+type ReminderNotice struct {
+	ReminderID string `gorm:"primaryKey"`
+	Target     string `gorm:"primaryKey"`
+	Sent       string
 }

@@ -73,6 +73,7 @@ The project is written using Go for the backend and Vuejs for the front end.
 - Add/Manage multiple users
 - Track fuel and other expenses
 - Reminders by date or distance (road tax, insurance, servicing)
+- Reminder notifications by ntfy, email or webhook
 - Recurring expenses, recorded by themselves on the due date (loan, insurance)
 - Share vehicles across multiple users
 - Save attachments on vehicles, fillups and expenses
@@ -178,7 +179,24 @@ The data kept for offline use is removed from the device at logout. Entries not 
 | BACKUP_INTERVAL_HOURS | Hours between automatic backups. | 48 |
 | BACKUP_KEEP | How many automatic and manual backups to keep. | 5 |
 | DISABLE_BACKUPS | Set to `true` to turn off automatic backups, e.g. when the volumes are backed up by other means. | false |
+| NTFY_URL, SMTP_HOST, NOTIFY_WEBHOOK_URL, … | See [notifications](#notifications). | (empty: off) |
+| TZ | Time zone, e.g. `Europe/Rome`. | UTC |
 | PORT | Change the internal port of the application. If you change this you might have to change your docker configuration as well | (empty) |
+
+### Notifications
+
+Hammond can tell you when a reminder is due soon and when it is overdue. Configure one or more of these, then each user turns them on in **Settings**:
+
+| Name | Description | Default |
+| ---- | ----------- | ------- |
+| NTFY_URL | [ntfy](https://ntfy.sh) server, e.g. `https://ntfy.sh` or your own | (empty) |
+| NTFY_TOKEN | Access token, if the server wants one | (empty) |
+| SMTP_HOST, SMTP_PORT | Mail server. Port 465 uses TLS, the others STARTTLS when available. | (empty), 587 |
+| SMTP_USERNAME, SMTP_PASSWORD | Login for the mail server, if it wants one | (empty) |
+| SMTP_FROM | Sender, e.g. `Hammond <hammond@example.com>` | (empty) |
+| NOTIFY_WEBHOOK_URL | Receives a JSON `POST` with the reminders of all vehicles, e.g. for Home Assistant | (empty) |
+
+Notifications are sent from 8 in the morning, in the time zone of `TZ`. What cannot be sent is tried again every hour.
 
 ### Backups
 
@@ -321,7 +339,7 @@ Distributed under the AGPL-3.0 License. See `LICENSE` for more information.
   - [x] Opens and shows the last data without a connection
   - [x] Offline fillups and expenses, sent when back online
   - [ ] Quick entries from the phone camera, and share target support (share a receipt photo to Hammond)
-  - [ ] Notifications for vehicle reminders (Web Push)
+  - [x] Notifications for vehicle reminders (ntfy, email, webhook)
   - [x] Mobile layout for the most used screens
 
 <!-- CONTACT -->

@@ -308,6 +308,14 @@
             "loan": "Kredit oder Leasing"
         }
     },
+    "notifications": {
+        "title": "Benachrichtigungen zu Erinnerungen",
+        "email": "Per E-Mail an {0}",
+        "ntfytopic": "ntfy-Thema",
+        "ntfyhint": "Abonniere dasselbe Thema in der ntfy-App, auf {0}. Wähle einen schwer zu erratenden Namen: Wer ihn kennt, kann deine Erinnerungen lesen.",
+        "test": "Speichern und Test senden",
+        "sent": "Test gesendet"
+    },
     "offline": {
         "title": "Du bist offline.",
         "desc": "Du siehst die zuletzt geladenen Daten. Tankfüllungen und Ausgaben kannst du trotzdem erfassen.",
@@ -387,6 +395,8 @@
         "a_password_is_required": "Ein Passwort ist erforderlich.",
         "this_user_logs_in_with_single_sign_on": "Dieser Benutzer meldet sich per Single Sign-on an.",
         "this_user_is_managed_by_the_identity_provider": "Name, E-Mail und Passwort dieses Benutzers werden vom Identitätsanbieter verwaltet.",
-        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Eine automatische Ausgabe braucht ein Datum ab heute und einen Betrag, ohne Strecke."
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Eine automatische Ausgabe braucht ein Datum ab heute und einen Betrag, ohne Strecke.",
+        "invalid_ntfy_topic": "Nur Buchstaben, Ziffern, - und _.",
+        "the_notification_was_not_sent": "Die Benachrichtigung wurde nicht gesendet. Der Grund steht im Protokoll des Servers."
     }
 }

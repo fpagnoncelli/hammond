@@ -136,6 +136,7 @@ func initCron() gocron.Scheduler {
 		log.Println("Scheduled backups disabled (DISABLE_BACKUPS=true)")
 	}
 	hourly("automatic expenses", service.RecordDueExpenses)
+	hourly("notifications", func() { service.NotifyReminders(time.Now()) })
 	scheduler.Start()
 	return scheduler
 }

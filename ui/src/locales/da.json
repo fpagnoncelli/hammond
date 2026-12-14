@@ -308,6 +308,14 @@
             "loan": "Lån eller leasing"
         }
     },
+    "notifications": {
+        "title": "Notifikationer om påmindelser",
+        "email": "Via e-mail til {0}",
+        "ntfytopic": "ntfy-emne",
+        "ntfyhint": "Abonner på samme emne i ntfy-appen, på {0}. Vælg et navn, der er svært at gætte: Alle, der kender det, kan læse dine påmindelser.",
+        "test": "Gem og send en test",
+        "sent": "Test sendt"
+    },
     "offline": {
         "title": "Du er offline.",
         "desc": "Du ser de senest indlæste data. Du kan stadig tilføje påfyldninger og udgifter.",
@@ -387,6 +395,8 @@
         "a_password_is_required": "Der kræves en adgangskode.",
         "this_user_logs_in_with_single_sign_on": "Denne bruger logger ind med single sign-on.",
         "this_user_is_managed_by_the_identity_provider": "Navn, e-mail og adgangskode for denne bruger administreres af identitetsudbyderen.",
-        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "En automatisk udgift kræver en dato fra i dag og frem og et beløb, uden afstand."
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "En automatisk udgift kræver en dato fra i dag og frem og et beløb, uden afstand.",
+        "invalid_ntfy_topic": "Kun bogstaver, cifre, - og _.",
+        "the_notification_was_not_sent": "Notifikationen blev ikke sendt. Årsagen står i serverens log."
     }
 }

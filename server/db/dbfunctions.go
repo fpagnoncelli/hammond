@@ -402,6 +402,23 @@ func GetAutoExpenseReminders(day string) (reminders []Reminder, err error) {
 	return reminders, err
 }
 
+func GetReminderNotice(reminderId, target string) (string, error) {
+	var notices []ReminderNotice
+	err := DB.Where("reminder_id = ? AND target = ?", reminderId, target).Find(&notices).Error
+	if err != nil || len(notices) == 0 {
+		return "", err
+	}
+	return notices[0].Sent, nil
+}
+
+func SaveReminderNotice(notice ReminderNotice) error {
+	return DB.Save(&notice).Error
+}
+
+func DeleteOldReminderNotices() error {
+	return DB.Where("reminder_id NOT IN (?)", DB.Model(&Reminder{}).Select("id")).Delete(&ReminderNotice{}).Error
+}
+
 func GetVehicleOwnerId(vehicleId string) (string, error) {
 	var owner UserVehicle
 	err := DB.Where("vehicle_id = ? AND is_owner", vehicleId).First(&owner).Error

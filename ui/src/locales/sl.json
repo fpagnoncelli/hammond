@@ -308,6 +308,14 @@
             "loan": "Posojilo ali najem"
         }
     },
+    "notifications": {
+        "title": "Obvestila o opomnikih",
+        "email": "Po e-pošti na {0}",
+        "ntfytopic": "Tema ntfy",
+        "ntfyhint": "Naročite se na isto temo v aplikaciji ntfy, na {0}. Izberite ime, ki ga je težko uganiti: kdor ga pozna, lahko bere vaše opomnike.",
+        "test": "Shrani in pošlji preizkus",
+        "sent": "Preizkus poslan"
+    },
     "offline": {
         "title": "Niste povezani.",
         "desc": "Vidite zadnje naložene podatke. Polnjenja in stroške lahko še vedno dodajate.",
@@ -387,6 +395,8 @@
         "a_password_is_required": "Geslo je obvezno.",
         "this_user_logs_in_with_single_sign_on": "Ta uporabnik se prijavlja z enotno prijavo.",
         "this_user_is_managed_by_the_identity_provider": "Ime, e-pošto in geslo tega uporabnika upravlja ponudnik identitete.",
-        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Samodejni strošek potrebuje datum od danes naprej in znesek, brez razdalje."
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Samodejni strošek potrebuje datum od danes naprej in znesek, brez razdalje.",
+        "invalid_ntfy_topic": "Samo črke, številke, - in _.",
+        "the_notification_was_not_sent": "Obvestilo ni bilo poslano. Razlog je v dnevniku strežnika."
     }
 }
