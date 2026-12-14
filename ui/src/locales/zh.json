@@ -319,7 +319,13 @@
         "ntfytopic": "ntfy 主题",
         "ntfyhint": "在 ntfy 应用中订阅同一主题，服务器为 {0}。请选择难以猜到的名称：知道名称的人可以读取您的提醒。",
         "test": "保存并发送测试",
-        "sent": "测试已发送"
+        "sent": "测试已发送",
+        "pushon": "在此设备上开启通知",
+        "pushoff": "在此设备上关闭通知",
+        "unsupported": "此浏览器无法接收 Hammond 的通知。需要使用 HTTPS；在 iPhone 和 iPad 上，还需要将应用添加到主屏幕。",
+        "blocked": "此网站的通知已被阻止：请在浏览器设置中允许。",
+        "pushfailed": "浏览器无法开启通知。请重试，或检查是否已允许通知。",
+        "testonly": "发送测试"
     },
     "costs": {
         "title": "年度费用",

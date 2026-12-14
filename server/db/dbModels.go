@@ -173,6 +173,10 @@ type Setting struct {
 	Base
 	Currency     string       `json:"currency" gorm:"default:INR"`
 	DistanceUnit DistanceUnit `json:"distanceUnit" gorm:"default:1"`
+	// Identify this server to the push services; in the database so that they
+	// are in the backups: devices only accept notifications signed with them.
+	PushPublicKey  string `json:"-"`
+	PushPrivateKey string `json:"-"`
 }
 type Migration struct {
 	Base
@@ -226,7 +230,7 @@ type Reminder struct {
 	Comments       string `json:"comments"`
 	DueDate        string `json:"dueDate"` // YYYY-MM-DD
 	DueOdo         int    `json:"dueOdo"`
-	DueDay         int    `json:"-"`       // day of the month to go back to after a shorter one
+	DueDay         int    `json:"-"` // day of the month to go back to after a shorter one
 	RepeatMonths   int    `json:"repeatMonths"`
 	RepeatDistance int    `json:"repeatDistance"`
 	RepeatUntil    string `json:"repeatUntil"` // last possible due date
@@ -234,6 +238,15 @@ type Reminder struct {
 	Amount      float32 `json:"amount"`
 	AutoExpense bool    `json:"autoExpense"` // record the expense on the due date
 	UserID      string  `json:"userId"`      // who pays, and whose currency it is
+}
+
+// PushDevice is a browser where a user turned notifications on.
+type PushDevice struct {
+	Base
+	UserID   string `gorm:"index"`
+	Endpoint string `gorm:"unique"`
+	P256dh   string
+	Auth     string
 }
 
 // ReminderNotice is the last notification sent for a reminder to a target.

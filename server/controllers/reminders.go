@@ -18,6 +18,8 @@ func RegisterReminderController(router *gin.RouterGroup) {
 	router.GET("/me/notifications", getNotificationSettings)
 	router.PUT("/me/notifications", updateNotificationSettings)
 	router.POST("/me/notifications/test", testNotification)
+	router.POST("/me/notifications/devices", addPushDevice)
+	router.DELETE("/me/notifications/devices", deletePushDevice)
 
 	reminders := router.Group("/vehicles/:id/reminders", requireVehicleAccess)
 	reminders.GET("", getVehicleReminders)

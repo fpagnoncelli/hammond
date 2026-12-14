@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { defineStore } from 'pinia'
+import { syncPush, turnPushOff } from '@utils/push'
 import { useVehiclesStore } from './vehicles'
 
 export const useAuthStore = defineStore('auth', {
@@ -18,15 +19,18 @@ export const useAuthStore = defineStore('auth', {
       this.systemInitialized()
       setDefaultAuthHeaders(this.currentUser)
       this.validate()
+      if (this.currentUser) syncPush()
     },
     setCurrentUser(newValue) {
       // Data kept for offline use (see src/sw.js) belongs to the previous user.
-      if (newValue?.email !== this.currentUser?.email) {
+      const changed = newValue?.email !== this.currentUser?.email
+      if (changed) {
         window.caches?.delete('hammond-data')
       }
       this.currentUser = newValue
       saveState('auth.currentUser', newValue)
       setDefaultAuthHeaders(newValue)
+      if (changed && newValue) syncPush()
     },
     logIn({ username, password } = {}) {
       if (this.loggedIn) return this.validate()
@@ -60,9 +64,9 @@ export const useAuthStore = defineStore('auth', {
       })
     },
     // Logs out the current user.
-    logOut() {
+    async logOut() {
+      await turnPushOff().catch((err) => console.log(err))
       this.setCurrentUser(null)
-      return Promise.resolve()
     },
     // Validates the current user's token and refreshes it
     // with new data from the API.

@@ -319,7 +319,13 @@
         "ntfytopic": "ntfy-Thema",
         "ntfyhint": "Abonniere dasselbe Thema in der ntfy-App, auf {0}. Wähle einen schwer zu erratenden Namen: Wer ihn kennt, kann deine Erinnerungen lesen.",
         "test": "Speichern und Test senden",
-        "sent": "Test gesendet"
+        "sent": "Test gesendet",
+        "pushon": "Benachrichtigungen auf diesem Gerät einschalten",
+        "pushoff": "Benachrichtigungen auf diesem Gerät ausschalten",
+        "unsupported": "Dieser Browser kann keine Benachrichtigungen von Hammond empfangen. Nötig sind HTTPS und auf iPhone und iPad die App auf dem Home-Bildschirm.",
+        "blocked": "Benachrichtigungen dieser Seite sind blockiert: Erlaube sie in den Einstellungen des Browsers.",
+        "pushfailed": "Der Browser konnte die Benachrichtigungen nicht einschalten. Versuche es erneut oder prüfe, ob sie erlaubt sind.",
+        "testonly": "Test senden"
     },
     "costs": {
         "title": "Kosten pro Jahr",

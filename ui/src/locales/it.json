@@ -319,7 +319,13 @@
         "ntfytopic": "Argomento ntfy",
         "ntfyhint": "Iscriviti allo stesso argomento nell'app ntfy, su {0}. Scegli un nome difficile da indovinare: chi lo conosce può leggere le tue scadenze.",
         "test": "Salva e invia una prova",
-        "sent": "Prova inviata"
+        "sent": "Prova inviata",
+        "pushon": "Attiva le notifiche su questo dispositivo",
+        "pushoff": "Disattiva le notifiche su questo dispositivo",
+        "unsupported": "Questo browser non può ricevere notifiche da Hammond. Serve HTTPS e, su iPhone e iPad, l'app aggiunta alla schermata Home.",
+        "blocked": "Le notifiche di questo sito sono bloccate: consentile nelle impostazioni del browser.",
+        "pushfailed": "Il browser non è riuscito ad attivare le notifiche. Riprova o controlla che siano consentite.",
+        "testonly": "Invia una prova"
     },
     "costs": {
         "title": "Costi per anno",

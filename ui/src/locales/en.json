@@ -319,7 +319,13 @@
         "ntfytopic": "ntfy topic",
         "ntfyhint": "Subscribe to the same topic in the ntfy app, on {0}. Choose a name that is hard to guess: anyone who knows it may read your reminders.",
         "test": "Save and send a test",
-        "sent": "Test sent"
+        "sent": "Test sent",
+        "pushon": "Turn on notifications on this device",
+        "pushoff": "Turn off notifications on this device",
+        "unsupported": "This browser cannot receive notifications from Hammond. They need HTTPS and, on iPhone and iPad, the app added to the Home Screen.",
+        "blocked": "Notifications from this site are blocked: allow them in the settings of the browser.",
+        "pushfailed": "The browser could not turn on notifications. Try again, or check that it allows them.",
+        "testonly": "Send a test"
     },
     "costs": {
         "title": "Costs by year",

@@ -371,6 +371,7 @@ func DeleteUser(id string) (files []string, err error) {
 			tx.Where("id IN (?)", photos).Delete(&Attachment{}).Error,
 			tx.Where("user_id = ?", id).Delete(&QuickEntry{}).Error,
 			tx.Where("user_id = ?", id).Delete(&UserVehicle{}).Error,
+			tx.Where("user_id = ?", id).Delete(&PushDevice{}).Error,
 			tx.Where("id = ?", id).Delete(&User{}).Error,
 		} {
 			if err != nil {
@@ -400,6 +401,23 @@ func GetAutoExpenseReminders(day string) (reminders []Reminder, err error) {
 		Where("vehicle_id IN (?)", DB.Model(&Vehicle{}).Select("id").Where("NOT COALESCE(is_archived, 0)")).
 		Find(&reminders).Error
 	return reminders, err
+}
+
+func GetPushDevices(userId string) (devices []PushDevice, err error) {
+	err = DB.Where("user_id = ?", userId).Find(&devices).Error
+	return devices, err
+}
+
+// SavePushDevice gives the device to its last user.
+func SavePushDevice(device PushDevice) error {
+	return DB.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "endpoint"}},
+		DoUpdates: clause.AssignmentColumns([]string{"user_id", "p256dh", "auth", "updated_at"}),
+	}).Create(&device).Error
+}
+
+func DeletePushDevice(endpoint string) error {
+	return DB.Where("endpoint = ?", endpoint).Delete(&PushDevice{}).Error
 }
 
 func GetReminderNotice(reminderId, target string) (string, error) {

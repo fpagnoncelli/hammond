@@ -319,7 +319,13 @@
         "ntfytopic": "Tema ntfy",
         "ntfyhint": "Naročite se na isto temo v aplikaciji ntfy, na {0}. Izberite ime, ki ga je težko uganiti: kdor ga pozna, lahko bere vaše opomnike.",
         "test": "Shrani in pošlji preizkus",
-        "sent": "Preizkus poslan"
+        "sent": "Preizkus poslan",
+        "pushon": "Vklopi obvestila v tej napravi",
+        "pushoff": "Izklopi obvestila v tej napravi",
+        "unsupported": "Ta brskalnik ne more prejemati obvestil iz Hammonda. Potreben je HTTPS, na iPhonu in iPadu pa aplikacija, dodana na začetni zaslon.",
+        "blocked": "Obvestila tega mesta so blokirana: dovolite jih v nastavitvah brskalnika.",
+        "pushfailed": "Brskalnik ni mogel vklopiti obvestil. Poskusite znova ali preverite, ali so dovoljena.",
+        "testonly": "Pošlji preizkus"
     },
     "costs": {
         "title": "Stroški po letih",
