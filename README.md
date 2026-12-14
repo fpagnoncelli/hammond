@@ -49,7 +49,12 @@ We are trying our best to update with new features and feedback is very welcome.
 
 The project is written using Go for the backend and Vuejs for the front end. 
 
-![Product Name Screen Shot][product-screenshot] [More Screenshots](Screenshots.md)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/home-dark.png">
+  <img alt="Home page" src="images/home-light.png">
+</picture>
+
+[More screenshots](Screenshots.md)
 
 ### Built With
 
@@ -297,4 +302,3 @@ Distributed under the AGPL-3.0 License. See `LICENSE` for more information.
 
 Project Link: [https://github.com/fpagnoncelli/hammond](https://github.com/fpagnoncelli/hammond)
 
-[product-screenshot]: images/screenshot.jpg

@@ -107,14 +107,14 @@
             "miles": "Miles"
         },
         "short": {
-            "litre": "Lt",
-            "gallon": "Gal",
-            "kilowatthour": "KwH",
-            "kilogram": "Kg",
-            "usgallon": "US Gal",
-            "minutes": "Mins",
-            "kilometers": "Km",
-            "miles": "Mi"
+            "litre": "L",
+            "gallon": "gal",
+            "kilowatthour": "kWh",
+            "kilogram": "kg",
+            "usgallon": "US gal",
+            "minutes": "min",
+            "kilometers": "km",
+            "miles": "mi"
         }
     },
     "avgfillupqty": "Avg Fillup Qty",

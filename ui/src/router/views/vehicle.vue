@@ -438,22 +438,29 @@ export default {
         <o-table-column v-slot="props" field="fillingStation" :label="$t('gasstation')" :td-attrs="hiddenMobile">
           {{ `${props.row.fillingStation}` }}
         </o-table-column>
-        <o-table-column v-slot="props" field="userId" :label="$t('by')" :td-attrs="hiddenMobile">
+        <o-table-column
+          v-if="users.length > 1"
+          v-slot="props"
+          field="userId"
+          :label="$t('by')"
+          :td-attrs="hiddenMobile"
+        >
           {{ `${props.row.user.name}` }}
         </o-table-column>
-        <o-table-column v-slot="props">
+        <o-table-column v-slot="props" :td-attrs="{ class: 'row-actions' }">
           <o-button
             variant="ghost"
+            size="small"
             tag="router-link"
             :to="{ name: 'vehicle-edit-fillup', params: { vehicleId: vehicle.id, fillupId: props.row.id } }"
           >
             <o-icon pack="fas" icon="edit" variant="info"></o-icon>
           </o-button>
-          <o-button variant="ghost" :title="$t('attachments')" @click="showAttachments(props.row)">
+          <o-button variant="ghost" size="small" :title="$t('attachments')" @click="showAttachments(props.row)">
             <o-icon pack="fas" icon="paperclip" variant="info"></o-icon>
             <span v-if="attachmentsOf(props.row).length">{{ attachmentsOf(props.row).length }}</span>
           </o-button>
-          <o-button variant="ghost" :title="$t('deletefillup')" @click="deleteFillup(props.row.id)">
+          <o-button variant="ghost" size="small" :title="$t('deletefillup')" @click="deleteFillup(props.row.id)">
             <o-icon pack="fas" icon="trash" variant="danger"></o-icon>
           </o-button>
         </o-table-column>
@@ -480,22 +487,23 @@ export default {
         <o-table-column v-slot="props" field="odoReading" :label="$t('odometer')" numeric>
           {{ `${props.row.odoReading} ${$t('unit.short.' + me.distanceUnitDetail.key)}` }}
         </o-table-column>
-        <o-table-column v-slot="props" field="userId" :label="$t('by')">
+        <o-table-column v-if="users.length > 1" v-slot="props" field="userId" :label="$t('by')">
           {{ `${props.row.user.name}` }}
         </o-table-column>
-        <o-table-column v-slot="props">
+        <o-table-column v-slot="props" :td-attrs="{ class: 'row-actions' }">
           <o-button
             variant="ghost"
+            size="small"
             tag="router-link"
             :to="{ name: 'vehicle-edit-expense', params: { vehicleId: vehicle.id, expenseId: props.row.id } }"
           >
             <o-icon pack="fas" icon="edit" variant="info"></o-icon>
           </o-button>
-          <o-button variant="ghost" :title="$t('attachments')" @click="showAttachments(props.row)">
+          <o-button variant="ghost" size="small" :title="$t('attachments')" @click="showAttachments(props.row)">
             <o-icon pack="fas" icon="paperclip" variant="info"></o-icon>
             <span v-if="attachmentsOf(props.row).length">{{ attachmentsOf(props.row).length }}</span>
           </o-button>
-          <o-button variant="ghost" :title="$t('deleteexpense')" @click="deleteExpense(props.row.id)">
+          <o-button variant="ghost" size="small" :title="$t('deleteexpense')" @click="deleteExpense(props.row.id)">
             <o-icon pack="fas" icon="trash" variant="danger"></o-icon>
           </o-button>
         </o-table-column>
@@ -609,6 +617,16 @@ export default {
 </template>
 
 <style scoped>
+:deep(.row-actions) {
+  white-space: nowrap;
+}
+
+/* So that all the columns fit on a laptop. */
+:deep(.table th),
+:deep(.table td) {
+  padding-inline: 0.45em;
+}
+
 .vehicle-notes {
   white-space: pre-line;
 }
