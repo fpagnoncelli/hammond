@@ -308,6 +308,14 @@
             "loan": "Hitel vagy lízing"
         }
     },
+    "notifications": {
+        "title": "Értesítések az emlékeztetőkről",
+        "email": "E-mailben ide: {0}",
+        "ntfytopic": "ntfy-téma",
+        "ntfyhint": "Iratkozzon fel ugyanerre a témára az ntfy alkalmazásban, itt: {0}. Válasszon nehezen kitalálható nevet: aki ismeri, elolvashatja az emlékeztetőit.",
+        "test": "Mentés és teszt küldése",
+        "sent": "Teszt elküldve"
+    },
     "offline": {
         "title": "Ön offline.",
         "desc": "A legutóbb betöltött adatokat látja. Tankolást és kiadást így is hozzáadhat.",
@@ -387,6 +395,8 @@
         "a_password_is_required": "Jelszó megadása kötelező.",
         "this_user_logs_in_with_single_sign_on": "Ez a felhasználó egyszeri bejelentkezést (SSO) használ.",
         "this_user_is_managed_by_the_identity_provider": "A felhasználó nevét, e-mail-címét és jelszavát az identitásszolgáltató kezeli.",
-        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Az automatikus kiadáshoz mai vagy későbbi dátum és összeg kell, távolság nélkül."
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Az automatikus kiadáshoz mai vagy későbbi dátum és összeg kell, távolság nélkül.",
+        "invalid_ntfy_topic": "Csak betűk, számok, - és _.",
+        "the_notification_was_not_sent": "Az értesítés nem lett elküldve. Az ok a kiszolgáló naplójában található."
     }
 }

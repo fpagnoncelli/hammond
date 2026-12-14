@@ -308,6 +308,14 @@
             "loan": "Loan or lease"
         }
     },
+    "notifications": {
+        "title": "Reminder notifications",
+        "email": "By email to {0}",
+        "ntfytopic": "ntfy topic",
+        "ntfyhint": "Subscribe to the same topic in the ntfy app, on {0}. Choose a name that is hard to guess: anyone who knows it may read your reminders.",
+        "test": "Save and send a test",
+        "sent": "Test sent"
+    },
     "offline": {
         "title": "You are offline.",
         "desc": "You see the last data loaded. You can still add fillups and expenses.",
@@ -387,6 +395,8 @@
         "a_password_is_required": "A password is required.",
         "this_user_logs_in_with_single_sign_on": "This user logs in with single sign-on.",
         "this_user_is_managed_by_the_identity_provider": "Name, email and password of this user are managed by the identity provider.",
-        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "An automatic expense needs a date from today on and an amount, without a distance."
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "An automatic expense needs a date from today on and an amount, without a distance.",
+        "invalid_ntfy_topic": "Letters, digits, - and _ only.",
+        "the_notification_was_not_sent": "The notification was not sent. The log of the server says why."
     }
 }

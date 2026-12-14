@@ -308,6 +308,14 @@
             "loan": "Rata o noleggio"
         }
     },
+    "notifications": {
+        "title": "Avvisi delle scadenze",
+        "email": "Via email a {0}",
+        "ntfytopic": "Argomento ntfy",
+        "ntfyhint": "Iscriviti allo stesso argomento nell'app ntfy, su {0}. Scegli un nome difficile da indovinare: chi lo conosce può leggere le tue scadenze.",
+        "test": "Salva e invia una prova",
+        "sent": "Prova inviata"
+    },
     "offline": {
         "title": "Sei offline.",
         "desc": "Vedi gli ultimi dati caricati. Puoi comunque aggiungere rifornimenti e spese.",
@@ -387,6 +395,8 @@
         "a_password_is_required": "Serve una password.",
         "this_user_logs_in_with_single_sign_on": "Questo utente accede con il single sign-on.",
         "this_user_is_managed_by_the_identity_provider": "Nome, email e password di questo utente sono gestiti dal provider di accesso.",
-        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Una spesa automatica richiede una data da oggi in poi e un importo, senza chilometri."
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Una spesa automatica richiede una data da oggi in poi e un importo, senza chilometri.",
+        "invalid_ntfy_topic": "Solo lettere, cifre, - e _.",
+        "the_notification_was_not_sent": "L'avviso non è stato inviato. Il motivo è nel log del server."
     }
 }

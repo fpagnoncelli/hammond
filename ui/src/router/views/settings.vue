@@ -3,6 +3,7 @@ import axios from 'axios'
 import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
 import CurrencyAutocomplete from '@components/currencyAutocomplete.vue'
+import NotificationSettings from '@components/notificationSettings.vue'
 import { availableLanguages } from '@src/i18n'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
@@ -10,7 +11,7 @@ import { toastError, toastSuccess } from '@utils/notify'
 import { setTheme, theme, themes } from '@utils/theme'
 
 export default {
-  components: { Layout, CurrencyAutocomplete },
+  components: { Layout, CurrencyAutocomplete, NotificationSettings },
   props: {
     user: {
       type: Object,
@@ -165,6 +166,7 @@ export default {
             </o-button>
           </o-field>
         </form>
+        <NotificationSettings :me="me" />
       </div>
     </div>
     <hr />

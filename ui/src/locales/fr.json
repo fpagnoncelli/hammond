@@ -308,6 +308,14 @@
             "loan": "Crédit ou location"
         }
     },
+    "notifications": {
+        "title": "Notifications des échéances",
+        "email": "Par e-mail à {0}",
+        "ntfytopic": "Sujet ntfy",
+        "ntfyhint": "Abonnez-vous au même sujet dans l'application ntfy, sur {0}. Choisissez un nom difficile à deviner : qui le connaît peut lire vos échéances.",
+        "test": "Enregistrer et envoyer un test",
+        "sent": "Test envoyé"
+    },
     "offline": {
         "title": "Vous êtes hors ligne.",
         "desc": "Vous voyez les dernières données chargées. Vous pouvez quand même ajouter des pleins et des dépenses.",
@@ -387,6 +395,8 @@
         "a_password_is_required": "Un mot de passe est requis.",
         "this_user_logs_in_with_single_sign_on": "Cet utilisateur se connecte avec l'authentification unique.",
         "this_user_is_managed_by_the_identity_provider": "Le nom, l'e-mail et le mot de passe de cet utilisateur sont gérés par le fournisseur d'identité.",
-        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Une dépense automatique demande une date à partir d'aujourd'hui et un montant, sans distance."
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Une dépense automatique demande une date à partir d'aujourd'hui et un montant, sans distance.",
+        "invalid_ntfy_topic": "Lettres, chiffres, - et _ uniquement.",
+        "the_notification_was_not_sent": "La notification n'a pas été envoyée. La raison est dans le journal du serveur."
     }
 }
