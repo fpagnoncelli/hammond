@@ -14,18 +14,27 @@ jobs:
   server:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
-          go-version-file: server/go.mod
+          # The version the Docker image is built with.
+          go-version: "1.26"
           check-latest: true
           cache-dependency-path: server/go.sum
-      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - run: go install golang.org/x/vuln/cmd/govulncheck@latest
+      - run: govulncheck ./...
         working-directory: server
+      # A published image can become vulnerable without any change here: it then
+      # needs a new release.
+      - if: github.event_name != 'push'
+        run: |
+          docker create --name hammond ghcr.io/${{ github.repository }}:latest
+          docker cp hammond:/api/app app
+          govulncheck -mode=binary app
 
   ui:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm audit
         working-directory: ui
