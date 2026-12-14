@@ -2,6 +2,7 @@
 import axios from 'axios'
 import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
+import EntryAttachments from '@components/entryAttachments.vue'
 import ReminderList from '@components/reminderList.vue'
 import ShareVehicle from '@components/shareVehicle.vue'
 import MileageChart from '@components/mileageChart.vue'
@@ -10,6 +11,7 @@ import { useUsersStore } from '@state/users'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
 import { formatCurrency } from '@utils/currency'
+import { downloadCsv, entriesToCsv } from '@utils/csv-export'
 import { dateRangeStart } from '@utils/date-range'
 import { formatDate } from '@utils/format-date'
 import { averageMileage, byTank, mileageUnit, mileageUnits } from '@utils/mileage'
@@ -172,12 +174,40 @@ export default {
       this.fetchVehicleStats()
     },
     fetchAttachments() {
-      useVehiclesStore()
+      return useVehiclesStore()
         .fetchAttachmentsByVehicleId({ vehicleId: this.vehicle.id })
         .then((data) => {
           this.attachments = data
         })
         .catch((err) => console.log(err))
+        .then(() => this.attachments)
+    },
+    attachmentsOf(entry) {
+      return this.attachments.filter((attachment) => attachment.entryId === entry.id)
+    },
+    entryOf(attachment) {
+      const isMine = (entry) => entry.id === attachment.entryId
+      const entry = this.expenses.find(isMine) || this.fillups.find(isMine)
+      return entry ? `${entry.expenseType ?? this.$t('fillup')} ${formatDate(entry.date)}` : ''
+    },
+    canDeleteAttachment(attachment) {
+      return this.vehicle.isOwner || attachment.userId === this.me.id
+    },
+    showAttachments(entry) {
+      openModal({
+        component: EntryAttachments,
+        props: {
+          vehicle: this.vehicle,
+          entryId: entry.id,
+          canDelete: this.canDeleteAttachment,
+          reload: this.fetchAttachments,
+        },
+      })
+    },
+    exportCsv() {
+      const inRange = (entry) => new Date(entry.date) >= this.startDate
+      const csv = entriesToCsv(this.fillups.filter(inRange), this.expenses.filter(inRange))
+      downloadCsv(this.vehicle.nickname, csv)
     },
     fetchFillups() {
       axios
@@ -432,6 +462,10 @@ export default {
           >
             <o-icon pack="fas" icon="edit" variant="info"></o-icon>
           </o-button>
+          <o-button variant="ghost" :title="$t('attachments')" @click="showAttachments(props.row)">
+            <o-icon pack="fas" icon="paperclip" variant="info"></o-icon>
+            <span v-if="attachmentsOf(props.row).length">{{ attachmentsOf(props.row).length }}</span>
+          </o-button>
           <o-button variant="ghost" :title="$t('deletefillup')" @click="deleteFillup(props.row.id)">
             <o-icon pack="fas" icon="trash" variant="danger"></o-icon>
           </o-button>
@@ -469,6 +503,10 @@ export default {
             :to="{ name: 'vehicle-edit-expense', params: { vehicleId: vehicle.id, expenseId: props.row.id } }"
           >
             <o-icon pack="fas" icon="edit" variant="info"></o-icon>
+          </o-button>
+          <o-button variant="ghost" :title="$t('attachments')" @click="showAttachments(props.row)">
+            <o-icon pack="fas" icon="paperclip" variant="info"></o-icon>
+            <span v-if="attachmentsOf(props.row).length">{{ attachmentsOf(props.row).length }}</span>
           </o-button>
           <o-button variant="ghost" :title="$t('deleteexpense')" @click="deleteExpense(props.row.id)">
             <o-icon pack="fas" icon="trash" variant="danger"></o-icon>
@@ -528,7 +566,8 @@ export default {
 
       <o-table :data="attachments" hoverable mobile-cards>
         <o-table-column v-slot="props" field="title" :label="$t('title')">
-          {{ `${props.row.title}` }}
+          {{ props.row.title }}
+          <p class="help">{{ entryOf(props.row) }}</p>
         </o-table-column>
         <o-table-column v-slot="props" field="originalName" :label="$t('name')">
           {{ `${props.row.originalName}` }}
@@ -542,7 +581,7 @@ export default {
             <o-icon variant="primary" icon="download"></o-icon>
           </o-button>
           <o-button
-            v-if="vehicle.isOwner || props.row.userId === me.id"
+            v-if="canDeleteAttachment(props.row)"
             :title="$t('deleteattachment')"
             @click="deleteAttachment(props.row)"
           >
@@ -559,6 +598,9 @@ export default {
         </div>
         <div class="column">
           <div class="columns is-pulled-right is-medium">
+            <div class="column">
+              <o-button :title="$t('exportcsvhint')" @click="exportCsv">CSV</o-button>
+            </div>
             <div class="column">
               <o-select v-model="mileageOption">
                 <option v-for="(unit, option) in mileageUnits" :key="option" :value="option">{{ unit }}</option>

@@ -184,6 +184,7 @@ type Attachment struct {
 	Size         int64  `json:"size"`
 	ContentType  string `json:"contentType"`
 	Title        string `gorm:"->" json:"title"`
+	EntryID      string `gorm:"->" json:"entryId"`
 	UserID       string `json:"userId"`
 	User         User   `json:"user"`
 }
@@ -203,6 +204,8 @@ type VehicleAttachment struct {
 	AttachmentID string `gorm:"primaryKey" json:"attachmentId"`
 	VehicleID    string `gorm:"primaryKey" json:"vehicleId"`
 	Title        string `json:"title"`
+	// The fillup or expense it belongs to, if any.
+	EntryID string `gorm:"index" json:"entryId"`
 }
 
 // Reminder is something to do on a vehicle by a day, by an odometer reading or

@@ -3,6 +3,8 @@ import { formatCurrency } from './currency'
 import { dateRangeStart } from './date-range'
 import { createPinia, setActivePinia } from 'pinia'
 import { useUsersStore } from '@state/users'
+import Papa from 'papaparse'
+import { entriesToCsv } from './csv-export'
 import { formatDate, formatDateTime } from './format-date'
 import { averageMileage, byTank, looksMissed, mileageUnit } from './mileage'
 import { csvToFillups } from './generic-import'
@@ -51,6 +53,28 @@ describe('mileage', () => {
     expect(looksMissed(readings, 188000)).toBe(false)
     expect(looksMissed(readings, 188850)).toBe(true)
     expect(looksMissed(readings.slice(0, 2), 188850)).toBe(false)
+  })
+})
+
+describe('entriesToCsv', () => {
+  const entry = { odoReading: 1000, currency: 'EUR', comments: '=1+1', user: { name: 'Ann' } }
+  const fillup = { ...entry, date: '2026-02-01T10:00:00Z', fuelQuantity: 40.5, fuelUnitDetail: { key: 'litre' }, perUnitPrice: 0.69, totalAmount: 27.95, isTankFull: true }
+  const expense = { ...entry, date: '2026-01-01T00:00:00Z', amount: 100, expenseType: 'Tax; "2026"' }
+
+  it('writes one row for each entry, oldest first', () => {
+    const rows = Papa.parse(entriesToCsv([fillup], [expense], 'en'), { header: true }).data
+    expect(rows.map((row) => [row.type, row.date, row.total])).toEqual([
+      ['expense', '2026-01-01', '100'],
+      ['fillup', '2026-02-01', '27.95'],
+    ])
+    expect(rows[0].expenseType).toBe('Tax; "2026"')
+    expect(rows[0].comments).toBe("'=1+1")
+  })
+
+  it('suits spreadsheets where decimals use a comma', () => {
+    const csv = entriesToCsv([fillup], [], 'it')
+    expect(csv).toContain('type;date;')
+    expect(csv).toContain(';40,5;litre;0,69;27,95;')
   })
 })
 

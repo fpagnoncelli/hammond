@@ -75,3 +75,38 @@ func TestFillupValues(t *testing.T) {
 		t.Errorf("after the update: %+v", f)
 	}
 }
+
+func TestEntryAttachments(t *testing.T) {
+	a := newTestApp(t)
+	ann := a.user("ann", db.USER)
+	car := idOf(t, a.want(201, ann, "POST", "/vehicles", vehicleBody("car")))
+	other := idOf(t, a.want(201, ann, "POST", "/vehicles", vehicleBody("other")))
+	expense := idOf(t, a.want(201, ann, "POST", "/vehicles/"+car+"/expenses", expenseBody(car, ann.ID)))
+	add := func(vehicle string) int {
+		return a.upload(ann, "/vehicles/"+vehicle+"/attachments", "invoice.pdf", map[string]string{"title": "t", "entryId": expense}).Code
+	}
+	entryIn := func(vehicle string) string {
+		var files []db.Attachment
+		json.Unmarshal(a.want(200, ann, "GET", "/vehicles/"+vehicle+"/attachments", nil).Body.Bytes(), &files)
+		if len(files) != 1 {
+			t.Fatalf("%d attachments, want 1", len(files))
+		}
+		return files[0].EntryID
+	}
+
+	if code := add(other); code != 404 {
+		t.Errorf("attached to an expense of another vehicle: %d", code)
+	}
+	if code := add(car); code != 200 || entryIn(car) != expense {
+		t.Errorf("not attached to the expense: %d", code)
+	}
+	// It follows the expense to another vehicle, and outlives it.
+	a.want(200, ann, "PUT", "/vehicles/"+other+"/expenses/"+expense, expenseBody(other, ann.ID))
+	if got := entryIn(other); got != expense {
+		t.Errorf("after the move: %q", got)
+	}
+	a.want(200, ann, "DELETE", "/vehicles/"+other+"/expenses/"+expense, nil)
+	if got := entryIn(other); got != "" {
+		t.Errorf("after the expense was deleted: %q", got)
+	}
+}

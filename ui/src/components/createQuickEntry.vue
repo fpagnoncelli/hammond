@@ -9,6 +9,7 @@ export default {
   data() {
     return {
       file: null,
+      comments: '',
       tryingToCreate: false,
     }
   },
@@ -29,11 +30,13 @@ export default {
       this.tryingToCreate = true
       const formData = new FormData()
       formData.append('file', this.file, this.file.name)
+      formData.append('comments', this.comments)
       axios
         .post(`/api/quickEntries`, formData)
         .then(() => {
           toastSuccess(this.$t('quickentrycreatedsuccessfully'))
           this.file = null
+          this.comments = ''
           useVehiclesStore().fetchQuickEntries({ force: true })
         })
         .catch((ex) => {
@@ -56,6 +59,9 @@ export default {
       </div>
       <div class="column is-one-third is-flex is-align-content-center">
         <form @submit.prevent="createQuickEntry">
+          <o-field v-if="file">
+            <o-input v-model="comments" :placeholder="$t('quickentrynote')" expanded />
+          </o-field>
           <div class="columns">
             <div class="column">
               <o-field class="file is-primary" :class="{ 'has-name': !!file }">

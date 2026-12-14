@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"hammond/common"
+	"hammond/db"
 	"hammond/models"
 	"hammond/service"
 
@@ -322,12 +323,18 @@ func createVehicleAttachment(c *gin.Context) {
 				c.JSON(http.StatusUnprocessableEntity, common.NewError("createVehicleAttachment", err))
 				return
 			}
+			if dataModel.EntryID != "" {
+				ok, err := db.IsVehicleEntry(vehicle.ID, dataModel.EntryID)
+				if !allowed(c, "entry", ok, err) {
+					return
+				}
+			}
 			attachment, err := saveUploadedFile(c, "file")
 			if err != nil {
 				c.JSON(http.StatusUnprocessableEntity, common.NewError("createVehicleAttachment", err))
 				return
 			}
-			err = service.CreateVehicleAttachment(vehicle.ID, attachment.ID, dataModel.Title)
+			err = service.CreateVehicleAttachment(vehicle.ID, attachment.ID, dataModel.Title, dataModel.EntryID)
 			if err != nil {
 				c.JSON(http.StatusUnprocessableEntity, common.NewError("createVehicleAttachment", err))
 				return

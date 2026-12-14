@@ -229,13 +229,20 @@ func DeleteVehicleById(id string) error {
 	return result.Error
 }
 func DeleteFillupById(id string) error {
-
-	result := DB.Where("id=?", id).Delete(&Fillup{})
-	return result.Error
+	return DB.Transaction(func(tx *gorm.DB) error {
+		if err := detachEntry(tx, id); err != nil {
+			return err
+		}
+		return tx.Where("id=?", id).Delete(&Fillup{}).Error
+	})
 }
 func DeleteExpenseById(id string) error {
-	result := DB.Where("id=?", id).Delete(&Expense{})
-	return result.Error
+	return DB.Transaction(func(tx *gorm.DB) error {
+		if err := detachEntry(tx, id); err != nil {
+			return err
+		}
+		return tx.Where("id=?", id).Delete(&Expense{}).Error
+	})
 }
 
 func DeleteFillupByVehicleId(id string) error {
@@ -295,7 +302,7 @@ func GetVehicleAttachments(vehicleId string) (*[]Attachment, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = DB.Debug().Model(vehicle).Select("attachments.*,vehicle_attachments.title").Preload("User").Association("Attachments").Find(&attachments)
+	err = DB.Debug().Model(vehicle).Select("attachments.*,vehicle_attachments.title,vehicle_attachments.entry_id").Preload("User").Association("Attachments").Find(&attachments)
 	if err != nil {
 		return nil, err
 	}
@@ -307,6 +314,25 @@ func GetVehicleAttachment(vehicleId, attachmentId string) (*Attachment, error) {
 		Where("vehicle_attachments.vehicle_id = ? AND attachments.id = ?", vehicleId, attachmentId).
 		First(&attachment).Error
 	return &attachment, err
+}
+
+// IsVehicleEntry tells whether the id is of a fillup or an expense of the vehicle.
+func IsVehicleEntry(vehicleId, entryId string) (bool, error) {
+	var count int64
+	err := DB.Raw(`SELECT COUNT(*) FROM (
+		SELECT id FROM fillups WHERE vehicle_id = ? AND id = ?
+		UNION ALL SELECT id FROM expenses WHERE vehicle_id = ? AND id = ?)`, vehicleId, entryId, vehicleId, entryId).Scan(&count).Error
+	return count > 0, err
+}
+
+// MoveEntryAttachments keeps the files with a fillup or expense that changes vehicle.
+func MoveEntryAttachments(entryId, vehicleId string) error {
+	return DB.Model(&VehicleAttachment{}).Where("entry_id = ?", entryId).Update("vehicle_id", vehicleId).Error
+}
+
+// The files of a deleted fillup or expense stay on the vehicle.
+func detachEntry(tx *gorm.DB, entryId string) error {
+	return tx.Model(&VehicleAttachment{}).Where("entry_id = ?", entryId).Update("entry_id", "").Error
 }
 
 func DeleteAttachment(id string) error {
