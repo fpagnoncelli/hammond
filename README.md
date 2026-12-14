@@ -209,7 +209,7 @@ Hammond can log users in through any OpenID Connect provider (Keycloak, Authenti
 | OIDC_CLIENT_SECRET | Client secret (confidential client) | (empty) |
 | OIDC_PROVIDER_NAME | Shown on the login button ("Log in with …") | SSO |
 | OIDC_REDIRECT_URL | Callback URL. Set it when Hammond is behind a reverse proxy that does not send `X-Forwarded-Proto`/`X-Forwarded-Host`. | `<scheme>://<host>/api/auth/oidc/callback` |
-| OIDC_SCOPES | Extra scopes, space separated (`openid` is always added) | `profile email` |
+| OIDC_SCOPES | Scopes, space separated (`openid` is always added). Replaces the default, e.g. `profile email groups` | `profile email` |
 | OIDC_AUTO_REGISTER | Create a Hammond user (role USER) on first login when no user has that email | false |
 | OIDC_REQUIRE_VERIFIED_EMAIL | Only match or create users whose email is verified at the provider | true |
 | OIDC_DISABLE_PASSWORD_LOGIN | Hide the password form and reject password logins | false |
@@ -228,6 +228,14 @@ Name, email and password of a linked user belong to the provider:
 Claims missing from the ID token are read from the provider's userinfo endpoint.
 
 Users can be added without a password when they will log in through the provider. Hammond still runs its own first-run setup: create the admin there with the same email as your provider account.
+
+Tested with Keycloak, Authelia and Dex. With any provider:
+
+- create a confidential client with the authorization code flow, and the callback URL above as redirect URI;
+- `OIDC_ISSUER` must be exactly the `issuer` shown at `<issuer>/.well-known/openid-configuration`, final slash included;
+- ID tokens must be signed with an asymmetric key such as RS256 (in Authentik, select a signing key for the provider);
+- if the provider does not say whether emails are verified, set `OIDC_REQUIRE_VERIFIED_EMAIL=false`, but only if users cannot choose their own email there;
+- to use groups for `OIDC_ADMIN_ROLE`, many providers want `groups` among the scopes.
 
 #### Keycloak
 

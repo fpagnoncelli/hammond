@@ -134,7 +134,7 @@ type OIDCClaims struct {
 	Subject           string `json:"sub"`
 	Nonce             string `json:"nonce"`
 	Email             string `json:"email"`
-	EmailVerified     *bool  `json:"email_verified"`
+	EmailVerified     *bool  `json:"-"` // some providers send "true" as a string
 	Name              string `json:"name"`
 	PreferredUsername string `json:"preferred_username"`
 	Roles             any    `json:"-"` // value of OIDC_ROLE_CLAIM
@@ -146,6 +146,9 @@ func parseClaims(source interface{ Claims(v any) error }) (*OIDCClaims, error) {
 	var all map[string]any
 	if err := errors.Join(source.Claims(&claims), source.Claims(&all)); err != nil {
 		return nil, err
+	}
+	if verified, err := strconv.ParseBool(fmt.Sprint(all["email_verified"])); err == nil {
+		claims.EmailVerified = &verified
 	}
 	claims.Roles = claimAt(all, GetOIDCConfig().RoleClaim)
 	return &claims, nil
@@ -183,12 +186,19 @@ func (c *OIDCClaims) AddUserInfo(ctx context.Context, token *oauth2.Token) error
 	if err != nil {
 		return err
 	}
-	if p.UserInfoEndpoint() == "" || (c.Email != "" && (c.Roles != nil || GetOIDCConfig().AdminRole == "")) {
+	cfg := GetOIDCConfig()
+	needRoles := cfg.AdminRole != "" && c.Roles == nil
+	needEmail := c.Email == "" || (cfg.RequireVerifiedEmail && c.EmailVerified == nil)
+	if p.UserInfoEndpoint() == "" || (!needRoles && !needEmail) {
 		return nil
 	}
 	info, err := p.UserInfo(ctx, oauth2.StaticTokenSource(token))
 	if err != nil {
-		return err
+		if needRoles {
+			return err // do not take the admin role away because of a failed request
+		}
+		log.Printf("OIDC: userinfo not available: %v", err)
+		return nil
 	}
 	if info.Subject != c.Subject {
 		return errors.New("userinfo belongs to another subject")
@@ -197,7 +207,7 @@ func (c *OIDCClaims) AddUserInfo(ctx context.Context, token *oauth2.Token) error
 	if err != nil {
 		return err
 	}
-	if c.Email == "" {
+	if c.Email == "" || (c.EmailVerified == nil && strings.EqualFold(c.Email, extra.Email)) {
 		c.Email, c.EmailVerified = extra.Email, extra.EmailVerified
 	}
 	if c.Name == "" {
