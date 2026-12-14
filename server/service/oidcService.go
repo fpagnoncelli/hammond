@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -31,6 +32,8 @@ type OIDCConfig struct {
 	AutoRegister         bool
 	RequireVerifiedEmail bool
 	PasswordLogin        bool
+	RoleClaim            string // a path such as "realm_access.roles"
+	AdminRole            string // empty: roles are managed in Hammond
 }
 
 func (c OIDCConfig) Enabled() bool {
@@ -55,6 +58,11 @@ func loadOIDCConfig() OIDCConfig {
 		AutoRegister:         envBool("OIDC_AUTO_REGISTER", false),
 		RequireVerifiedEmail: envBool("OIDC_REQUIRE_VERIFIED_EMAIL", true),
 		PasswordLogin:        true,
+		RoleClaim:            strings.TrimSpace(os.Getenv("OIDC_ROLE_CLAIM")),
+		AdminRole:            strings.TrimSpace(os.Getenv("OIDC_ADMIN_ROLE")),
+	}
+	if cfg.RoleClaim == "" {
+		cfg.RoleClaim = "groups"
 	}
 	if cfg.ProviderName == "" {
 		cfg.ProviderName = "SSO"
@@ -129,6 +137,79 @@ type OIDCClaims struct {
 	EmailVerified     *bool  `json:"email_verified"`
 	Name              string `json:"name"`
 	PreferredUsername string `json:"preferred_username"`
+	Roles             any    `json:"-"` // value of OIDC_ROLE_CLAIM
+}
+
+// parseClaims reads the claims of an ID token or of the userinfo endpoint.
+func parseClaims(source interface{ Claims(v any) error }) (*OIDCClaims, error) {
+	var claims OIDCClaims
+	var all map[string]any
+	if err := errors.Join(source.Claims(&claims), source.Claims(&all)); err != nil {
+		return nil, err
+	}
+	claims.Roles = claimAt(all, GetOIDCConfig().RoleClaim)
+	return &claims, nil
+}
+
+// claimAt follows a dotted path; names may contain dots themselves.
+func claimAt(claims map[string]any, path string) any {
+	if value, ok := claims[path]; ok {
+		return value
+	}
+	for i, char := range path {
+		if inner, ok := claims[path[:i]].(map[string]any); ok && char == '.' {
+			if value := claimAt(inner, path[i+1:]); value != nil {
+				return value
+			}
+		}
+	}
+	return nil
+}
+
+func (c *OIDCClaims) role() db.Role {
+	roles, ok := c.Roles.([]any)
+	if !ok {
+		roles = []any{c.Roles}
+	}
+	if slices.Contains(roles, any(GetOIDCConfig().AdminRole)) {
+		return db.ADMIN
+	}
+	return db.USER
+}
+
+// AddUserInfo completes the claims of providers that keep the ID token small.
+func (c *OIDCClaims) AddUserInfo(ctx context.Context, token *oauth2.Token) error {
+	p, err := provider(ctx)
+	if err != nil {
+		return err
+	}
+	if p.UserInfoEndpoint() == "" || (c.Email != "" && (c.Roles != nil || GetOIDCConfig().AdminRole == "")) {
+		return nil
+	}
+	info, err := p.UserInfo(ctx, oauth2.StaticTokenSource(token))
+	if err != nil {
+		return err
+	}
+	if info.Subject != c.Subject {
+		return errors.New("userinfo belongs to another subject")
+	}
+	extra, err := parseClaims(info)
+	if err != nil {
+		return err
+	}
+	if c.Email == "" {
+		c.Email, c.EmailVerified = extra.Email, extra.EmailVerified
+	}
+	if c.Name == "" {
+		c.Name = extra.Name
+	}
+	if c.PreferredUsername == "" {
+		c.PreferredUsername = extra.PreferredUsername
+	}
+	if c.Roles == nil {
+		c.Roles = extra.Roles
+	}
+	return nil
 }
 
 // VerifyIDToken checks signature, issuer, audience, expiry and nonce.
@@ -141,14 +222,14 @@ func VerifyIDToken(ctx context.Context, rawIDToken, nonce string) (*OIDCClaims, 
 	if err != nil {
 		return nil, err
 	}
-	var claims OIDCClaims
-	if err := idToken.Claims(&claims); err != nil {
+	claims, err := parseClaims(idToken)
+	if err != nil {
 		return nil, err
 	}
 	if nonce == "" || claims.Nonce != nonce {
 		return nil, errors.New("nonce mismatch")
 	}
-	return &claims, nil
+	return claims, nil
 }
 
 // Errors that map to the oidcError keys the UI understands.
@@ -158,21 +239,21 @@ var (
 	ErrOIDCEmailNotVerified = errors.New("email_not_verified")
 )
 
-// managedBy returns the provider name for users linked to the configured
-// provider. They become local users again when OIDC is turned off.
-func managedBy(user *db.User) string {
+// setManaged marks users linked to the configured provider. They become
+// local users again when OIDC is turned off.
+func setManaged(user *db.User) {
 	cfg := GetOIDCConfig()
-	if !cfg.Enabled() || user.OidcSubject == "" || user.OidcIssuer != cfg.Issuer {
-		return ""
+	if cfg.Enabled() && user.OidcSubject != "" && user.OidcIssuer == cfg.Issuer {
+		user.ManagedBy = cfg.ProviderName
+		user.ManagedRole = cfg.AdminRole != ""
 	}
-	return cfg.ProviderName
 }
 
 func (c *OIDCClaims) emailTrusted() bool {
 	return !GetOIDCConfig().RequireVerifiedEmail || (c.EmailVerified != nil && *c.EmailVerified)
 }
 
-// syncOIDCUser copies name and email from the provider.
+// syncOIDCUser copies name, email and, with OIDC_ADMIN_ROLE, role from the provider.
 func syncOIDCUser(user *db.User, claims *OIDCClaims) error {
 	if claims.Name != "" {
 		user.Name = claims.Name
@@ -186,7 +267,18 @@ func syncOIDCUser(user *db.User, claims *OIDCClaims) error {
 			user.Email = email
 		}
 	}
-	return db.DB.Model(user).Select("name", "email", "oidc_issuer", "oidc_subject").Updates(user).Error
+	if GetOIDCConfig().AdminRole != "" && user.Role != claims.role() {
+		admins, err := db.CountOtherAdmins(user.ID)
+		if err != nil {
+			return err
+		}
+		if user.Role == db.ADMIN && admins == 0 {
+			log.Printf("OIDC: user %s has no admin role at the provider, but stays admin: there is no other", user.ID)
+		} else {
+			user.Role = claims.role()
+		}
+	}
+	return db.DB.Model(user).Select("name", "email", "role", "oidc_issuer", "oidc_subject").Updates(user).Error
 }
 
 // UnlinkOIDCUser makes the user local; the next login links it again by email.
@@ -201,8 +293,8 @@ func UnlinkOIDCUser(id string) error {
 //
 // A user already linked to this issuer+subject is returned. Otherwise the
 // user with the same (verified) email is linked, unless it is already
-// linked to a different identity of this issuer. Name and email follow the
-// provider at each login. If nobody matches, a USER is created
+// linked to a different identity of this issuer. Name, email and role follow the
+// provider at each login. If nobody matches, a user is created
 // when OIDC_AUTO_REGISTER is on.
 func FindOrCreateOIDCUser(claims *OIDCClaims) (*db.User, error) {
 	cfg := GetOIDCConfig()
@@ -265,6 +357,9 @@ func FindOrCreateOIDCUser(claims *OIDCClaims) (*db.User, error) {
 		DateFormat:   "MM/dd/yyyy",
 		OidcIssuer:   claims.Issuer,
 		OidcSubject:  claims.Subject,
+	}
+	if cfg.AdminRole != "" {
+		user.Role = claims.role()
 	}
 	// The account still needs a password hash; nobody knows this one.
 	if err := user.SetPassword(RandomToken(32)); err != nil {

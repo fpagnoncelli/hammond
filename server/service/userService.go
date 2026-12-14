@@ -42,20 +42,20 @@ func GetUserById(id string) (*db.User, error) {
 	tx := db.DB.Preload("Vehicles").First(&myUserModel, map[string]string{
 		"ID": id,
 	})
-	myUserModel.ManagedBy = managedBy(&myUserModel)
+	setManaged(&myUserModel)
 	return &myUserModel, tx.Error
 }
 
 func GetUserByEmail(email string) (*db.User, error) {
 	user, err := db.FindOneUser(&db.User{Email: email})
-	user.ManagedBy = managedBy(&user)
+	setManaged(&user)
 	return &user, err
 }
 
 func GetAllUsers() (*[]db.User, error) {
 	users, err := db.GetAllUsers()
 	for i := range *users {
-		(*users)[i].ManagedBy = managedBy(&(*users)[i])
+		setManaged(&(*users)[i])
 	}
 	return users, err
 }
@@ -86,7 +86,11 @@ func UpdateUser(id string, model models.UpdateUserRequest) error {
 		return err
 	}
 	email := strings.ToLower(model.Email)
-	if managedBy(user) != "" && (model.Name != user.Name || email != user.Email || model.Password != "") {
+	setManaged(user)
+	if user.ManagedRole && *model.Role != user.Role {
+		return ErrManagedUser
+	}
+	if user.ManagedBy != "" && (model.Name != user.Name || email != user.Email || model.Password != "") {
 		return ErrManagedUser
 	}
 	if other, err := db.FindOneUser(&db.User{Email: email}); err == nil && other.ID != id {

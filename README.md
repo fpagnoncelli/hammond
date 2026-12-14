@@ -213,6 +213,8 @@ Hammond can log users in through any OpenID Connect provider (Keycloak, Authenti
 | OIDC_AUTO_REGISTER | Create a Hammond user (role USER) on first login when no user has that email | false |
 | OIDC_REQUIRE_VERIFIED_EMAIL | Only match or create users whose email is verified at the provider | true |
 | OIDC_DISABLE_PASSWORD_LOGIN | Hide the password form and reject password logins | false |
+| OIDC_ADMIN_ROLE | Role or group that makes a user admin; linked users without it become normal users | (empty: roles are set in Hammond) |
+| OIDC_ROLE_CLAIM | Claim with the roles or groups, a name or a path such as `resource_access.hammond.roles` | `groups` |
 
 How users are matched: the first time someone logs in, Hammond looks for a user with the same email and links it to the provider account (`iss` + `sub`). From then on that link is used, so changing the email at the provider does not lock anyone out, and a different provider account with the same email cannot take the user over.
 
@@ -220,7 +222,10 @@ Name, email and password of a linked user belong to the provider:
 
 - name and email are copied at each login and cannot be edited in Hammond;
 - the Hammond password no longer works. If the provider is unavailable, unset `OIDC_ISSUER` and restart to log in with the old passwords;
-- role, disabling and deletion stay in Hammond. An admin can unlink a user from **Users → Edit**.
+- with `OIDC_ADMIN_ROLE`, the role is updated at each login too. The last admin keeps the role, so a wrong value does not lock you out;
+- disabling and deletion stay in Hammond. An admin can unlink a user from **Users → Edit**.
+
+Claims missing from the ID token are read from the provider's userinfo endpoint.
 
 Users can be added without a password when they will log in through the provider. Hammond still runs its own first-run setup: create the admin there with the same email as your provider account.
 
@@ -230,6 +235,12 @@ Users can be added without a password when they will log in through the provider
 2. **Valid redirect URIs**: `https://hammond.example.com/api/auth/oidc/callback`. **Web origins**: `https://hammond.example.com`.
 3. Copy the secret from the **Credentials** tab.
 4. Make sure your users have **Email verified** on (or set `OIDC_REQUIRE_VERIFIED_EMAIL=false` if you trust every email in the realm).
+
+To manage roles in Keycloak (optional):
+
+1. In the client, **Roles → Create role**, e.g. `admin`, and assign it to the admins.
+2. **Client scopes → hammond-dedicated → Add mapper → By configuration → User Client Role**: client ID `hammond`, token claim name `roles`, **Multivalued** and **Add to ID token** on.
+3. Set `OIDC_ADMIN_ROLE=admin` and `OIDC_ROLE_CLAIM=roles`.
 
 ```yaml
     environment:

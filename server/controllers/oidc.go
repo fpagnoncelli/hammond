@@ -179,6 +179,11 @@ func oidcCallback(c *gin.Context) {
 		return
 	}
 
+	if err := claims.AddUserInfo(ctx, tok); err != nil {
+		oidcFail(c, "failed", err)
+		return
+	}
+
 	user, err := service.FindOrCreateOIDCUser(claims)
 	switch {
 	case errors.Is(err, service.ErrOIDCNotRegistered):

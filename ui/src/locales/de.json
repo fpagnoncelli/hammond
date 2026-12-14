@@ -252,6 +252,7 @@
     "userupdated": "Benutzer gespeichert",
     "keeppassword": "Leer lassen, um das aktuelle zu behalten",
     "managedby": "Name, E-Mail und Passwort werden von {provider} verwaltet.",
+    "managedbyrole": "Name, E-Mail, Passwort und Rolle werden von {provider} verwaltet.",
     "unlink": "Von {provider} trennen",
     "unlinkconfirm": "{name} braucht dann ein Hammond-Passwort zum Anmelden. Eine Anmeldung mit {provider} verknüpft das Konto wieder.",
     "userunlinked": "Benutzer getrennt",

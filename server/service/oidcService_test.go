@@ -1,6 +1,7 @@
 package service
 
 import (
+	"encoding/json"
 	"errors"
 	"testing"
 
@@ -205,5 +206,71 @@ func TestCreateUserWithoutPassword(t *testing.T) {
 	withConfig(t, OIDCConfig{Issuer: "https://idp", ClientID: "c"})
 	if err := CreateUser(request, db.USER); err != nil {
 		t.Errorf("with OIDC: %v", err)
+	}
+}
+
+func TestOIDCClaimAt(t *testing.T) {
+	var claims map[string]any
+	json.Unmarshal([]byte(`{
+		"groups": ["a"], "role": "a", "https://example.test/roles": ["a"],
+		"resource_access": {"my.app": {"roles": ["a"]}}
+	}`), &claims)
+	withConfig(t, OIDCConfig{AdminRole: "a"})
+	for path, want := range map[string]db.Role{
+		"groups":                       db.ADMIN,
+		"role":                         db.ADMIN,
+		"https://example.test/roles":   db.ADMIN,
+		"resource_access.my.app.roles": db.ADMIN,
+		"resource_access.other.roles":  db.USER,
+		"groups.a":                     db.USER,
+		"missing":                      db.USER,
+	} {
+		c := OIDCClaims{Roles: claimAt(claims, path)}
+		if c.role() != want {
+			t.Errorf("%s: %v", path, c.Roles)
+		}
+	}
+}
+
+func TestOIDCRole(t *testing.T) {
+	setupDB(t)
+	withConfig(t, OIDCConfig{Issuer: "https://idp", ClientID: "c", AutoRegister: true, AdminRole: "boss"})
+	login := func(subject string, roles ...any) *db.User {
+		t.Helper()
+		u, err := FindOrCreateOIDCUser(&OIDCClaims{Issuer: "https://idp", Subject: subject, Email: subject + "@example.test", Roles: roles})
+		if err != nil {
+			t.Fatal(err)
+		}
+		u, err = GetUserById(u.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return u
+	}
+	for _, step := range []struct {
+		subject string
+		role    any
+		want    db.Role
+	}{
+		{"anna", "boss", db.ADMIN},
+		{"bob", "staff", db.USER},
+		{"anna", "staff", db.ADMIN}, // the only admin
+		{"bob", "boss", db.ADMIN},
+		{"anna", "staff", db.USER},
+	} {
+		if u := login(step.subject, step.role); u.Role != step.want || !u.ManagedRole {
+			t.Errorf("%+v: role %v, managed %v", step, u.Role, u.ManagedRole)
+		}
+	}
+
+	anna, admin := login("anna"), db.ADMIN
+	if err := UpdateUser(anna.ID, models.UpdateUserRequest{Name: anna.Name, Email: anna.Email, Role: &admin}); !errors.Is(err, ErrManagedUser) {
+		t.Errorf("role changed in Hammond: %v", err)
+	}
+
+	// Without OIDC_ADMIN_ROLE the role is left alone.
+	withConfig(t, OIDCConfig{Issuer: "https://idp", ClientID: "c"})
+	if u := login("bob"); u.Role != db.ADMIN || u.ManagedRole {
+		t.Errorf("role %v, managed %v", u.Role, u.ManagedRole)
 	}
 }

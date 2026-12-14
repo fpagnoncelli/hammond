@@ -252,6 +252,7 @@
     "userupdated": "Uporabnik shranjen",
     "keeppassword": "Pustite prazno, da ohranite trenutno",
     "managedby": "Ime, e-pošto in geslo upravlja {provider}.",
+    "managedbyrole": "Ime, e-pošto, geslo in vlogo upravlja {provider}.",
     "unlink": "Prekini povezavo: {provider}",
     "unlinkconfirm": "{name} bo za prijavo potreboval/-a geslo za Hammond. Prijava prek {provider} račun znova poveže.",
     "userunlinked": "Povezava uporabnika prekinjena",
