@@ -251,6 +251,11 @@
     "userdeleted": "Utente eliminato",
     "userupdated": "Utente salvato",
     "keeppassword": "Lascia vuoto per mantenere quella attuale",
+    "managedby": "Nome, email e password sono gestiti da {provider}.",
+    "unlink": "Scollega da {provider}",
+    "unlinkconfirm": "{name} avrà bisogno di una password di Hammond per accedere. Accedendo con {provider} l'account si collega di nuovo.",
+    "userunlinked": "Utente scollegato",
+    "ssopassword": "Lascia vuoto se l'utente accede con {provider}",
     "separatetanks": "Ogni sottotipo di carburante ha il suo serbatoio",
     "separatetankshint": "Per benzina e GPL, o ibride plug-in: il consumo viene calcolato per ogni sottotipo. Lascialo spento se i sottotipi usano lo stesso serbatoio, come 95 e 98 ottani.",
     "vehiclenoteshint": "Misura gomme, tipo di olio...",
@@ -371,6 +376,9 @@
         "another_user_already_has_this_email": "Un altro utente ha già questa email.",
         "this_user_still_owns_vehicles": "Questo utente possiede ancora dei veicoli: prima trasferiscili o eliminali.",
         "not_a_valid_hammond_backup": "Questo file non è un backup valido di Hammond.",
-        "cannot_write_in_the_backup_folder": "Hammond non può scrivere nella cartella dei backup."
+        "cannot_write_in_the_backup_folder": "Hammond non può scrivere nella cartella dei backup.",
+        "a_password_is_required": "Serve una password.",
+        "this_user_logs_in_with_single_sign_on": "Questo utente accede con il single sign-on.",
+        "this_user_is_managed_by_the_identity_provider": "Nome, email e password di questo utente sono gestiti dal provider di accesso."
     }
 }

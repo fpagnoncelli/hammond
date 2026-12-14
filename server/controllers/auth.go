@@ -87,7 +87,7 @@ func userLogin(c *gin.Context) {
 		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("password login is disabled")))
 		return
 	}
-	user, err := db.FindOneUser(&db.User{Email: strings.ToLower(loginRequest.Email)})
+	user, err := service.GetUserByEmail(strings.ToLower(loginRequest.Email))
 
 	if err != nil {
 		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("wrong email or password")))
@@ -101,6 +101,10 @@ func userLogin(c *gin.Context) {
 
 	if user.IsDisabled {
 		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("this user is disabled")))
+		return
+	}
+	if user.ManagedBy != "" {
+		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("this user logs in with single sign-on")))
 		return
 	}
 	UpdateContextUserModel(c, user.ID)
@@ -172,6 +176,11 @@ func changePassword(c *gin.Context) {
 
 	if err != nil {
 		c.JSON(http.StatusForbidden, common.NewError("changePassword", errors.New("wrong email or password")))
+		return
+	}
+
+	if user.ManagedBy != "" {
+		c.JSON(http.StatusForbidden, common.NewError("changePassword", service.ErrManagedUser))
 		return
 	}
 

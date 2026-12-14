@@ -251,6 +251,11 @@
     "userdeleted": "User deleted",
     "userupdated": "User saved",
     "keeppassword": "Leave empty to keep the current one",
+    "managedby": "Name, email and password are managed by {provider}.",
+    "unlink": "Unlink from {provider}",
+    "unlinkconfirm": "{name} will need a Hammond password to log in. Logging in with {provider} links the account again.",
+    "userunlinked": "User unlinked",
+    "ssopassword": "Leave empty if the user logs in with {provider}",
     "separatetanks": "Each fuel subtype has its own tank",
     "separatetankshint": "For petrol and LPG, or plug-in hybrids: consumption is calculated for each subtype. Leave it off if subtypes share a tank, such as 95 and 98 octane.",
     "vehiclenoteshint": "Tyre size, oil type...",
@@ -371,6 +376,9 @@
         "another_user_already_has_this_email": "Another user already has this email.",
         "this_user_still_owns_vehicles": "This user still owns vehicles: transfer or delete them first.",
         "not_a_valid_hammond_backup": "This file is not a valid Hammond backup.",
-        "cannot_write_in_the_backup_folder": "Hammond cannot write in the backup folder."
+        "cannot_write_in_the_backup_folder": "Hammond cannot write in the backup folder.",
+        "a_password_is_required": "A password is required.",
+        "this_user_logs_in_with_single_sign_on": "This user logs in with single sign-on.",
+        "this_user_is_managed_by_the_identity_provider": "Name, email and password of this user are managed by the identity provider."
     }
 }

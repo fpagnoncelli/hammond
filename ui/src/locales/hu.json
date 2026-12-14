@@ -251,6 +251,11 @@
     "userdeleted": "Felhasználó törölve",
     "userupdated": "Felhasználó mentve",
     "keeppassword": "Hagyja üresen a jelenlegi megtartásához",
+    "managedby": "A nevet, az e-mail-címet és a jelszót a(z) {provider} kezeli.",
+    "unlink": "Leválasztás: {provider}",
+    "unlinkconfirm": "{name} ezután Hammond-jelszóval tud bejelentkezni. A(z) {provider} használatával történő bejelentkezés újra összekapcsolja a fiókot.",
+    "userunlinked": "Felhasználó leválasztva",
+    "ssopassword": "Hagyja üresen, ha a felhasználó ezzel jelentkezik be: {provider}",
     "separatetanks": "Minden üzemanyag altípusnak saját tankja van",
     "separatetankshint": "Benzinhez és LPG-hez, vagy plug-in hibridekhez: a fogyasztás altípusonként számolódik. Hagyja kikapcsolva, ha az altípusok egy tankon osztoznak, mint a 95-ös és a 98-as benzin.",
     "vehiclenoteshint": "Gumiméret, olajtípus...",
@@ -371,6 +376,9 @@
         "another_user_already_has_this_email": "Egy másik felhasználó már használja ezt az email címet.",
         "this_user_still_owns_vehicles": "Ennek a felhasználónak még vannak járművei: először ruházza át vagy törölje őket.",
         "not_a_valid_hammond_backup": "Ez a fájl nem érvényes Hammond biztonsági mentés.",
-        "cannot_write_in_the_backup_folder": "A Hammond nem tud írni a biztonsági mentések mappájába."
+        "cannot_write_in_the_backup_folder": "A Hammond nem tud írni a biztonsági mentések mappájába.",
+        "a_password_is_required": "Jelszó megadása kötelező.",
+        "this_user_logs_in_with_single_sign_on": "Ez a felhasználó egyszeri bejelentkezést (SSO) használ.",
+        "this_user_is_managed_by_the_identity_provider": "A felhasználó nevét, e-mail-címét és jelszavát az identitásszolgáltató kezeli."
     }
 }

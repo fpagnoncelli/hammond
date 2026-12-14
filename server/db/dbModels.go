@@ -23,6 +23,8 @@ type User struct {
 	// Set the first time the user logs in through OIDC; later logins match on these.
 	OidcIssuer  string `json:"-"`
 	OidcSubject string `json:"-" gorm:"index"`
+	// Name of the identity provider that manages this user, empty for local users.
+	ManagedBy string `json:"managedBy" gorm:"-"`
 }
 
 func (b *User) MarshalJSON() ([]byte, error) {
