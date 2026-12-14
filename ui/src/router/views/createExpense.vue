@@ -171,13 +171,21 @@ export default {
         <p class="control">
           <span class="button is-static">{{ me.currency }}</span>
         </p>
-        <o-input v-model.number="expenseModel.amount" type="number" min="0" expanded step=".001" required></o-input>
+        <o-input
+          v-model.number="expenseModel.amount"
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step=".001"
+          expanded
+          required
+        ></o-input>
       </o-field>
       <o-field :label="$t('odometer')" addons>
         <p class="control">
           <span class="button is-static">{{ $t('unit.short.' + me.distanceUnitDetail.key) }}</span>
         </p>
-        <o-input v-model.number="expenseModel.odoReading" type="number" min="0" expanded required></o-input>
+        <o-input v-model.number="expenseModel.odoReading" type="number" inputmode="numeric" min="0" expanded required></o-input>
       </o-field>
 
       <o-field>

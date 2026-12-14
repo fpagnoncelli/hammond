@@ -6,9 +6,12 @@ import { useVehiclesStore } from '@state/vehicles'
 import LoadingView from '@views/_loading.vue'
 import TimeoutView from '@views/_timeout.vue'
 import NotFoundView from '@views/_404.vue'
+import UnreachableView from '@views/_unreachable.vue'
 import { clearReload } from '@utils/reload-guard'
 
 const notFound = { name: '404', query: { resource: 'User' } }
+// Where to go when a page's data cannot be loaded.
+const loadError = (error) => ({ name: error.response?.status < 500 ? '404' : 'unreachable' })
 const currentUserProps = () => ({ user: useAuthStore().currentUser || {} })
 
 // The auth store, once it knows whether the server has been set up. On the
@@ -32,7 +35,7 @@ async function loadVehicle(routeTo, extra) {
       await extra(vehicles, routeTo)
     }
   } catch (e) {
-    return notFound
+    return loadError(e)
   }
 }
 
@@ -49,7 +52,7 @@ export default [
           await useUsersStore().fetchMe()
         } catch (ex) {
           console.log(ex)
-          return notFound
+          return loadError(ex)
         }
       },
     },
@@ -323,6 +326,11 @@ export default [
     component: NotFoundView,
     // `resource` tells the 404 page what wasn't found.
     props: (route) => ({ resource: route.query.resource || '' }),
+  },
+  {
+    path: '/unreachable',
+    name: 'unreachable',
+    component: UnreachableView,
   },
   // Redirect any unmatched routes to the 404 page.
   {

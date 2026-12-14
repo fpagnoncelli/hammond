@@ -33,10 +33,6 @@ export default {
       type: Boolean,
       default: false,
     },
-    autofocus: {
-      type: Boolean,
-      default: false,
-    },
   },
   emits: ['update:modelValue', 'select'],
   data() {
@@ -113,7 +109,6 @@ export default {
         :placeholder="placeholder"
         :required="required"
         :clearable="clearable"
-        :autofocus="autofocus"
         autocomplete="off"
         expanded
         @update:model-value="onInput"

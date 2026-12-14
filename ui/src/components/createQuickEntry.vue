@@ -18,7 +18,7 @@ export default {
       if (this.file != null) {
         return ''
       }
-      return this.isMobile ? 'Upload/Click Photo' : this.$t('uploadphoto')
+      return this.$t('uploadphoto')
     },
   },
   methods: {
