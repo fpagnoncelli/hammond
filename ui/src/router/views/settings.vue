@@ -146,7 +146,8 @@ export default {
         </form>
       </div>
       <div class="column">
-        <form class="box" @submit.prevent="changePassword">
+        <div v-if="me.managedBy" class="box">{{ $t('managedby', { provider: me.managedBy }) }}</div>
+        <form v-else class="box" @submit.prevent="changePassword">
           <h1 class="subtitle">{{ $t('changepassword') }}</h1>
           <o-field :label="$t('oldpassword')">
             <o-input v-model="changePassModel.old" required password-reveal type="password"></o-input>

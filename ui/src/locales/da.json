@@ -251,6 +251,11 @@
     "userdeleted": "Brugeren er slettet",
     "userupdated": "Brugeren er gemt",
     "keeppassword": "Lad feltet være tomt for at beholde den nuværende",
+    "managedby": "Navn, e-mail og adgangskode administreres af {provider}.",
+    "unlink": "Fjern tilknytning til {provider}",
+    "unlinkconfirm": "{name} skal bruge en Hammond-adgangskode for at logge ind. Et login med {provider} tilknytter kontoen igen.",
+    "userunlinked": "Tilknytningen er fjernet",
+    "ssopassword": "Lad feltet stå tomt, hvis brugeren logger ind med {provider}",
     "separatetanks": "Hver brændstoftype har sin egen tank",
     "separatetankshint": "Til benzin og LPG eller plug-in-hybrider: forbruget beregnes for hver type. Lad det være slået fra, hvis typerne deler tank, f.eks. oktan 95 og 98.",
     "vehiclenoteshint": "Dækstørrelse, olietype...",
@@ -371,6 +376,9 @@
         "another_user_already_has_this_email": "En anden bruger har allerede denne email.",
         "this_user_still_owns_vehicles": "Denne bruger ejer stadig køretøjer: overfør eller slet dem først.",
         "not_a_valid_hammond_backup": "Filen er ikke en gyldig Hammond-sikkerhedskopi.",
-        "cannot_write_in_the_backup_folder": "Hammond kan ikke skrive i mappen til sikkerhedskopier."
+        "cannot_write_in_the_backup_folder": "Hammond kan ikke skrive i mappen til sikkerhedskopier.",
+        "a_password_is_required": "Der kræves en adgangskode.",
+        "this_user_logs_in_with_single_sign_on": "Denne bruger logger ind med single sign-on.",
+        "this_user_is_managed_by_the_identity_provider": "Navn, e-mail og adgangskode for denne bruger administreres af identitetsudbyderen."
     }
 }

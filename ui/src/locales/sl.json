@@ -251,6 +251,11 @@
     "userdeleted": "Uporabnik izbrisan",
     "userupdated": "Uporabnik shranjen",
     "keeppassword": "Pustite prazno, da ohranite trenutno",
+    "managedby": "Ime, e-pošto in geslo upravlja {provider}.",
+    "unlink": "Prekini povezavo: {provider}",
+    "unlinkconfirm": "{name} bo za prijavo potreboval/-a geslo za Hammond. Prijava prek {provider} račun znova poveže.",
+    "userunlinked": "Povezava uporabnika prekinjena",
+    "ssopassword": "Pustite prazno, če se uporabnik prijavlja prek {provider}",
     "separatetanks": "Vsaka podvrsta goriva ima svoj rezervoar",
     "separatetankshint": "Za bencin in LPG ali priključne hibride: poraba se računa za vsako podvrsto posebej. Pustite izklopljeno, če si podvrste delijo rezervoar, na primer 95 in 98 oktanov.",
     "vehiclenoteshint": "Velikost pnevmatik, vrsta olja...",
@@ -371,6 +376,9 @@
         "another_user_already_has_this_email": "Drug uporabnik že ima ta email.",
         "this_user_still_owns_vehicles": "Ta uporabnik je še vedno lastnik vozil: najprej jih prenesite ali izbrišite.",
         "not_a_valid_hammond_backup": "Ta datoteka ni veljavna varnostna kopija Hammonda.",
-        "cannot_write_in_the_backup_folder": "Hammond ne more pisati v mapo varnostnih kopij."
+        "cannot_write_in_the_backup_folder": "Hammond ne more pisati v mapo varnostnih kopij.",
+        "a_password_is_required": "Geslo je obvezno.",
+        "this_user_logs_in_with_single_sign_on": "Ta uporabnik se prijavlja z enotno prijavo.",
+        "this_user_is_managed_by_the_identity_provider": "Ime, e-pošto in geslo tega uporabnika upravlja ponudnik identitete."
     }
 }

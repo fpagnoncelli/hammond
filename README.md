@@ -214,7 +214,15 @@ Hammond can log users in through any OpenID Connect provider (Keycloak, Authenti
 | OIDC_REQUIRE_VERIFIED_EMAIL | Only match or create users whose email is verified at the provider | true |
 | OIDC_DISABLE_PASSWORD_LOGIN | Hide the password form and reject password logins | false |
 
-How users are matched: the first time someone logs in, Hammond looks for a user with the same email and links it to the provider account (`iss` + `sub`). From then on that link is used, so changing the email at the provider does not lock anyone out, and a different provider account with the same email cannot take the user over. Hammond still runs its own first-run setup: create the admin there with the same email as your provider account.
+How users are matched: the first time someone logs in, Hammond looks for a user with the same email and links it to the provider account (`iss` + `sub`). From then on that link is used, so changing the email at the provider does not lock anyone out, and a different provider account with the same email cannot take the user over.
+
+Name, email and password of a linked user belong to the provider:
+
+- name and email are copied at each login and cannot be edited in Hammond;
+- the Hammond password no longer works. If the provider is unavailable, unset `OIDC_ISSUER` and restart to log in with the old passwords;
+- role, disabling and deletion stay in Hammond. An admin can unlink a user from **Users → Edit**.
+
+Users can be added without a password when they will log in through the provider. Hammond still runs its own first-run setup: create the admin there with the same email as your provider account.
 
 #### Keycloak
 

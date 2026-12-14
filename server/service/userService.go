@@ -22,7 +22,16 @@ func CreateUser(userModel *models.RegisterRequest, role db.Role) error {
 	if _, err := db.FindOneUser(&db.User{Email: toCreate.Email}); err == nil {
 		return ErrEmailTaken
 	}
-	toCreate.SetPassword(userModel.Password)
+	password := userModel.Password
+	if password == "" {
+		if !GetOIDCConfig().Enabled() {
+			return ErrPasswordRequired
+		}
+		password = RandomToken(32) // the user will log in through the provider
+	}
+	if err := toCreate.SetPassword(password); err != nil {
+		return err
+	}
 
 	return db.CreateUser(&toCreate)
 
@@ -33,11 +42,22 @@ func GetUserById(id string) (*db.User, error) {
 	tx := db.DB.Preload("Vehicles").First(&myUserModel, map[string]string{
 		"ID": id,
 	})
+	myUserModel.ManagedBy = managedBy(&myUserModel)
 	return &myUserModel, tx.Error
 }
 
+func GetUserByEmail(email string) (*db.User, error) {
+	user, err := db.FindOneUser(&db.User{Email: email})
+	user.ManagedBy = managedBy(&user)
+	return &user, err
+}
+
 func GetAllUsers() (*[]db.User, error) {
-	return db.GetAllUsers()
+	users, err := db.GetAllUsers()
+	for i := range *users {
+		(*users)[i].ManagedBy = managedBy(&(*users)[i])
+	}
+	return users, err
 }
 
 func UpdatePassword(id, password string) (bool, error) {
@@ -54,8 +74,10 @@ func UpdatePassword(id, password string) (bool, error) {
 }
 
 var (
-	ErrEmailTaken   = errors.New("another user already has this email")
-	ErrOwnsVehicles = errors.New("this user still owns vehicles: transfer or delete them first")
+	ErrEmailTaken       = errors.New("another user already has this email")
+	ErrPasswordRequired = errors.New("a password is required")
+	ErrManagedUser      = errors.New("this user is managed by the identity provider")
+	ErrOwnsVehicles     = errors.New("this user still owns vehicles: transfer or delete them first")
 )
 
 func UpdateUser(id string, model models.UpdateUserRequest) error {
@@ -64,6 +86,9 @@ func UpdateUser(id string, model models.UpdateUserRequest) error {
 		return err
 	}
 	email := strings.ToLower(model.Email)
+	if managedBy(user) != "" && (model.Name != user.Name || email != user.Email || model.Password != "") {
+		return ErrManagedUser
+	}
 	if other, err := db.FindOneUser(&db.User{Email: email}); err == nil && other.ID != id {
 		return ErrEmailTaken
 	}

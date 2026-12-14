@@ -32,7 +32,7 @@ type LoginRequest struct {
 type RegisterRequest struct {
 	Name         string           `form:"name" json:"name"`
 	Email        string           `form:"email" json:"email" binding:"required,email"`
-	Password     string           `form:"password" json:"password" binding:"required,min=8,max=255"`
+	Password     string           `form:"password" json:"password" binding:"omitempty,min=8,max=255"`
 	Currency     string           `json:"currency" form:"currency" query:"currency"`
 	DistanceUnit *db.DistanceUnit `json:"distanceUnit" form:"distanceUnit" query:"distanceUnit" `
 	Role         *db.Role         `json:"role" form:"role" query:"role" `

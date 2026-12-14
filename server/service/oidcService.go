@@ -158,11 +158,51 @@ var (
 	ErrOIDCEmailNotVerified = errors.New("email_not_verified")
 )
 
+// managedBy returns the provider name for users linked to the configured
+// provider. They become local users again when OIDC is turned off.
+func managedBy(user *db.User) string {
+	cfg := GetOIDCConfig()
+	if !cfg.Enabled() || user.OidcSubject == "" || user.OidcIssuer != cfg.Issuer {
+		return ""
+	}
+	return cfg.ProviderName
+}
+
+func (c *OIDCClaims) emailTrusted() bool {
+	return !GetOIDCConfig().RequireVerifiedEmail || (c.EmailVerified != nil && *c.EmailVerified)
+}
+
+// syncOIDCUser copies name and email from the provider.
+func syncOIDCUser(user *db.User, claims *OIDCClaims) error {
+	if claims.Name != "" {
+		user.Name = claims.Name
+	}
+	if email := strings.ToLower(strings.TrimSpace(claims.Email)); email != "" && email != user.Email && claims.emailTrusted() {
+		if _, err := db.FindOneUser(&db.User{Email: email}); err == nil {
+			log.Printf("OIDC: user %s keeps the old email, the new one belongs to another user", user.ID)
+		} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+			return err
+		} else {
+			user.Email = email
+		}
+	}
+	return db.DB.Model(user).Select("name", "email", "oidc_issuer", "oidc_subject").Updates(user).Error
+}
+
+// UnlinkOIDCUser makes the user local; the next login links it again by email.
+func UnlinkOIDCUser(id string) error {
+	if _, err := db.GetUserById(id); err != nil {
+		return err
+	}
+	return db.DB.Model(&db.User{}).Where("id = ?", id).Updates(map[string]interface{}{"oidc_issuer": "", "oidc_subject": ""}).Error
+}
+
 // FindOrCreateOIDCUser maps verified claims to a Hammond user.
 //
 // A user already linked to this issuer+subject is returned. Otherwise the
 // user with the same (verified) email is linked, unless it is already
-// linked to a different identity. If nobody matches, a USER is created
+// linked to a different identity of this issuer. Name and email follow the
+// provider at each login. If nobody matches, a USER is created
 // when OIDC_AUTO_REGISTER is on.
 func FindOrCreateOIDCUser(claims *OIDCClaims) (*db.User, error) {
 	cfg := GetOIDCConfig()
@@ -173,7 +213,10 @@ func FindOrCreateOIDCUser(claims *OIDCClaims) (*db.User, error) {
 	var user db.User
 	err := db.DB.Where("oidc_issuer = ? AND oidc_subject = ?", claims.Issuer, claims.Subject).First(&user).Error
 	if err == nil {
-		return checkEnabled(&user)
+		if user.IsDisabled {
+			return nil, ErrOIDCDisabled
+		}
+		return &user, syncOIDCUser(&user, claims)
 	}
 	if !errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, err
@@ -183,22 +226,22 @@ func FindOrCreateOIDCUser(claims *OIDCClaims) (*db.User, error) {
 	if email == "" {
 		return nil, ErrOIDCNotRegistered
 	}
-	if cfg.RequireVerifiedEmail && (claims.EmailVerified == nil || !*claims.EmailVerified) {
+	if !claims.emailTrusted() {
 		return nil, ErrOIDCEmailNotVerified
 	}
 
 	err = db.DB.Where("email = ?", email).First(&user).Error
 	switch {
 	case err == nil:
-		if user.OidcSubject != "" {
+		if user.OidcSubject != "" && user.OidcIssuer == claims.Issuer {
 			// Same email, different identity: do not take over the account.
 			return nil, ErrOIDCNotRegistered
 		}
-		user.OidcIssuer, user.OidcSubject = claims.Issuer, claims.Subject
-		if err := db.DB.Model(&user).Updates(map[string]interface{}{"oidc_issuer": user.OidcIssuer, "oidc_subject": user.OidcSubject}).Error; err != nil {
-			return nil, err
+		if user.IsDisabled {
+			return nil, ErrOIDCDisabled
 		}
-		return checkEnabled(&user)
+		user.OidcIssuer, user.OidcSubject = claims.Issuer, claims.Subject
+		return &user, syncOIDCUser(&user, claims)
 	case !errors.Is(err, gorm.ErrRecordNotFound):
 		return nil, err
 	case !cfg.AutoRegister:
@@ -232,13 +275,6 @@ func FindOrCreateOIDCUser(claims *OIDCClaims) (*db.User, error) {
 	}
 	log.Printf("OIDC: created user %s", user.ID)
 	return &user, nil
-}
-
-func checkEnabled(u *db.User) (*db.User, error) {
-	if u.IsDisabled {
-		return nil, ErrOIDCDisabled
-	}
-	return u, nil
 }
 
 // RandomToken returns n random bytes, hex encoded.

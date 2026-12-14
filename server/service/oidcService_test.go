@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"hammond/db"
+	"hammond/models"
 
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
@@ -110,5 +111,99 @@ func TestLoginCodeSingleUse(t *testing.T) {
 	}
 	if _, ok := RedeemLoginCode("nope"); ok {
 		t.Fatal("unknown code accepted")
+	}
+}
+
+func TestOIDCManagedUser(t *testing.T) {
+	setupDB(t)
+	cfg := OIDCConfig{Issuer: "https://idp", ClientID: "c", ProviderName: "Keycloak", RequireVerifiedEmail: true}
+	withConfig(t, cfg)
+	u := addUser(t, "anna@example.test")
+	addUser(t, "taken@example.test")
+	login := func(email, name string, verified *bool) *db.User {
+		t.Helper()
+		if _, err := FindOrCreateOIDCUser(&OIDCClaims{Issuer: "https://idp", Subject: "sub-1", Email: email, Name: name, EmailVerified: verified}); err != nil {
+			t.Fatal(err)
+		}
+		got, err := GetUserById(u.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+
+	for _, c := range []struct {
+		email, name         string
+		verified            *bool
+		wantEmail, wantName string
+	}{
+		{"anna@example.test", "Anna", &yes, "anna@example.test", "Anna"},
+		{"New@example.test", "Anna B", &yes, "new@example.test", "Anna B"},
+		{"unverified@example.test", "", &no, "new@example.test", "Anna B"},
+		{"taken@example.test", "Anna C", &yes, "new@example.test", "Anna C"},
+	} {
+		got := login(c.email, c.name, c.verified)
+		if got.Email != c.wantEmail || got.Name != c.wantName || got.ManagedBy != "Keycloak" {
+			t.Errorf("%+v: got %s, %s, %q", c, got.Email, got.Name, got.ManagedBy)
+		}
+	}
+
+	admin := db.ADMIN
+	request := models.UpdateUserRequest{Name: "Anna C", Email: "new@example.test", Role: &admin}
+	if err := UpdateUser(u.ID, request); err != nil {
+		t.Errorf("role: %v", err)
+	}
+	for _, change := range []func(*models.UpdateUserRequest){
+		func(r *models.UpdateUserRequest) { r.Name = "x" },
+		func(r *models.UpdateUserRequest) { r.Email = "x@example.test" },
+		func(r *models.UpdateUserRequest) { r.Password = "password1" },
+	} {
+		changed := request
+		change(&changed)
+		if err := UpdateUser(u.ID, changed); !errors.Is(err, ErrManagedUser) {
+			t.Errorf("%+v: %v", changed, err)
+		}
+	}
+
+	if err := UnlinkOIDCUser(u.ID); err != nil {
+		t.Fatal(err)
+	}
+	request.Password = "password1"
+	if err := UpdateUser(u.ID, request); err != nil {
+		t.Errorf("after unlinking: %v", err)
+	}
+
+	// With OIDC off, linked users are local again.
+	if login("new@example.test", "", &yes).ManagedBy == "" {
+		t.Error("not linked again")
+	}
+	withConfig(t, OIDCConfig{})
+	if got, _ := GetUserById(u.ID); got.ManagedBy != "" {
+		t.Error("still managed without OIDC")
+	}
+}
+
+func TestOIDCLinksAgainAfterIssuerChange(t *testing.T) {
+	setupDB(t)
+	u := addUser(t, "anna@example.test")
+	for _, issuer := range []string{"https://old", "https://new"} {
+		withConfig(t, OIDCConfig{Issuer: issuer, ClientID: "c", RequireVerifiedEmail: true})
+		got, err := FindOrCreateOIDCUser(&OIDCClaims{Issuer: issuer, Subject: "sub " + issuer, Email: u.Email, EmailVerified: &yes})
+		if err != nil || got.ID != u.ID {
+			t.Errorf("%s: %v, %v", issuer, got, err)
+		}
+	}
+}
+
+func TestCreateUserWithoutPassword(t *testing.T) {
+	setupDB(t)
+	request := &models.RegisterRequest{Email: "anna@example.test"}
+	withConfig(t, OIDCConfig{})
+	if err := CreateUser(request, db.USER); !errors.Is(err, ErrPasswordRequired) {
+		t.Errorf("without OIDC: %v", err)
+	}
+	withConfig(t, OIDCConfig{Issuer: "https://idp", ClientID: "c"})
+	if err := CreateUser(request, db.USER); err != nil {
+		t.Errorf("with OIDC: %v", err)
 	}
 }

@@ -251,6 +251,11 @@
     "userdeleted": "Utilisateur supprimé",
     "userupdated": "Utilisateur enregistré",
     "keeppassword": "Laissez vide pour garder l'actuel",
+    "managedby": "Le nom, l'e-mail et le mot de passe sont gérés par {provider}.",
+    "unlink": "Dissocier de {provider}",
+    "unlinkconfirm": "{name} aura besoin d'un mot de passe Hammond pour se connecter. Une connexion avec {provider} associe de nouveau le compte.",
+    "userunlinked": "Utilisateur dissocié",
+    "ssopassword": "Laisser vide si l'utilisateur se connecte avec {provider}",
     "separatetanks": "Chaque sous-type de combustible a son réservoir",
     "separatetankshint": "Pour l'essence et le GPL, ou les hybrides rechargeables : la consommation est calculée pour chaque sous-type. Laissez décoché si les sous-types partagent un réservoir, comme le 95 et le 98.",
     "vehiclenoteshint": "Taille des pneus, type d'huile...",
@@ -371,6 +376,9 @@
         "another_user_already_has_this_email": "Un autre utilisateur a déjà cet email.",
         "this_user_still_owns_vehicles": "Cet utilisateur possède encore des véhicules : transférez-les ou supprimez-les d'abord.",
         "not_a_valid_hammond_backup": "Ce fichier n'est pas une sauvegarde Hammond valide.",
-        "cannot_write_in_the_backup_folder": "Hammond ne peut pas écrire dans le dossier des sauvegardes."
+        "cannot_write_in_the_backup_folder": "Hammond ne peut pas écrire dans le dossier des sauvegardes.",
+        "a_password_is_required": "Un mot de passe est requis.",
+        "this_user_logs_in_with_single_sign_on": "Cet utilisateur se connecte avec l'authentification unique.",
+        "this_user_is_managed_by_the_identity_provider": "Le nom, l'e-mail et le mot de passe de cet utilisateur sont gérés par le fournisseur d'identité."
     }
 }

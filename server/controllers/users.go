@@ -17,12 +17,13 @@ func RegisterUserController(router *gin.RouterGroup) {
 	router.GET("/users", allUsers)
 	router.PUT("/users/:id", ShouldBeAdmin(), updateUser)
 	router.DELETE("/users/:id", ShouldBeAdmin(), deleteUser)
+	router.POST("/users/:id/unlink", ShouldBeAdmin(), unlinkUser)
 	router.POST("/users/:id/enable", ShouldBeAdmin(), enableUser)
 	router.POST("/users/:id/disable", ShouldBeAdmin(), disableUser)
 }
 
 func allUsers(c *gin.Context) {
-	users, err := db.GetAllUsers()
+	users, err := service.GetAllUsers()
 	if err != nil {
 		c.JSON(http.StatusBadRequest, err)
 		return
@@ -58,6 +59,10 @@ func deleteUser(c *gin.Context) {
 		return
 	}
 	userError(c, service.DeleteUser(c.Param("id")))
+}
+
+func unlinkUser(c *gin.Context) {
+	userError(c, service.UnlinkOIDCUser(c.Param("id")))
 }
 
 func userError(c *gin.Context, err error) {

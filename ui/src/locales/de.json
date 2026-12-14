@@ -251,6 +251,11 @@
     "userdeleted": "Benutzer gelöscht",
     "userupdated": "Benutzer gespeichert",
     "keeppassword": "Leer lassen, um das aktuelle zu behalten",
+    "managedby": "Name, E-Mail und Passwort werden von {provider} verwaltet.",
+    "unlink": "Von {provider} trennen",
+    "unlinkconfirm": "{name} braucht dann ein Hammond-Passwort zum Anmelden. Eine Anmeldung mit {provider} verknüpft das Konto wieder.",
+    "userunlinked": "Benutzer getrennt",
+    "ssopassword": "Leer lassen, wenn sich der Benutzer mit {provider} anmeldet",
     "separatetanks": "Jeder Kraftstofftyp hat einen eigenen Tank",
     "separatetankshint": "Für Benzin und LPG oder Plug-in-Hybride: Der Verbrauch wird für jeden Typ berechnet. Lass es aus, wenn sich die Typen einen Tank teilen, z. B. 95 und 98 Oktan.",
     "vehiclenoteshint": "Reifengröße, Ölsorte...",
@@ -371,6 +376,9 @@
         "another_user_already_has_this_email": "Ein anderer Benutzer hat diese E-Mail bereits.",
         "this_user_still_owns_vehicles": "Diesem Benutzer gehören noch Fahrzeuge: Übertrage oder lösche sie zuerst.",
         "not_a_valid_hammond_backup": "Diese Datei ist keine gültige Hammond-Sicherung.",
-        "cannot_write_in_the_backup_folder": "Hammond kann nicht in den Sicherungsordner schreiben."
+        "cannot_write_in_the_backup_folder": "Hammond kann nicht in den Sicherungsordner schreiben.",
+        "a_password_is_required": "Ein Passwort ist erforderlich.",
+        "this_user_logs_in_with_single_sign_on": "Dieser Benutzer meldet sich per Single Sign-on an.",
+        "this_user_is_managed_by_the_identity_provider": "Name, E-Mail und Passwort dieses Benutzers werden vom Identitätsanbieter verwaltet."
     }
 }

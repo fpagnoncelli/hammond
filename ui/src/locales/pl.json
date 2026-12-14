@@ -251,6 +251,11 @@
     "userdeleted": "Użytkownik usunięty",
     "userupdated": "Użytkownik zapisany",
     "keeppassword": "Zostaw puste, aby zachować obecne",
+    "managedby": "Nazwą, adresem e-mail i hasłem zarządza {provider}.",
+    "unlink": "Odłącz od {provider}",
+    "unlinkconfirm": "{name} będzie potrzebować hasła Hammond, aby się zalogować. Logowanie przez {provider} ponownie połączy konto.",
+    "userunlinked": "Użytkownik odłączony",
+    "ssopassword": "Pozostaw puste, jeśli użytkownik loguje się przez {provider}",
     "separatetanks": "Każdy podtyp paliwa ma własny zbiornik",
     "separatetankshint": "Dla benzyny i LPG lub hybryd plug-in: zużycie jest liczone osobno dla każdego podtypu. Zostaw wyłączone, jeśli podtypy dzielą zbiornik, np. benzyna 95 i 98.",
     "vehiclenoteshint": "Rozmiar opon, rodzaj oleju...",
@@ -371,6 +376,9 @@
         "another_user_already_has_this_email": "Inny użytkownik ma już ten email.",
         "this_user_still_owns_vehicles": "Ten użytkownik nadal ma pojazdy: najpierw je przenieś lub usuń.",
         "not_a_valid_hammond_backup": "Ten plik nie jest prawidłową kopią zapasową Hammond.",
-        "cannot_write_in_the_backup_folder": "Hammond nie może zapisywać w folderze kopii zapasowych."
+        "cannot_write_in_the_backup_folder": "Hammond nie może zapisywać w folderze kopii zapasowych.",
+        "a_password_is_required": "Hasło jest wymagane.",
+        "this_user_logs_in_with_single_sign_on": "Ten użytkownik loguje się przez logowanie jednokrotne.",
+        "this_user_is_managed_by_the_identity_provider": "Nazwą, adresem e-mail i hasłem tego użytkownika zarządza dostawca tożsamości."
     }
 }

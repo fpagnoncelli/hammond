@@ -2,6 +2,7 @@
 import axios from 'axios'
 import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
+import { useAuthStore } from '@state/auth'
 import { useUsersStore } from '@state/users'
 import { useVehiclesStore } from '@state/vehicles'
 import { currencyName } from '@utils/currency'
@@ -23,6 +24,7 @@ export default {
   data() {
     return {
       users: [],
+      oidc: {},
       showUserForm: false,
       isWorking: false,
       registerModel: this.emptyUser(),
@@ -33,10 +35,15 @@ export default {
   },
   computed: {
     ...mapState(useUsersStore, ['me']),
+    passwordHint() {
+      if (this.registerModel.id) return this.$t('keeppassword')
+      return this.oidc.enabled ? this.$t('ssopassword', { provider: this.oidc.providerName }) : ''
+    },
     ...mapState(useVehiclesStore, ['currencyMasters', 'distanceUnitMasters', 'roleMasters']),
   },
-  mounted() {
+  async mounted() {
     this.getUsers()
+    this.oidc = await useAuthStore().fetchOidcConfig()
   },
   methods: {
     emptyUser() {
@@ -49,8 +56,8 @@ export default {
         role: 1,
       }
     },
-    editUser({ id, name, email, role }) {
-      this.registerModel = { id, name, email, role, password: '' }
+    editUser({ id, name, email, role, managedBy }) {
+      this.registerModel = { id, name, email, role, managedBy, password: '' }
       this.showUserForm = true
     },
     deleteUser(user) {
@@ -64,6 +71,23 @@ export default {
             .delete(`/api/users/${user.id}`)
             .then(() => {
               toastSuccess(this.$t('userdeleted'))
+              this.getUsers()
+            })
+            .catch((ex) => toastError(ex)),
+      })
+    },
+    unlinkUser({ id, name, managedBy: provider }) {
+      confirmDialog({
+        title: this.$t('unlink', { provider }),
+        message: this.$t('unlinkconfirm', { name, provider }),
+        confirmText: this.$t('confirm'),
+        cancelText: this.$t('cancel'),
+        onConfirm: () =>
+          axios
+            .post(`/api/users/${id}/unlink`)
+            .then(() => {
+              toastSuccess(this.$t('userunlinked'))
+              this.resetUserForm()
               this.getUsers()
             })
             .catch((ex) => toastError(ex)),
@@ -138,22 +162,29 @@ export default {
 
       <div v-if="showUserForm" class="box content">
         <h1 class="title">{{ $t(registerModel.id ? 'edituser' : 'createnewuser') }}</h1>
+        <p v-if="registerModel.managedBy">{{ $t('managedby', { provider: registerModel.managedBy }) }}</p>
         <form @submit.prevent="saveUser">
           <o-field :label="$t('name')">
-            <o-input v-model="registerModel.name" required></o-input>
+            <o-input v-model="registerModel.name" :disabled="!!registerModel.managedBy" required></o-input>
           </o-field>
           <o-field :label="$t('email')">
-            <o-input v-model="registerModel.email" type="email" required></o-input>
+            <o-input
+              v-model="registerModel.email"
+              type="email"
+              :disabled="!!registerModel.managedBy"
+              required
+            ></o-input>
           </o-field>
           <o-field
+            v-if="!registerModel.managedBy"
             :label="$t(registerModel.id ? 'newpassword' : 'password')"
-            :message="registerModel.id ? $t('keeppassword') : ''"
+            :message="passwordHint"
           >
             <o-input
               v-model="registerModel.password"
               type="password"
               autocomplete="new-password"
-              :required="!registerModel.id"
+              :required="!registerModel.id && !oidc.enabled"
               minlength="8"
               password-reveal
             ></o-input>
@@ -183,6 +214,9 @@ export default {
           <div class="buttons">
             <o-button variant="primary" type="submit" :disabled="isWorking">{{ $t('save') }}</o-button>
             <o-button variant="danger" class="is-light" @click="resetUserForm">{{ $t('cancel') }}</o-button>
+            <o-button v-if="registerModel.managedBy" @click="unlinkUser(registerModel)">{{
+              $t('unlink', { provider: registerModel.managedBy })
+            }}</o-button>
           </div>
         </form>
       </div>
@@ -191,7 +225,7 @@ export default {
           {{ `${props.row.name}` }} <template v-if="props.row.id === me?.id">({{ $t('you') }})</template>
         </o-table-column>
         <o-table-column v-slot="props" field="email" :label="$t('email')">
-          {{ `${props.row.email}` }}
+          {{ `${props.row.email}` }} <span v-if="props.row.managedBy" class="tag">{{ props.row.managedBy }}</span>
         </o-table-column>
         <o-table-column v-slot="props" field="role" :label="$t('role')">
           {{ `${$t('roles.' + props.row.roleDetail.key)}` }}
