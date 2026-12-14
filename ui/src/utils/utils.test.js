@@ -80,7 +80,7 @@ describe('csvToFillups', () => {
       isTankFull: true,
       comments: 'Note: first\n',
       fillingStation: 'Shell',
-      date: new Date('2024-01-02').toISOString(),
+      date: new Date(2024, 0, 2).toISOString(),
     })
     expect(second.isTankFull).toBe(false)
   })

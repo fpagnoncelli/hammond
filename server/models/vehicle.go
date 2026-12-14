@@ -45,8 +45,8 @@ type CreateFillupRequest struct {
 	VehicleID       string       `form:"vehicleId" json:"vehicleId" binding:"required"`
 	FuelUnit        *db.FuelUnit `form:"fuelUnit" json:"fuelUnit" binding:"required"`
 	FuelQuantity    float32      `form:"fuelQuantity" json:"fuelQuantity" binding:"required"`
-	PerUnitPrice    float32      `form:"perUnitPrice" json:"perUnitPrice" binding:"required"`
-	TotalAmount     float32      `form:"totalAmount" json:"totalAmount" binding:"required"`
+	PerUnitPrice    float32      `form:"perUnitPrice" json:"perUnitPrice" binding:"min=0"`
+	TotalAmount     float32      `form:"totalAmount" json:"totalAmount" binding:"min=0"`
 	OdoReading      int          `form:"odoReading" json:"odoReading" binding:"required"`
 	IsTankFull      *bool        `form:"isTankFull" json:"isTankFull" binding:"required"`
 	HasMissedFillup *bool        `form:"hasMissedFillup" json:"HasMissedFillup"`

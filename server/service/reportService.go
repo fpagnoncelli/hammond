@@ -4,12 +4,15 @@ import (
 	"sort"
 	"time"
 
-	"hammond/common"
 	"hammond/db"
 	"hammond/models"
 )
 
-const imperialGallonInLitres = 4.54609
+const (
+	kmInMile         = 1.609344
+	litresInGallon   = 4.54609
+	litresInUSGallon = 3.785412
+)
 
 func GetMileageByVehicleId(vehicleId string, since time.Time, mileageOption string) (mileage []models.MileageModel, err error) {
 	data, err := db.GetFillupsByVehicleIdSince(vehicleId, since)
@@ -89,29 +92,37 @@ func isTrue(b *bool) bool { return b != nil && *b }
 // odoReading converts the reading to miles for mpg and to km otherwise.
 func odoReading(f db.Fillup, mileageOption string) float32 {
 	odo := float32(f.OdoReading)
-	if mileageOption == "mpg" && f.DistanceUnit == db.KILOMETERS {
-		return common.KmToMiles(odo)
+	if f.DistanceUnit == db.MILES {
+		odo *= kmInMile
 	}
-	if mileageOption != "mpg" && f.DistanceUnit == db.MILES {
-		return common.MilesToKm(odo)
+	if isMpg(mileageOption) {
+		odo /= kmInMile
 	}
 	return odo
 }
 
-// fuelQuantity converts the quantity to gallons for mpg and to litres otherwise.
+// fuelQuantity converts volumes to US or UK gallons for mpg and to litres
+// otherwise. Other units, such as kWh, stay as they are.
 func fuelQuantity(f db.Fillup, mileageOption string) float32 {
-	q := f.FuelQuantity
-	if mileageOption == "mpg" {
-		if f.FuelUnit == db.LITRE {
-			return common.LitreToGallon(q)
-		}
-		return q
-	}
+	litres := f.FuelQuantity
 	switch f.FuelUnit {
-	case db.US_GALLON:
-		return common.GallonToLitre(q)
+	case db.LITRE:
 	case db.GALLON:
-		return q * imperialGallonInLitres
+		litres *= litresInGallon
+	case db.US_GALLON:
+		litres *= litresInUSGallon
+	default:
+		return f.FuelQuantity
 	}
-	return q
+	switch mileageOption {
+	case "mpg":
+		return litres / litresInUSGallon
+	case "mpg_uk":
+		return litres / litresInGallon
+	}
+	return litres
+}
+
+func isMpg(mileageOption string) bool {
+	return mileageOption == "mpg" || mileageOption == "mpg_uk"
 }

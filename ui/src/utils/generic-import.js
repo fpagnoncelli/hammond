@@ -45,7 +45,9 @@ export function csvToFillups(
       } else if (k === 'hasMissedFillup') {
         item[k] = Boolean(row[column])
       } else if (k === 'date') {
-        item[k] = new Date(row[column]).toISOString()
+        // Without a time, JavaScript would read the date as UTC.
+        const day = /^\d{4}-\d{2}-\d{2}$/.test(row[column])
+        item[k] = new Date(day ? `${row[column]}T00:00` : row[column]).toISOString()
       } else {
         item[k] = row[column]
       }

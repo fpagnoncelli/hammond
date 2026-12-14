@@ -98,9 +98,8 @@ export default {
           .catch((ex) => {
             toastError(this.$t('importerror'))
             console.log(ex)
-            if (ex.response && ex.response.data.error) {
-              this.errors.push(ex.response.data.error)
-            }
+            const { error, errors } = ex.response?.data || {}
+            this.errors.push(...(errors || [error || ex.message]))
           })
       } catch (e) {
         this.errors.push(String(e))
