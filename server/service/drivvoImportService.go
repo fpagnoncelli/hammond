@@ -28,7 +28,7 @@ func DrivvoParseExpenses(content []byte, user *db.User, vehicle *db.Vehicle) ([]
 
 	var expenses []db.Expense
 	for index, record := range expenseRecords {
-		date, err := time.Parse("2006-01-02 15:04:05", record[1])
+		date, err := time.ParseInLocation("2006-01-02 15:04:05", record[1], time.Local)
 		if err != nil {
 			errors = append(errors, "Found an invalid date/time at service/expense row "+strconv.Itoa(index+1))
 		}
@@ -81,7 +81,7 @@ func DrivvoParseRefuelings(content []byte, user *db.User, vehicle *db.Vehicle, i
 			continue
 		}
 
-		date, err := time.Parse("2006-01-02 15:04:05", record[1])
+		date, err := time.ParseInLocation("2006-01-02 15:04:05", record[1], time.Local)
 		if err != nil {
 			errors = append(errors, "Found an invalid date/time at refuel row "+strconv.Itoa(index+1))
 		}

@@ -3,18 +3,22 @@ package service
 import (
 	"hammond/db"
 	"hammond/models"
+	"strconv"
 	"time"
 )
 
 func GenericParseRefuelings(content []models.ImportFillup, user *db.User, vehicle *db.Vehicle, timezone string) ([]db.Fillup, []string) {
 	var errors []string
 	var fillups []db.Fillup
-	dateLayout := "2006-01-02T15:04:05.000Z"
-	loc, _ := time.LoadLocation(timezone)
-	for _, record := range content {
-		date, err := time.ParseInLocation(dateLayout, record.Date, loc)
+	loc, err := time.LoadLocation(timezone)
+	if err != nil {
+		return nil, []string{err.Error()}
+	}
+	for index, record := range content {
+		date, err := time.Parse(time.RFC3339, record.Date)
 		if err != nil {
-			date = time.Date(2000, time.December, 0, 0, 0, 0, 0, loc)
+			errors = append(errors, "Found an invalid date/time at row "+strconv.Itoa(index+2))
+			continue
 		}
 
 		var missedFillup bool
@@ -27,7 +31,7 @@ func GenericParseRefuelings(content []models.ImportFillup, user *db.User, vehicl
 		fillups = append(fillups, db.Fillup{
 			VehicleID:       vehicle.ID,
 			UserID:          user.ID,
-			Date:            date,
+			Date:            date.In(loc),
 			IsTankFull:      record.IsTankFull,
 			HasMissedFillup: &missedFillup,
 			FuelQuantity:    float32(record.FuelQuantity),

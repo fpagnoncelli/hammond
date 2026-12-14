@@ -153,13 +153,13 @@ export default {
         <form class="box" @submit.prevent="changePassword">
           <h1 class="subtitle">{{ $t('changepassword') }}</h1>
           <o-field :label="$t('oldpassword')">
-            <o-input v-model="changePassModel.old" required minlength="6" password-reveal type="password"></o-input>
+            <o-input v-model="changePassModel.old" required password-reveal type="password"></o-input>
           </o-field>
           <o-field :label="$t('newpassword')">
-            <o-input v-model="changePassModel.new" required minlength="6" password-reveal type="password"></o-input>
+            <o-input v-model="changePassModel.new" required minlength="8" password-reveal type="password"></o-input>
           </o-field>
           <o-field :label="$t('repeatnewpassword')">
-            <o-input v-model="changePassModel.renew" required minlength="6" password-reveal type="password"></o-input>
+            <o-input v-model="changePassModel.renew" required minlength="8" password-reveal type="password"></o-input>
           </o-field>
           <p v-if="!passwordValid" class="help is-danger">{{ $t('passworddontmatch') }}</p>
           <o-field>

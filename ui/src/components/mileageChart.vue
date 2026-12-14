@@ -19,7 +19,8 @@ ChartJS.register(CategoryScale, Colors, Filler, Legend, LinearScale, LineElement
 const mileageLabels = {
   litre_100km: 'L/100km',
   km_litre: 'km/L',
-  mpg: 'mpg',
+  mpg: 'mpg US',
+  mpg_uk: 'mpg UK',
 }
 
 export default {

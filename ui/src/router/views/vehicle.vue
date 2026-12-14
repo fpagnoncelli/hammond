@@ -39,7 +39,8 @@ export default {
       mileageOptions: [
         { label: 'L/100km', value: 'litre_100km' },
         { label: 'km/L', value: 'km_litre' },
-        { label: 'mpg', value: 'mpg' },
+        { label: 'mpg US', value: 'mpg' },
+        { label: 'mpg UK', value: 'mpg_uk' },
       ],
       mileageOption: 'litre_100km',
       hiddenMobile,

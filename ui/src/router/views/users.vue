@@ -126,7 +126,7 @@ export default {
             <o-input v-model="registerModel.email" type="email" required></o-input>
           </o-field>
           <o-field :label="$t('password')">
-            <o-input v-model="registerModel.password" type="password" required minlength="6" password-reveal></o-input>
+            <o-input v-model="registerModel.password" type="password" required minlength="8" password-reveal></o-input>
           </o-field>
           <o-field :label="$t('role')">
             <o-select v-model.number="registerModel.role" :placeholder="$t('role')" required expanded>

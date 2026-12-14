@@ -227,7 +227,10 @@ func UpdateFillup(fillupId string, model models.UpdateFillupRequest) error {
 	if err != nil {
 		return err
 	}
-	return db.DB.Model(&toUpdate).Updates(db.Fillup{
+	// Listing the columns also saves empty values, e.g. a removed comment.
+	return db.DB.Model(&toUpdate).Select("VehicleID", "FuelUnit", "FuelQuantity", "PerUnitPrice", "TotalAmount",
+		"OdoReading", "IsTankFull", "HasMissedFillup", "Comments", "FillingStation", "UserID", "FuelSubType", "Date",
+	).Updates(db.Fillup{
 		VehicleID:       model.VehicleID,
 		FuelUnit:        *model.FuelUnit,
 		FuelQuantity:    model.FuelQuantity,
@@ -249,7 +252,7 @@ func UpdateExpense(fillupId string, model models.UpdateExpenseRequest) error {
 	if err != nil {
 		return err
 	}
-	return db.DB.Model(&toUpdate).Updates(db.Expense{
+	return db.DB.Model(&toUpdate).Select("VehicleID", "Amount", "OdoReading", "ExpenseType", "Comments", "UserID", "Date").Updates(db.Expense{
 		VehicleID:   model.VehicleID,
 		Amount:      model.Amount,
 		OdoReading:  model.OdoReading,

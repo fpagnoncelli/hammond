@@ -8,8 +8,6 @@ import (
 	"time"
 
 	"hammond/db"
-
-	"github.com/leekchan/accounting"
 )
 
 func FuellyParseAll(content []byte, userId string) ([]db.Fillup, []db.Expense, []string) {
@@ -56,23 +54,20 @@ func FuellyParseAll(content []byte, userId string) ([]db.Fillup, []db.Expense, [
 			errors = append(errors, "Found an unmapped vehicle entry at row "+strconv.Itoa(index+1))
 		}
 		dateStr := record[2] + " " + record[3]
-		date, err := time.Parse(layout, dateStr)
+		date, err := time.ParseInLocation(layout, dateStr, time.Local)
 		if err != nil {
-			date, err = time.Parse(altLayout, dateStr)
+			date, err = time.ParseInLocation(altLayout, dateStr, time.Local)
 		}
 		if err != nil {
 			errors = append(errors, "Found an invalid date/time at row "+strconv.Itoa(index+1))
 		}
 
-		totalCostStr := accounting.UnformatNumber(record[9], 3, user.Currency)
-		totalCost64, err := strconv.ParseFloat(totalCostStr, 32)
+		totalCost, err := parseAmount(record[9])
 		if err != nil {
 			errors = append(errors, "Found an invalid total cost at row "+strconv.Itoa(index+1))
 		}
 
-		totalCost := float32(totalCost64)
-		odoStr := accounting.UnformatNumber(record[5], 0, user.Currency)
-		odoreading, err := strconv.Atoi(odoStr)
+		odoreading, err := parseOdometer(record[5])
 		if err != nil {
 			errors = append(errors, "Found an invalid odo reading at row "+strconv.Itoa(index+1))
 		}
@@ -80,19 +75,14 @@ func FuellyParseAll(content []byte, userId string) ([]db.Fillup, []db.Expense, [
 
 		//Create Fillup
 		if record[0] == "Gas" {
-			rateStr := accounting.UnformatNumber(record[7], 3, user.Currency)
-			ratet64, err := strconv.ParseFloat(rateStr, 32)
+			rate, err := parseAmount(record[7])
 			if err != nil {
 				errors = append(errors, "Found an invalid cost per gallon at row "+strconv.Itoa(index+1))
 			}
-			rate := float32(ratet64)
-
-			quantity64, err := strconv.ParseFloat(record[8], 32)
+			quantity, err := parseAmount(record[8])
 			if err != nil {
 				errors = append(errors, "Found an invalid quantity at row "+strconv.Itoa(index+1))
 			}
-			quantity := float32(quantity64)
-
 			notes := fmt.Sprintf("Octane:%s\nGas Brand:%s\nLocation%s\nTags:%s\nPayment Type:%s\nTire Pressure:%s\nNotes:%s\nMPG:%s",
 				record[10], record[11], record[12], record[13], record[14], record[15], record[16], record[1],
 			)

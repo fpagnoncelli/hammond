@@ -97,3 +97,17 @@ func TestComputeMileageEmpty(t *testing.T) {
 		t.Errorf("expected empty non-nil slice, got %#v", got)
 	}
 }
+
+func TestComputeMileageGallons(t *testing.T) {
+	// The same fuel, 10 UK gallons over 100 miles, whatever the unit.
+	for unit, quantity := range map[db.FuelUnit]float32{db.LITRE: 45.4609, db.GALLON: 10, db.US_GALLON: 12.0095} {
+		a, b := fill(1000, 10, true, false), fill(1100, quantity, true, false)
+		a.DistanceUnit, b.DistanceUnit = db.MILES, db.MILES
+		b.FuelUnit = unit
+		for option, want := range map[string]float32{"mpg_uk": 10, "mpg": 8.32674} {
+			if got := computeMileage([]db.Fillup{a, b}, option)[0].Mileage; !near(got, want) {
+				t.Errorf("unit %v, %s: got %v, want %v", unit, option, got, want)
+			}
+		}
+	}
+}
