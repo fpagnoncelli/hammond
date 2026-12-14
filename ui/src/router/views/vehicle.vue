@@ -2,6 +2,7 @@
 import axios from 'axios'
 import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
+import CropButton from '@components/cropButton.vue'
 import EntryAttachments from '@components/entryAttachments.vue'
 import ReminderList from '@components/reminderList.vue'
 import ShareVehicle from '@components/shareVehicle.vue'
@@ -22,7 +23,7 @@ const hiddenMobile = { class: 'is-hidden-mobile' }
 const hiddenDesktop = { class: 'is-hidden-desktop' }
 
 export default {
-  components: { Layout, MileageChart, ReminderList, YearlyCosts },
+  components: { CropButton, Layout, MileageChart, ReminderList, YearlyCosts },
   props: {
     vehicle: {
       type: Object,
@@ -545,6 +546,7 @@ export default {
                 </o-field>
 
                 <o-field class="buttons">
+                  <CropButton v-model="file" />
                   <o-button type="submit" :disabled="tryingToUpload" variant="primary" :label="$t('uploadfile')" />
                   <o-button
                     type="button"

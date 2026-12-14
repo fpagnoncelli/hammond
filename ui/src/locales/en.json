@@ -264,6 +264,7 @@
     "vehiclenoteshint": "Tyre size, oil type...",
     "photo": "Photo",
     "removephoto": "Remove photo",
+    "crop": "Crop",
     "badphoto": "This file is not a photo the browser can read.",
     "archived": "Archived",
     "archivedhint": "For vehicles you no longer have: they leave the home page and keep their history.",

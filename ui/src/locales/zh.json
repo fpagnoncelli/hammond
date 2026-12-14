@@ -264,6 +264,7 @@
     "vehiclenoteshint": "轮胎尺寸、机油型号...",
     "photo": "照片",
     "removephoto": "移除照片",
+    "crop": "裁剪",
     "badphoto": "浏览器无法将此文件读取为照片。",
     "archived": "已归档",
     "archivedhint": "适用于您已不再拥有的车辆：它们不再显示在首页，但历史记录会保留。",

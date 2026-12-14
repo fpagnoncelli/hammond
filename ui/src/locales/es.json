@@ -264,6 +264,7 @@
     "vehiclenoteshint": "Medida de los neumáticos, tipo de aceite...",
     "photo": "Foto",
     "removephoto": "Quitar la foto",
+    "crop": "Recortar",
     "badphoto": "El navegador no puede leer este archivo como una foto.",
     "archived": "Archivado",
     "archivedhint": "Para los vehículos que ya no tienes: desaparecen de la página de inicio y conservan su historial.",

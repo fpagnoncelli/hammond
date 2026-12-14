@@ -264,6 +264,7 @@
     "vehiclenoteshint": "Taille des pneus, type d'huile...",
     "photo": "Photo",
     "removephoto": "Retirer la photo",
+    "crop": "Recadrer",
     "badphoto": "Le navigateur ne peut pas lire ce fichier comme une photo.",
     "archived": "Archivé",
     "archivedhint": "Pour les véhicules que vous n'avez plus : ils quittent l'accueil et gardent leur historique.",

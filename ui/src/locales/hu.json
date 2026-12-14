@@ -264,6 +264,7 @@
     "vehiclenoteshint": "Gumiméret, olajtípus...",
     "photo": "Fénykép",
     "removephoto": "Fénykép eltávolítása",
+    "crop": "Körbevágás",
     "badphoto": "A böngésző nem tudja fényképként beolvasni ezt a fájlt.",
     "archived": "Archivált",
     "archivedhint": "Azokhoz a járművekhez, amelyek már nincsenek meg: eltűnnek a kezdőlapról, de az előzményeik megmaradnak.",
