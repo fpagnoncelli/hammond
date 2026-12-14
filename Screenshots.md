@@ -12,11 +12,15 @@ A car with petrol and LPG tanks: consumption and prices are separate.
 
 ![Vehicle page](images/vehicle.png)
 
+What it costs each year, and for what.
+
+![Costs by year](images/costs.png)
+
 ![Fuel consumption chart](images/consumption.png)
 
 ## On the phone
 
-<img alt="Home page on a phone" src="images/phone-home.png" width="300"> <img alt="Adding a fillup on a phone" src="images/phone-fillup.png" width="300">
+<img alt="Vehicles on a phone" src="images/phone-home.png" width="300"> <img alt="Adding a fillup on a phone" src="images/phone-fillup.png" width="300">
 
 ## Backups
 
