@@ -56,6 +56,12 @@ The project is written using Go for the backend and Vuejs for the front end.
 
 [More screenshots](Screenshots.md)
 
+### Use of AI
+
+Most of the changes made in this fork, code, tests, translations and documentation, were written with an AI assistant (Claude), under the direction of the maintainer. The original code by akhilrex, AlfHou and their contributors predates this.
+
+Every change goes through automated tests, and dependencies are checked for known vulnerabilities every week. If you find a mistake, please [open an issue](https://github.com/fpagnoncelli/hammond/issues).
+
 ### Built With
 
 - [Go](https://golang.org/)
