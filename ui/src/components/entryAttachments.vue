@@ -1,10 +1,13 @@
 <script>
 import axios from 'axios'
+import CropButton from '@components/cropButton.vue'
 import { useAuthStore } from '@state/auth'
+import { canCrop } from '@utils/crop'
 import { toastError } from '@utils/notify'
 
 // The files of a fillup or an expense, in a modal.
 export default {
+  components: { CropButton },
   props: {
     vehicle: { type: Object, required: true },
     entryId: { type: String, required: true },
@@ -17,6 +20,8 @@ export default {
     return {
       attachments: [],
       uploading: false,
+      // A photo that can be cropped before uploading it.
+      photo: null,
     }
   },
   mounted() {
@@ -41,13 +46,22 @@ export default {
         this.uploading = false
       }
     },
+    choose(file) {
+      if (canCrop(file)) {
+        this.photo = file
+      } else if (file) {
+        return this.upload(file)
+      }
+    },
     upload(file) {
-      if (!file) return
       const formData = new FormData()
       formData.append('file', file, file.name)
       formData.append('title', file.name)
       formData.append('entryId', this.entryId)
-      return this.run(() => axios.post(`/api/vehicles/${this.vehicle.id}/attachments`, formData))
+      return this.run(async () => {
+        await axios.post(`/api/vehicles/${this.vehicle.id}/attachments`, formData)
+        this.photo = null
+      })
     },
     remove(attachment) {
       if (!confirm(this.$t('deleteattachmentconfirm', { name: attachment.title }))) return
@@ -77,7 +91,15 @@ export default {
         <o-icon icon="trash" variant="danger"></o-icon>
       </o-button>
     </div>
-    <o-upload :model-value="null" :disabled="uploading" class="mt-4" @update:model-value="upload">
+    <div v-if="photo" class="mt-4">
+      <p class="mb-2">{{ photo.name }}</p>
+      <div class="buttons">
+        <o-button variant="primary" :disabled="uploading" @click="upload(photo)">{{ $t('uploadfile') }}</o-button>
+        <CropButton v-model="photo" />
+        <o-button :disabled="uploading" @click="photo = null">{{ $t('cancel') }}</o-button>
+      </div>
+    </div>
+    <o-upload v-else :model-value="null" :disabled="uploading" class="mt-4" @update:model-value="choose">
       <span class="button is-primary" :class="{ 'is-loading': uploading }">{{ $t('addattachment') }}</span>
     </o-upload>
   </div>

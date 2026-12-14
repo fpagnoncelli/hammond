@@ -2,13 +2,14 @@
 import axios from 'axios'
 import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
+import CropButton from '@components/cropButton.vue'
 import { useUsersStore } from '@state/users'
 import { useVehiclesStore } from '@state/vehicles'
 import { toastError, toastSuccess } from '@utils/notify'
 import { smallPhoto } from '@utils/photo'
 
 export default {
-  components: { Layout },
+  components: { CropButton, Layout },
   props: {
     vehicle: {
       type: Object,
@@ -23,6 +24,8 @@ export default {
       authError: null,
       tryingToCreate: false,
       vehicleModel: this.getEmptyVehicle(this.vehicle),
+      // What the photo was made from, to crop it in full quality.
+      photoFile: null,
     }
   },
   head() {
@@ -34,6 +37,11 @@ export default {
     },
     ...mapState(useUsersStore, ['me']),
     ...mapState(useVehiclesStore, ['fuelUnitMasters', 'fuelTypeMasters', 'vehicles']),
+  },
+  async mounted() {
+    if (!this.vehicle.photo) return
+    const blob = await (await fetch(this.vehicle.photo)).blob()
+    this.photoFile ||= new File([blob], 'photo.jpg', { type: blob.type })
   },
   methods: {
     getEmptyVehicle(veh) {
@@ -72,13 +80,16 @@ export default {
     },
     async choosePhoto({ target }) {
       const [file] = target.files
-      if (!file) return
+      if (file) await this.setPhoto(file)
+      target.value = ''
+    },
+    async setPhoto(file) {
       try {
         this.vehicleModel.photo = await smallPhoto(file)
+        this.photoFile = file
       } catch (err) {
         toastError(this.$t('badphoto'))
       }
-      target.value = ''
     },
     createVehicle() {
       this.tryingToCreate = true
@@ -171,6 +182,7 @@ export default {
               {{ $t('uploadphoto') }}
               <input type="file" accept="image/*" class="is-sr-only" @change="choosePhoto" />
             </label>
+            <CropButton v-if="vehicleModel.photo" :model-value="photoFile" @update:model-value="setPhoto" />
             <o-button v-if="vehicleModel.photo" @click="vehicleModel.photo = ''">{{ $t('removephoto') }}</o-button>
           </div>
         </div>

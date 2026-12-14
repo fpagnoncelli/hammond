@@ -1,11 +1,13 @@
 <script>
 import axios from 'axios'
 import { mapState } from 'pinia'
+import CropButton from '@components/cropButton.vue'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
 import { toastError, toastSuccess } from '@utils/notify'
 
 export default {
+  components: { CropButton },
   data() {
     return {
       file: null,
@@ -75,6 +77,9 @@ export default {
                   </span>
                 </o-upload>
               </o-field>
+            </div>
+            <div v-if="file" class="column">
+              <CropButton v-model="file" />
             </div>
             <div class="column">
               <o-button type="submit" :disabled="tryingToCreate" variant="primary" class="control">
