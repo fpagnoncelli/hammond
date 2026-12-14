@@ -31,8 +31,6 @@
     "repeatnewpassword": "Repeat New Password",
     "passworddontmatch": "Password values don't match",
     "save": "Save",
-    "supportthedeveloper": "Support the developer",
-    "buyhimabeer": "Buy him a beer!",
     "featurerequest": "Feature Request",
     "foundabug": "Found a bug",
     "currentversion": "Current Version",
@@ -109,14 +107,14 @@
             "miles": "Miles"
         },
         "short": {
-            "litre": "Lt",
-            "gallon": "Gal",
-            "kilowatthour": "KwH",
-            "kilogram": "Kg",
-            "usgallon": "US Gal",
-            "minutes": "Mins",
-            "kilometers": "Km",
-            "miles": "Mi"
+            "litre": "L",
+            "gallon": "gal",
+            "kilowatthour": "kWh",
+            "kilogram": "kg",
+            "usgallon": "US gal",
+            "minutes": "min",
+            "kilometers": "km",
+            "miles": "mi"
         }
     },
     "avgfillupqty": "Avg Fillup Qty",
@@ -144,7 +142,6 @@
     "importgeneric": "Generic Fillups Import",
     "importgenericdesc": "Fillups CSV import.",
     "choosecsv": "Choose CSV",
-    "choosephoto": "Choose Photo",
     "importsuccessfull": "Data Imported Successfully",
     "importerror": "There was some issue with importing the file. Please check the error message",
     "importfrom": "Import from {0}",
@@ -198,7 +195,6 @@
     "fillupsavedsuccessfully": "Fillup Saved Successfully",
     "expensesavedsuccessfully": "Expense Saved Successfully",
     "vehiclesavedsuccessfully": "Vehicle Saved Successfully",
-    "settingssavedsuccessfully": "Settings saved successfully",
     "back": "Back",
     "nickname": "Nickname",
     "registration": "Registration",
@@ -225,13 +221,13 @@
             "youremail": "Your Email",
             "yourname": "Your Name",
             "success": "You have been registered successfully. You will be redirected to the login screen shortly where you can login and start using the system."
-        }
+        },
+        "title": "First setup"
     },
     "roles": {
         "ADMIN": "ADMIN",
         "USER": "USER"
     },
-    "profile": "Profile",
     "processedon": "Processed on",
     "enable": "Enable",
     "disable": "Disable",
@@ -334,5 +330,47 @@
             "before_restore": "Before a restore",
             "uploaded": "Uploaded"
         }
+    },
+    "vehicle": "Vehicle",
+    "user": "User",
+    "vin": "VIN",
+    "website": "Website",
+    "navigation": "Menu",
+    "loading": "Loading...",
+    "reporthere": "Report it here",
+    "requesthere": "Request it here",
+    "fuelsubtypehint": "Octane, LPG...",
+    "passwordchanged": "Password changed, log in again with the new one",
+    "deletefillupconfirm": "This fillup will be deleted. This cannot be undone. Are you sure?",
+    "deleteexpenseconfirm": "This expense will be deleted. This cannot be undone. Are you sure?",
+    "deletevehicleconfirm": "The vehicle will be deleted with all its fillups and expenses. This cannot be undone. Are you sure?",
+    "vehicledeleted": "Vehicle deleted",
+    "fileuploaded": "File uploaded",
+    "transferconfirm": "You will no longer own this vehicle, nor be able to edit or share it. Are you sure?",
+    "vehicletransferred": "Vehicle transferred",
+    "mapfields": "Choose the columns",
+    "calculated": "Calculated",
+    "clearselection": "Clear selection",
+    "valuefull": "Value when the tank is full",
+    "valuenotfull": "Value when the tank is not full",
+    "importhintdrivvovehicle": "Choose the vehicle the data is for. If it is not in Hammond yet, create it first.",
+    "importhintdrivvoignored": "Income, trips and the second and third fuel are not imported.",
+    "importlocation": "Import the location",
+    "importlocationhint": "Saves the location of fillups and services too.",
+    "errors": {
+        "unreachable": "The server cannot be reached. Check your connection.",
+        "forbidden": "You are not allowed to do this.",
+        "missing": "Not found, or no longer available to you.",
+        "other": "Something went wrong: {detail}",
+        "importvalue": "Row {row}: the value of \"{field}\" is not valid",
+        "importvehicle": "Row {row}: no vehicle in Hammond has this name",
+        "wrong_email_or_password": "Wrong email or password.",
+        "this_user_is_disabled": "This user is disabled.",
+        "password_login_is_disabled": "Password login is turned off, use single sign-on.",
+        "incorrect_old_password": "The old password is wrong.",
+        "another_user_already_has_this_email": "Another user already has this email.",
+        "this_user_still_owns_vehicles": "This user still owns vehicles: transfer or delete them first.",
+        "not_a_valid_hammond_backup": "This file is not a valid Hammond backup.",
+        "cannot_write_in_the_backup_folder": "Hammond cannot write in the backup folder."
     }
 }

@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { defineStore } from 'pinia'
 import i18n from '@src/i18n'
+import { errorText } from '@utils/error-text'
 import { toastSuccess } from '@utils/notify'
 import { useAuthStore } from './auth'
 import { useVehiclesStore } from './vehicles'
@@ -104,7 +105,7 @@ export const useOfflineStore = defineStore('offline', {
           sent++
         } catch (error) {
           if (isUnreachable(error) || error.response.status === 401) break
-          const reason = Object.values(error.response.data?.errors || {}).join(', ') || error.message
+          const reason = errorText(error)
           this.update((entries) => entries.map((e) => (e.id === entry.id ? { ...e, error: reason } : e)))
         }
       }

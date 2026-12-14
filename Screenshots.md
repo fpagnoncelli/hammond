@@ -1,29 +1,23 @@
-## Home Page / Summary
+# Screenshots
 
-![Product Name Screen Shot][product-screenshot]
+## Home page
 
-## Create Vehicle
+![Home page, light theme](images/home-light.png)
 
-![Podcast Episodes](images/vehicles_add.jpg)
+![Home page, dark theme](images/home-dark.png)
 
-## Vehicle Detail
+## Vehicle
 
-![All Episodes](images/vehicle_detail.jpg)
+A car with petrol and LPG tanks: consumption and prices are separate.
 
-## Create Fillup
+![Vehicle page](images/vehicle.png)
 
-![Podcast Episodes](images/create_fillup.jpg)
+![Fuel consumption chart](images/consumption.png)
 
-## Create Expense
+## On the phone
 
-![Player](images/create_expense.jpg)
+<img alt="Home page on a phone" src="images/phone-home.png" width="300"> <img alt="Adding a fillup on a phone" src="images/phone-fillup.png" width="300">
 
-## User Management
+## Backups
 
-![Player](images/users.jpg)
-
-## Settings
-
-![Podcast Episodes](images/settings.jpg)
-
-[product-screenshot]: images/screenshot.jpg
+![Backups page](images/backups.png)

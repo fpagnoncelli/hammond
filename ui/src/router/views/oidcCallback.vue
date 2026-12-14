@@ -7,8 +7,8 @@ import { useUsersStore } from '@state/users'
 // one-time code to exchange for a Hammond session.
 export default {
   components: { Layout },
-  head: {
-    title: 'Log in',
+  head() {
+    return { title: this.$t('menu.login') }
   },
   async mounted() {
     const code = this.$route.query.code

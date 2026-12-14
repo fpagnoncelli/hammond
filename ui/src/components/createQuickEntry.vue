@@ -40,7 +40,7 @@ export default {
           useVehiclesStore().fetchQuickEntries({ force: true })
         })
         .catch((ex) => {
-          toastError(ex.message)
+          toastError(ex)
         })
         .finally(() => {
           this.tryingToCreate = false
@@ -62,7 +62,7 @@ export default {
           <o-field v-if="file">
             <o-input v-model="comments" :placeholder="$t('quickentrynote')" expanded />
           </o-field>
-          <div class="columns">
+          <div class="columns is-variable is-1">
             <div class="column">
               <o-field class="file is-primary" :class="{ 'has-name': !!file }">
                 <o-upload v-model="file" accept="image/*">

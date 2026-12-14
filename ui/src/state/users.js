@@ -5,7 +5,6 @@ import { useAuthStore } from './auth'
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
-    cached: [],
     me: null,
   }),
   actions: {
@@ -55,19 +54,6 @@ export const useUsersStore = defineStore('users', {
           }
           return null
         })
-    },
-    fetchUser({ username }) {
-      // 1. Check if we already have the user as a current user.
-      const { currentUser } = useAuthStore()
-      if (currentUser && currentUser.username === username) {
-        return Promise.resolve(currentUser)
-      }
-      // 2. Check if we've already fetched and cached the user.
-      const matchedUser = this.cached.find((user) => user.username === username)
-      if (matchedUser) {
-        return Promise.resolve(matchedUser)
-      }
-      return Promise.reject(new Error('User not found'))
     },
   },
 })

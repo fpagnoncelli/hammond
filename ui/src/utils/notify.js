@@ -1,6 +1,7 @@
 // Toasts, confirmation dialogs and modals through Oruga's programmatic API
 // (they replace this.$buefy.toast / dialog / modal).
 import { useOruga } from '@oruga-ui/oruga-next'
+import { errorText } from './error-text'
 
 function open(message, variant, { duration = 3000, position = 'top' } = {}) {
   return useOruga().notification.open({
@@ -17,8 +18,9 @@ export function toastSuccess(message, options) {
   return open(message, 'success', options)
 }
 
+// Takes a message or an error.
 export function toastError(message, { duration = 5000, position = 'bottom' } = {}) {
-  return open(message, 'danger', { duration, position })
+  return open(message instanceof Error ? errorText(message) : message, 'danger', { duration, position })
 }
 
 export function confirmDialog({ title, message, confirmText, cancelText, onConfirm }) {

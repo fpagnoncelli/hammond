@@ -14,9 +14,8 @@ export default {
       offlineConfirmed: false,
     }
   },
-  head: {
-    title: 'Page timeout',
-    meta: [{ name: 'description', content: 'The page timed out while loading.' }],
+  head() {
+    return { title: this.$t('errors.unreachable') }
   },
   async created() {
     if (!canReload()) {

@@ -24,10 +24,13 @@ export default {
       vehicleModel: this.getEmptyVehicle(this.vehicle),
     }
   },
-  head: {
-    title: 'Create Vehicle',
+  head() {
+    return { title: this.pageTitle }
   },
   computed: {
+    pageTitle() {
+      return this.$t(this.vehicle.id ? 'editvehicle' : 'createvehicle')
+    },
     ...mapState(useUsersStore, ['me']),
     ...mapState(useVehiclesStore, ['fuelUnitMasters', 'fuelTypeMasters', 'vehicles']),
   },
@@ -81,7 +84,7 @@ export default {
           useVehiclesStore().fetchVehicles()
         })
         .catch((ex) => {
-          toastError(ex.message)
+          toastError(ex)
         })
         .finally(() => {
           this.tryingToCreate = false
@@ -95,7 +98,7 @@ export default {
   <Layout>
     <div class="columns">
       <div class="column is-three-quarters">
-        <h1 class="title">{{ $t('createvehicle') }}</h1>
+        <h1 class="title">{{ pageTitle }}</h1>
       </div>
       <div class="column is-one-quarter">
         <o-button tag="router-link" variant="primary" to="/">
@@ -110,7 +113,7 @@ export default {
       <o-field :label="$t('registration') + `*`">
         <o-input v-model="vehicleModel.registration" type="text" expanded required></o-input>
       </o-field>
-      <o-field label="VIN">
+      <o-field :label="$t('vin')">
         <o-input v-model="vehicleModel.vin" type="text" expanded></o-input>
       </o-field>
       <o-field :label="$t('fueltype') + `*`">
@@ -155,7 +158,7 @@ export default {
       <o-field>
         <o-button type="submit" :disabled="tryingToCreate" variant="primary" expanded>
           <BaseIcon v-if="tryingToCreate" name="sync" spin />
-          <span v-else>{{ $t('createvehicle') }}</span>
+          <span v-else>{{ $t('save') }}</span>
         </o-button>
         <p v-if="authError">
           {{ $t('loginerror') }}

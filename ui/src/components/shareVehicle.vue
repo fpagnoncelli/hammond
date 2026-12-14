@@ -55,21 +55,21 @@ export default {
       }
       confirmDialog({
         title: this.$t('transfervehicle'),
-        message: 'Are you sure you want to do this? You will lose ownership and all editing rights if you confirm.',
-        cancelText: 'Cancel',
-        confirmText: 'Go Ahead',
+        message: this.$t('transferconfirm'),
+        cancelText: this.$t('cancel'),
+        confirmText: this.$t('confirm'),
         onConfirm: () => {
           const url = `/api/vehicles/${this.vehicle.id}/users/${model.id}/transfer`
           axios
             .post(url, {})
             .then(() => {
-              toastSuccess('Vehicle Transferred Successfully')
+              toastSuccess(this.$t('vehicletransferred'))
               setTimeout(() => {
                 this.$router.go()
               }, 3000)
             })
             .catch((ex) => {
-              toastError(ex.message)
+              toastError(ex)
             })
         },
       })

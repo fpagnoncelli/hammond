@@ -3,6 +3,7 @@ package db
 import (
 	"errors"
 	"fmt"
+	"log"
 	"time"
 
 	"gorm.io/gorm"
@@ -39,7 +40,7 @@ func FindOneUser(condition interface{}) (User, error) {
 }
 func SetDisabledStatusForUser(userId string, isDisabled bool) error {
 	//Cannot do this for admin
-	tx := DB.Debug().Model(&User{}).Where("id= ? and role=?", userId, USER).Update("is_disabled", isDisabled)
+	tx := DB.Model(&User{}).Where("id= ? and role=?", userId, USER).Update("is_disabled", isDisabled)
 	return tx.Error
 }
 func GetAllUsers() (*[]User, error) {
@@ -100,7 +101,7 @@ func IsAttachmentSharedWith(attachmentId, userId string) (bool, error) {
 func GetVehicleUsers(vehicleId string) (*[]UserVehicle, error) {
 	var mapping []UserVehicle
 
-	tx := DB.Debug().Preload("User").Where("vehicle_id = ?", vehicleId).Find(&mapping)
+	tx := DB.Preload("User").Where("vehicle_id = ?", vehicleId).Find(&mapping)
 
 	if tx.Error != nil {
 		return nil, tx.Error
@@ -302,7 +303,7 @@ func GetVehicleAttachments(vehicleId string) (*[]Attachment, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = DB.Debug().Model(vehicle).Select("attachments.*,vehicle_attachments.title,vehicle_attachments.entry_id").Preload("User").Association("Attachments").Find(&attachments)
+	err = DB.Model(vehicle).Select("attachments.*,vehicle_attachments.title,vehicle_attachments.entry_id").Preload("User").Association("Attachments").Find(&attachments)
 	if err != nil {
 		return nil, err
 	}
@@ -463,7 +464,7 @@ func UnlockMissedJobs() {
 		var duration = time.Duration(job.Duration)
 		d := job.Date.Add(time.Minute * duration)
 		if d.Before(time.Now()) {
-			fmt.Println(job.Name + " is unlocked")
+			log.Printf("%s is unlocked", job.Name)
 			Unlock(job.Name)
 		}
 	}

@@ -1,8 +1,8 @@
 <script>
-import appConfig from '@src/app.config.json'
 import Layout from '@layouts/main.vue'
 import { useAuthStore } from '@state/auth'
 import { useUsersStore } from '@state/users'
+import { errorText } from '@utils/error-text'
 
 // Error keys the server may put in ?oidcError= after a failed SSO login.
 const OIDC_ERRORS = ['invalid_state', 'not_registered', 'disabled', 'email_not_verified', 'failed']
@@ -20,9 +20,8 @@ export default {
       oidc: null,
     }
   },
-  head: {
-    title: 'Log in',
-    meta: [{ name: 'description', content: `Log in to ${appConfig.title}` }],
+  head() {
+    return { title: this.$t('menu.login') }
   },
   computed: {
     placeholders() {
@@ -72,9 +71,7 @@ export default {
             })
         })
         .catch((error) => {
-          if (error.response?.data?.errors?.login) {
-            this.errorMessage = error.response.data.errors.login
-          }
+          this.errorMessage = errorText(error)
           this.tryingToLogIn = false
           this.authError = error
         })

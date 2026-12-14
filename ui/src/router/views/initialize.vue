@@ -25,8 +25,8 @@ export default {
       },
     }
   },
-  head: {
-    title: 'First Setup',
+  head() {
+    return { title: this.$t('init.title') }
   },
   computed: {
     ...mapState(useAuthStore, ['isInitialized']),
@@ -75,7 +75,7 @@ export default {
         })
         .catch((ex) => {
           this.testSuccess = false
-          toastError(ex.message)
+          toastError(ex)
         })
         .finally(() => (this.isWorking = false))
     },
@@ -92,7 +92,7 @@ export default {
         })
         .catch((ex) => {
           this.testSuccess = false
-          toastError(ex.message)
+          toastError(ex)
         })
         .finally(() => (this.isWorking = false))
     },
@@ -112,7 +112,7 @@ export default {
         })
         .catch((ex) => {
           this.testSuccess = false
-          toastError(ex.message)
+          toastError(ex)
         })
         .finally(() => (this.isWorking = false))
     },

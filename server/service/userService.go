@@ -19,6 +19,9 @@ func CreateUser(userModel *models.RegisterRequest, role db.Role) error {
 		DateFormat:   "MM/dd/yyyy",
 	}
 
+	if _, err := db.FindOneUser(&db.User{Email: toCreate.Email}); err == nil {
+		return ErrEmailTaken
+	}
 	toCreate.SetPassword(userModel.Password)
 
 	return db.CreateUser(&toCreate)
@@ -27,7 +30,7 @@ func CreateUser(userModel *models.RegisterRequest, role db.Role) error {
 
 func GetUserById(id string) (*db.User, error) {
 	var myUserModel db.User
-	tx := db.DB.Debug().Preload("Vehicles").First(&myUserModel, map[string]string{
+	tx := db.DB.Preload("Vehicles").First(&myUserModel, map[string]string{
 		"ID": id,
 	})
 	return &myUserModel, tx.Error

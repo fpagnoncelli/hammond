@@ -4,6 +4,7 @@ import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
+import { importErrorText } from '@utils/error-text'
 import { toastError, toastSuccess } from '@utils/notify'
 
 export default {
@@ -23,9 +24,8 @@ export default {
       importLocation: true,
     }
   },
-  head: {
-    title: 'Import Drivvo',
-    meta: [{ name: 'description', content: 'The Import Drivvo page.' }],
+  head() {
+    return { title: this.$t('importfrom', ['Drivvo']) }
   },
   computed: {
     ...mapState(useUtilsStore, ['isMobile']),
@@ -37,7 +37,7 @@ export default {
       if (this.file != null) {
         return ''
       }
-      return this.isMobile ? 'Choose Photo' : 'Choose CSV'
+      return this.$t('choosecsv')
     },
   },
   methods: {
@@ -53,14 +53,14 @@ export default {
       axios
         .post(`/api/import/drivvo`, formData)
         .then(() => {
-          toastSuccess('Data Imported Successfully')
+          toastSuccess(this.$t('importsuccessfull'))
           this.file = null
           setTimeout(() => this.$router.push({ name: 'home' }), 1000)
         })
         .catch((ex) => {
-          toastError('There was some issue with importing the file. Please check the error message')
+          toastError(this.$t('importerror'))
           if (ex.response && ex.response.data.errors) {
-            this.errors = ex.response.data.errors
+            this.errors = ex.response.data.errors.map(importErrorText)
           }
         })
         .finally(() => {
@@ -75,46 +75,38 @@ export default {
   <Layout>
     <div class="columns box">
       <div class="column">
-        <h1 class="title">Import from Drivvo</h1>
+        <h1 class="title">{{ $t('importfrom', ['Drivvo']) }}</h1>
       </div>
     </div>
     <br />
     <div class="columns">
       <div class="column">
-        <p class="subtitle"> Steps to import data from Drivvo</p>
+        <p class="subtitle">{{ $t('stepstoimport', { name: 'Drivvo' }) }}</p>
         <ol>
-          <li>Export your data from Drivvo in the CSV format.</li>
-          <li
-            >Select the vehicle the exported data is for. You may need to create the vehicle in Hammond first if you
-            haven't already done so</li
-          >
-          <li
-            >Make sure that the <u>Currency</u> and <u>Distance Unit</u> are set correctly in Hammond. Drivvo does not
-            include this information in their export, instead Hammond will use the values set for the user.</li
-          >
-          <li>Similiarly, make sure that the <u>Fuel Unit</u> and <u>Fuel Type</u> are correctly set in the Vehicle.</li>
-          <li>Once you have checked all these points, select the vehicle and import the CSV below.</li>
-          <li><b>Make sure that you do not import the file again as that will create repeat entries.</b></li>
+          <li>{{ $t('importhintdrivvovehicle') }}</li>
+          <!-- eslint-disable-next-line vue/no-v-html -- translation text from our own locale files -->
+          <li v-html="$t('importhintcurrdist')"></li>
+          <!-- eslint-disable-next-line vue/no-v-html -- translation text from our own locale files -->
+          <li v-html="$t('importhintunits')"></li>
+          <li>{{ $t('importhintdrivvoignored') }}</li>
+          <li>{{ $t('checkpointsimportcsv') }}</li>
+          <li>
+            <b>{{ $t('dontimportagain') }}</b>
+          </li>
         </ol>
       </div>
     </div>
-    <p
-      ><b>PS:</b> If you have <em>'income'</em> and <em>'trips'</em> in your export, they will not be imported to
-      Hammond. The fields <em>'Second fuel'</em> and <em>'Third fuel'</em> are are are also ignored as the use case for
-      these is not understood by us. If you have a use case for this, please open a issue on
-      <a href="https://github.com/fpagnoncelli/hammond/issues">issue tracker</a>
-    </p>
     <div class="section box">
       <div class="columns is-multiline">
         <div class="column is-full">
-          <p class="subtitle">Choose the vehicle, then select the Drivvo CSV and press the import button.</p>
+          <p class="subtitle">{{ $t('choosecsvimport', { name: 'Drivvo' }) }}</p>
         </div>
         <div class="column is-full is-flex is-align-content-center">
           <form @submit.prevent="importDrivvo">
             <div class="columns">
               <div class="column">
-                <o-field label="Vehicle">
-                  <o-select v-model="selectedVehicle" placeholder="Select Vehicle" required>
+                <o-field :label="$t('vehicle')">
+                  <o-select v-model="selectedVehicle" :placeholder="$t('selectvehicle')" required>
                     <option v-for="vehicle in myVehicles" :key="vehicle.id" :value="vehicle.id">{{
                       vehicle.nickname
                     }}</option>
@@ -123,8 +115,8 @@ export default {
               </div>
               <div class="column">
                 <o-field>
-                  <o-tooltip label="Whether to import the location for fillups and services or not." multiline>
-                    <o-checkbox v-model="importLocation">Import Location?</o-checkbox>
+                  <o-tooltip :label="$t('importlocationhint')" multiline>
+                    <o-checkbox v-model="importLocation">{{ $t('importlocation') }}</o-checkbox>
                   </o-tooltip>
                 </o-field>
               </div>
@@ -144,7 +136,7 @@ export default {
               </div>
               <div class="column">
                 <o-button type="submit" :disabled="tryingToCreate" variant="primary" class="control">
-                  Import
+                  {{ $t('import') }}
                 </o-button>
               </div>
             </div>

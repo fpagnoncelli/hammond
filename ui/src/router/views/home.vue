@@ -1,6 +1,5 @@
 <script>
 import { mapState } from 'pinia'
-import appConfig from '@src/app.config.json'
 import Layout from '@layouts/main.vue'
 import CreateQuickEntry from '@components/createQuickEntry.vue'
 import ReminderList from '@components/reminderList.vue'
@@ -25,9 +24,8 @@ export default {
       openCards: {},
     }
   },
-  head: {
-    title: 'Home',
-    meta: [{ name: 'description', content: appConfig.description }],
+  head() {
+    return { title: this.$t('menu.home') }
   },
   computed: {
     ...mapState(useUsersStore, ['me']),

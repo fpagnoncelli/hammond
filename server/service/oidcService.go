@@ -230,7 +230,7 @@ func FindOrCreateOIDCUser(claims *OIDCClaims) (*db.User, error) {
 	if err := db.CreateUser(&user); err != nil {
 		return nil, err
 	}
-	log.Printf("OIDC: created user %s", email)
+	log.Printf("OIDC: created user %s", user.ID)
 	return &user, nil
 }
 

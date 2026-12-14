@@ -22,7 +22,6 @@ func DrivvoParseExpenses(content []byte, user *db.User, vehicle *db.Vehicle) ([]
 	var errors []string
 	if err != nil {
 		errors = append(errors, err.Error())
-		println(err.Error())
 		return nil, errors
 	}
 
@@ -35,7 +34,7 @@ func DrivvoParseExpenses(content []byte, user *db.User, vehicle *db.Vehicle) ([]
 
 		totalCost, err := strconv.ParseFloat(record[2], 32)
 		if err != nil {
-			errors = append(errors, "Found and invalid total cost at service/expense row "+strconv.Itoa(index+1))
+			errors = append(errors, "Found an invalid total cost at service/expense row "+strconv.Itoa(index+1))
 		}
 
 		odometer, err := strconv.Atoi(record[0])
@@ -70,7 +69,6 @@ func DrivvoParseRefuelings(content []byte, user *db.User, vehicle *db.Vehicle, i
 	var errors []string
 	if err != nil {
 		errors = append(errors, err.Error())
-		println(err.Error())
 		return nil, errors
 	}
 
@@ -88,7 +86,7 @@ func DrivvoParseRefuelings(content []byte, user *db.User, vehicle *db.Vehicle, i
 
 		totalCost, err := strconv.ParseFloat(record[4], 32)
 		if err != nil {
-			errors = append(errors, "Found and invalid total cost at refuel row "+strconv.Itoa(index+1))
+			errors = append(errors, "Found an invalid total cost at refuel row "+strconv.Itoa(index+1))
 		}
 
 		odometer, err := strconv.Atoi(record[0])

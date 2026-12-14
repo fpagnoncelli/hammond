@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -25,7 +24,7 @@ func main() {
 	var err error
 	db.DB, err = db.Init()
 	if err != nil {
-		fmt.Println("status: ", err)
+		log.Printf("cannot open the database: %v", err)
 	} else {
 		db.Migrate()
 	}

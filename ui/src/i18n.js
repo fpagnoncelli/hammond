@@ -42,7 +42,9 @@ export const availableLanguages = Object.keys(messages)
 
 // Switch to the user's language, or back to the browser's when it is empty.
 export function applyUserLanguage(language) {
-  i18n.global.locale.value = language && messages[language] ? language : browserLocale
+  const locale = language && messages[language] ? language : browserLocale
+  i18n.global.locale.value = locale
+  document.documentElement.lang = locale
 }
 
 export default i18n

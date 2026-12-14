@@ -14,6 +14,23 @@ describe('locales', () => {
     expect(availableLanguages.map((l) => l.code)).toContain('it')
   })
 
+  it.each(Object.keys(messages))('%s has every text', (locale) => {
+    expect(keys(messages[locale]).sort()).toEqual(keys(messages.en).sort())
+  })
+
+  it('has every text the code uses', () => {
+    const sources = import.meta.glob(['./**/*.vue', './**/*.js', '!./**/*.test.js'], {
+      eager: true,
+      query: '?raw',
+      import: 'default',
+    })
+    const used = Object.values(sources).flatMap((source) =>
+      [...source.matchAll(/\bt\(\s*['"`]([\w.]+\w)['"`]/g)].map((match) => match[1])
+    )
+    expect(used.length).toBeGreaterThan(100)
+    expect(used.filter((key) => !keys(messages.en).includes(key))).toEqual([])
+  })
+
   // vue-i18n 9+ treats { } @ $ | as message syntax; a stray one breaks the message.
   it.each(Object.keys(messages))('every %s message compiles', (locale) => {
     const errors = []
