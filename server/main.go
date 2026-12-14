@@ -55,6 +55,7 @@ func main() {
 	controllers.RegisteImportController(router)
 	controllers.RegisterReportsController(router)
 	controllers.RegisterBackupController(router)
+	controllers.RegisterReminderController(router)
 
 	go assetEnv()
 	scheduler := intiCron()

@@ -3,6 +3,7 @@ import { mapState } from 'pinia'
 import appConfig from '@src/app.config.json'
 import Layout from '@layouts/main.vue'
 import CreateQuickEntry from '@components/createQuickEntry.vue'
+import ReminderList from '@components/reminderList.vue'
 import StatsWidget from '@components/statsWidget.vue'
 import { useUsersStore } from '@state/users'
 import { useUtilsStore } from '@state/utils'
@@ -11,7 +12,7 @@ import { formatCurrency } from '@utils/currency'
 import { formatDate } from '@utils/format-date'
 
 export default {
-  components: { Layout, CreateQuickEntry, StatsWidget },
+  components: { Layout, CreateQuickEntry, ReminderList, StatsWidget },
   props: {
     user: {
       type: Object,
@@ -77,6 +78,7 @@ export default {
         </div>
       </div>
     </o-notification>
+    <ReminderList />
     <CreateQuickEntry />
     <StatsWidget :user="me" />
     <br />

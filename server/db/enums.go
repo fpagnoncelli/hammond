@@ -36,21 +36,6 @@ const (
 	USER
 )
 
-type AlertFrequency int
-
-const (
-	ONETIME AlertFrequency = iota
-	RECURRING
-)
-
-type AlertType int
-
-const (
-	DISTANCE AlertType = iota
-	TIME
-	BOTH
-)
-
 type EnumDetail struct {
 	Key string `json:"key"`
 }

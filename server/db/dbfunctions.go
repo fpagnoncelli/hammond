@@ -187,11 +187,6 @@ func GetFillupsByVehicleId(id string) (*[]Fillup, error) {
 	result := DB.Preload(clause.Associations).Order("date desc, odo_reading desc").Find(&obj, &Fillup{VehicleID: id})
 	return &obj, result.Error
 }
-func GetLatestFillupsByVehicleId(id string) (*Fillup, error) {
-	var obj Fillup
-	result := DB.Preload(clause.Associations).Order("date desc, odo_reading desc").First(&obj, &Fillup{VehicleID: id})
-	return &obj, result.Error
-}
 func GetFillupsByVehicleIdSince(id string, since time.Time) (*[]Fillup, error) {
 	var obj []Fillup
 	result := DB.Where("date >= ? AND vehicle_id = ?", since, id).Preload(clause.Associations).Order("date desc, odo_reading desc").Find(&obj)
@@ -222,11 +217,6 @@ func GetExpensesByVehicleId(id string) (*[]Expense, error) {
 	result := DB.Preload(clause.Associations).Order("date desc").Find(&obj, &Expense{VehicleID: id})
 	return &obj, result.Error
 }
-func GetLatestExpenseByVehicleId(id string) (*Expense, error) {
-	var obj Expense
-	result := DB.Preload(clause.Associations).Order("date desc").First(&obj, &Expense{VehicleID: id})
-	return &obj, result.Error
-}
 func GetExpenseById(id string) (*Expense, error) {
 	var obj Expense
 	result := DB.Preload(clause.Associations).First(&obj, "id=?", id)
@@ -252,6 +242,9 @@ func DeleteFillupByVehicleId(id string) error {
 
 	result := DB.Where("vehicle_id=?", id).Delete(&Fillup{})
 	return result.Error
+}
+func DeleteRemindersByVehicleId(id string) error {
+	return DB.Where("vehicle_id = ?", id).Delete(&Reminder{}).Error
 }
 func DeleteExpenseByVehicleId(id string) error {
 	result := DB.Where("vehicle_id=?", id).Delete(&Expense{})
@@ -357,28 +350,28 @@ func DeleteUser(id string) (files []string, err error) {
 	return files, err
 }
 
-func GeAlertById(id string) (*VehicleAlert, error) {
-	var alert VehicleAlert
-	result := DB.Preload(clause.Associations).First(&alert, "id=?", id)
-	return &alert, result.Error
-}
-func GetAlertOccurenceByAlertId(id string) (*[]AlertOccurance, error) {
-	var alertOccurance []AlertOccurance
-	result := DB.Preload(clause.Associations).Order("created_at desc").Find(&alertOccurance, "vehicle_alert_id=?", id)
-	return &alertOccurance, result.Error
+func GetReminders(vehicleId string) (reminders []Reminder, err error) {
+	// Without a date last.
+	err = DB.Where("vehicle_id = ?", vehicleId).Order("due_date = '', due_date, due_odo").Find(&reminders).Error
+	return reminders, err
 }
 
-func GetUnprocessedAlertOccurances() (*[]AlertOccurance, error) {
-	var alertOccurance []AlertOccurance
-	result := DB.Preload(clause.Associations).Order("created_at desc").Find(&alertOccurance, "process_date is NULL")
-	return &alertOccurance, result.Error
+func GetReminder(vehicleId, id string) (*Reminder, error) {
+	var reminder Reminder
+	err := DB.Where("vehicle_id = ? AND id = ?", vehicleId, id).First(&reminder).Error
+	return &reminder, err
 }
-func MarkAlertOccuranceAsProcessed(id string, alertProcessType AlertType, date time.Time) error {
-	tx := DB.Debug().Model(&AlertOccurance{}).Where("id= ?", id).
-		Update("alert_process_type", alertProcessType).
-		Update("process_date", date)
-	return tx.Error
 
+func DeleteReminder(id string) error {
+	return DB.Where("id = ?", id).Delete(&Reminder{}).Error
+}
+
+// GetLatestOdoReading returns the highest reading of fillups and expenses, or 0.
+func GetLatestOdoReading(vehicleId string) (odo int, err error) {
+	err = DB.Raw(`SELECT COALESCE(MAX(odo_reading), 0) FROM (
+		SELECT odo_reading FROM fillups WHERE vehicle_id = ?
+		UNION ALL SELECT odo_reading FROM expenses WHERE vehicle_id = ?)`, vehicleId, vehicleId).Scan(&odo).Error
+	return odo, err
 }
 
 func UpdateSettings(setting *Setting) error {

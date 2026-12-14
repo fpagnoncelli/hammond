@@ -255,6 +255,41 @@
     "userdeleted": "User deleted",
     "userupdated": "User saved",
     "keeppassword": "Leave empty to keep the current one",
+    "reminders": {
+        "title": "Reminders",
+        "add": "Add reminder",
+        "edit": "Edit reminder",
+        "delete": "Delete reminder",
+        "deleteconfirm": "\"{title}\" will be deleted. This cannot be undone.",
+        "none": "No reminders: add road tax, insurance, servicing...",
+        "duedate": "Due date",
+        "dueodo": "Due at ({0})",
+        "repeatmonths": "Repeat every (months)",
+        "repeatdistance": "Repeat every ({0})",
+        "hint": "Fill in the date, the odometer or both: whichever comes first counts.",
+        "needsdue": "Enter a date or an odometer reading",
+        "months": "{count} month | {count} months",
+        "every": "every {0}",
+        "saved": "Reminder saved",
+        "deleted": "Reminder deleted",
+        "markdone": "Done",
+        "doneon": "Done on",
+        "amounthint": "Creates the expense too. Leave empty for none.",
+        "done": "Done!",
+        "donewithexpense": "Done, expense created",
+        "status": {
+            "overdue": "Overdue",
+            "soon": "Due soon",
+            "later": "OK"
+        },
+        "examples": {
+            "tax": "Road tax",
+            "insurance": "Insurance",
+            "inspection": "Inspection",
+            "service": "Service",
+            "tyres": "Tyre change"
+        }
+    },
     "offline": {
         "title": "You are offline.",
         "desc": "You see the last data loaded. You can still add fillups and expenses.",

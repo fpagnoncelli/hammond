@@ -51,6 +51,7 @@ func newTestApp(t *testing.T) *testApp {
 	RegisteImportController(router)
 	RegisterReportsController(router)
 	RegisterBackupController(router)
+	RegisterReminderController(router)
 	return &testApp{t: t, r: r}
 }
 
