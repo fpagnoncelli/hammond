@@ -233,6 +233,11 @@ func UpdateFillup(fillupId string, model models.UpdateFillupRequest) error {
 	if err != nil {
 		return err
 	}
+	if toUpdate.VehicleID != model.VehicleID {
+		if err := db.MoveEntryAttachments(fillupId, model.VehicleID); err != nil {
+			return err
+		}
+	}
 	// Listing the columns also saves empty values, e.g. a removed comment.
 	return db.DB.Model(&toUpdate).Select("VehicleID", "FuelUnit", "FuelQuantity", "PerUnitPrice", "TotalAmount",
 		"OdoReading", "IsTankFull", "HasMissedFillup", "Comments", "FillingStation", "UserID", "FuelSubType", "Date",
@@ -258,6 +263,11 @@ func UpdateExpense(fillupId string, model models.UpdateExpenseRequest) error {
 	if err != nil {
 		return err
 	}
+	if toUpdate.VehicleID != model.VehicleID {
+		if err := db.MoveEntryAttachments(fillupId, model.VehicleID); err != nil {
+			return err
+		}
+	}
 	return db.DB.Model(&toUpdate).Select("VehicleID", "Amount", "OdoReading", "ExpenseType", "Comments", "UserID", "Date").Updates(db.Expense{
 		VehicleID:   model.VehicleID,
 		Amount:      model.Amount,
@@ -276,11 +286,12 @@ func DeleteExpenseById(expenseId string) error {
 	return db.DeleteExpenseById(expenseId)
 }
 
-func CreateVehicleAttachment(vehicleId, attachmentId, title string) error {
+func CreateVehicleAttachment(vehicleId, attachmentId, title, entryId string) error {
 	model := &db.VehicleAttachment{
 		AttachmentID: attachmentId,
 		VehicleID:    vehicleId,
 		Title:        title,
+		EntryID:      entryId,
 	}
 	return db.DB.Create(model).Error
 }

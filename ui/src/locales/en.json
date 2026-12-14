@@ -262,6 +262,9 @@
     "archivedhint": "For vehicles you no longer have: they leave the home page and keep their history.",
     "archivedvehicles": "Archived vehicles",
     "maybemissed": "This is much more distance than usual since the last fillup. If you did not record one, tick the box above: consumption will stay correct.",
+    "exportcsvhint": "Export the fillups and expenses of this period to a CSV file",
+    "quickentrynote": "Note, e.g. the odometer",
+    "fillup": "Fillup",
     "reminders": {
         "title": "Reminders",
         "add": "Add reminder",

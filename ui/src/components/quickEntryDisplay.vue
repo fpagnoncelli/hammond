@@ -38,19 +38,17 @@ export default {
     formatDateTime,
     onSelect(entry) {
       this.quickEntry = entry
-      if (entry) {
-        this.showQuickEntry(entry)
-      }
+      this.$emit('update:modelValue', entry)
+    },
+    imageUrl(entry) {
+      return `/api/attachments/${entry.attachmentId}/file?access_token=${this.user.token}`
     },
     showQuickEntry(entry) {
       openModal({
         component: h('p', { class: 'image' }, [
-          h('img', {
-            src: `/api/attachments/${entry.attachmentId}/file?access_token=${this.user.token}`,
-          }),
+          h('img', { src: this.imageUrl(entry) }),
         ]),
       })
-      this.$emit('update:modelValue', entry)
     },
   },
 }
@@ -70,9 +68,31 @@ export default {
           {{ $t('created') }}: {{ formatDateTime(option.createdAt) }}
         </option>
       </o-select>
-      <p class="control">
-        <o-button v-if="quickEntry" variant="primary" @click="showQuickEntry(quickEntry)">Show</o-button>
-      </p>
     </o-field>
   </div>
+  <!-- In a corner, to stay in view while filling in the form. -->
+  <div v-if="quickEntry" class="quick-entry">
+    <img :src="imageUrl(quickEntry)" :alt="$t('quickentry', 1)" @click="showQuickEntry(quickEntry)" />
+    <p v-if="quickEntry.comments">{{ quickEntry.comments }}</p>
+  </div>
 </template>
+
+<style scoped>
+.quick-entry {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 5;
+  max-width: 35vw;
+  padding: 0.5rem;
+  border-radius: var(--bulma-radius);
+  background: var(--bulma-scheme-main);
+  box-shadow: var(--bulma-shadow);
+}
+
+.quick-entry img {
+  display: block;
+  max-height: 14rem;
+  cursor: zoom-in;
+}
+</style>

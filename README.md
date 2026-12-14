@@ -69,13 +69,13 @@ The project is written using Go for the backend and Vuejs for the front end.
 - Track fuel and other expenses
 - Reminders by date or distance (road tax, insurance, servicing)
 - Share vehicles across multiple users
-- Save attachment against vehicles
+- Save attachments on vehicles, fillups and expenses
 - Quick Entries (take a photo of a receipt or pump screen to make entry later)
 - Vehicle level and overall reporting
 - Fuel consumption of each fillup and on average, also for vehicles with two fuels (petrol and LPG, plug-in hybrids)
 - Light and dark theme
 - Installable on phones, with [offline use](#mobile-app-and-offline-use)
-- Import from Fuelly and Drivvo
+- Import from Fuelly and Drivvo, export to CSV
 - Scheduled backups, with download and restore from the UI
 
 ## Installation

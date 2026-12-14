@@ -262,6 +262,9 @@
     "archivedhint": "Per i veicoli che non hai più: escono dalla home e mantengono lo storico.",
     "archivedvehicles": "Veicoli archiviati",
     "maybemissed": "Dall'ultimo rifornimento sono passati molti più chilometri del solito. Se non ne hai registrato uno, spunta la casella qui sopra: il consumo resterà corretto.",
+    "exportcsvhint": "Esporta in CSV i rifornimenti e le spese di questo periodo",
+    "quickentrynote": "Nota, per esempio i chilometri",
+    "fillup": "Rifornimento",
     "reminders": {
         "title": "Scadenze",
         "add": "Aggiungi scadenza",

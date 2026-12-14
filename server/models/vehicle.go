@@ -84,7 +84,8 @@ type CreateExpenseRequest struct {
 }
 
 type CreateVehicleAttachmentModel struct {
-	Title string `form:"title" json:"title" binding:"required"`
+	Title   string `form:"title" json:"title" binding:"required"`
+	EntryID string `form:"entryId" json:"entryId"`
 }
 
 type VehicleStatsModel struct {

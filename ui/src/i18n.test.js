@@ -10,7 +10,7 @@ function keys(obj, prefix = '') {
 
 describe('locales', () => {
   it('loads every locale file', () => {
-    expect(Object.keys(messages).sort()).toEqual(['da', 'de', 'en', 'fr', 'hu', 'it', 'sl', 'zh'])
+    expect(Object.keys(messages).sort()).toEqual(['da', 'de', 'en', 'fr', 'hu', 'it', 'pl', 'sl', 'zh'])
     expect(availableLanguages.map((l) => l.code)).toContain('it')
   })
 
