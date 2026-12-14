@@ -51,10 +51,14 @@ export const useVehiclesStore = defineStore('vehicles', {
         return response.data
       })
     },
-    fetchVehicleById({ vehicleId }) {
+    async fetchVehicleById({ vehicleId }) {
+      // The list is also there offline, single vehicles may not be.
+      if (!this.vehicles.length) {
+        await this.fetchVehicles()
+      }
       const matchedVehicle = this.vehicles.find((vehicle) => vehicle.id === vehicleId)
       if (matchedVehicle) {
-        return Promise.resolve(matchedVehicle)
+        return matchedVehicle
       }
       return axios.get('/api/vehicles/' + vehicleId).then((response) => response.data)
     },

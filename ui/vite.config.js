@@ -1,11 +1,28 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 const src = (path) => fileURLToPath(new URL(`./src/${path}`, import.meta.url))
 
+// Emits src/sw.js as /sw.js, with the list of built files to keep for offline use.
+const serviceWorker = {
+  name: 'service-worker',
+  apply: 'build',
+  enforce: 'post',
+  generateBundle(_, bundle) {
+    const files = ['/', ...Object.keys(bundle).filter((name) => name.startsWith('assets/')).map((name) => `/${name}`)]
+    const version = createHash('sha256').update(files.join()).update(bundle['index.html'].source).digest('hex')
+    const source = readFileSync(src('sw.js'), 'utf8')
+      .replace('__FILES__)', `${JSON.stringify(files)})`)
+      .replace('app-__VERSION__', `app-${version.slice(0, 12)}`)
+    this.emitFile({ type: 'asset', fileName: 'sw.js', source })
+  },
+}
+
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), serviceWorker],
   resolve: {
     alias: {
       '@src': src(''),

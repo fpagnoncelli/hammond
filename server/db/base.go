@@ -17,6 +17,8 @@ type Base struct {
 
 //BeforeCreate
 func (base *Base) BeforeCreate(tx *gorm.DB) error {
-	tx.Statement.SetColumn("ID", uuid.NewString())
+	if base.ID == "" {
+		tx.Statement.SetColumn("ID", uuid.NewString())
+	}
 	return nil
 }

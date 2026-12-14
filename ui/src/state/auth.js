@@ -20,6 +20,10 @@ export const useAuthStore = defineStore('auth', {
       this.validate()
     },
     setCurrentUser(newValue) {
+      // Data kept for offline use (see src/sw.js) belongs to the previous user.
+      if (newValue?.email !== this.currentUser?.email) {
+        window.caches?.delete('hammond-data')
+      }
       this.currentUser = newValue
       saveState('auth.currentUser', newValue)
       setDefaultAuthHeaders(newValue)

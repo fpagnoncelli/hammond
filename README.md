@@ -72,6 +72,7 @@ The project is written using Go for the backend and Vuejs for the front end.
 - Quick Entries (take a photo of a receipt or pump screen to make entry later)
 - Vehicle level and overall reporting
 - Light and dark theme
+- Installable on phones, with [offline use](#mobile-app-and-offline-use)
 - Import from Fuelly and Drivvo
 - Scheduled backups, with download and restore from the UI
 
@@ -146,9 +147,19 @@ What they set up:
 
 The Docker image still runs as root by default, so existing installations keep working with volumes owned by root. To run it as non-root with Docker, give the user group 0 or make sure it owns the volumes, e.g. `docker run --user 1000:0 …`.
 
-### Install as an app
+### Mobile app and offline use
 
-Open Hammond in the phone's browser and choose *Install app* or *Add to Home Screen*. Android and desktop browsers require HTTPS for this.
+Hammond is a Progressive Web App: open it in the browser and choose *Install app* or *Add to Home Screen*.
+
+**It also works without a connection**, for example at a petrol station with no signal:
+
+- The app opens and shows the last data loaded on that device.
+- New fillups and expenses are saved on the device and sent automatically when the connection is back. A banner shows how many are waiting.
+- Editing, deleting, photos and attachments still need a connection.
+
+Both installing and opening offline **require HTTPS**, e.g. through a reverse proxy. After installing, open the app once more while online, so that it has everything it needs.
+
+The data kept for offline use is removed from the device at logout. Entries not sent yet are kept until the same user logs in again.
 
 ### Environment Variables
 
@@ -272,8 +283,8 @@ Distributed under the AGPL-3.0 License. See `LICENSE` for more information.
 - [ ] Vehicle specific reminders (servicing etc)
 - [ ] Full Progressive Web App
   - [x] Installable on phone and desktop
-  - [ ] Service worker that caches the app shell, so Hammond opens instantly and stays usable on a poor connection
-  - [ ] Offline fillups and expenses: entries made without a connection are queued and synced when back online
+  - [x] Opens and shows the last data without a connection
+  - [x] Offline fillups and expenses, sent when back online
   - [ ] Quick entries from the phone camera, and share target support (share a receipt photo to Hammond)
   - [ ] Notifications for vehicle reminders (Web Push)
   - [x] Mobile layout for the most used screens

@@ -26,8 +26,8 @@ export default {
   },
   data() {
     return {
-      fillups: [],
-      expenses: [],
+      fillups: this.vehicle.fillups || [],
+      expenses: this.vehicle.expenses || [],
       attachments: [],
       showAttachmentForm: false,
       file: null,

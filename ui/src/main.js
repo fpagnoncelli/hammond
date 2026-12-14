@@ -138,3 +138,7 @@ initStores()
 
 app.use(router)
 app.mount('#app')
+
+if (import.meta.env.PROD) {
+  navigator.serviceWorker?.register('/sw.js')
+}

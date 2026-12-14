@@ -6,6 +6,7 @@ import Layout from '@layouts/main.vue'
 import QuickEntryDisplay from '@components/quickEntryDisplay.vue'
 import TextAutocomplete from '@components/textAutocomplete.vue'
 import { useAuthStore } from '@state/auth'
+import { useOfflineStore } from '@state/offline'
 import { useUsersStore } from '@state/users'
 import { useVehiclesStore } from '@state/vehicles'
 import { toastError, toastSuccess } from '@utils/notify'
@@ -91,7 +92,9 @@ export default {
         .then((data) => {
           this.users = data
         })
-        .catch((err) => console.log(err))
+        .catch(() => {
+          this.users = [{ userId: this.me.id, name: this.me.name }]
+        })
     },
     fetchVehicleFuelSubTypes() {
       useVehiclesStore()
@@ -132,12 +135,12 @@ export default {
       this.fillupModel.vehicleId = this.selectedVehicle.id
       const request = this.fillup.id
         ? axios.put(`/api/vehicles/${this.selectedVehicle.id}/fillups/${this.fillup.id}`, this.fillupModel)
-        : axios.post(`/api/vehicles/${this.selectedVehicle.id}/fillups`, this.fillupModel)
+        : useOfflineStore().save(`/api/vehicles/${this.selectedVehicle.id}/fillups`, this.fillupModel)
       request
-        .then(() => {
-          toastSuccess(this.$t('fillupsavedsuccessfully'))
-          this.fillupModel = this.getEmptyFillup()
+        .then((sent) => {
+          toastSuccess(this.$t(sent === false ? 'offline.saved' : 'fillupsavedsuccessfully'))
           this.markQuickEntryProcessed()
+          this.$router.push(`/vehicles/${this.selectedVehicle.id}`)
         })
         .catch((ex) => {
           toastError(ex)

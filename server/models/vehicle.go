@@ -40,6 +40,8 @@ type UserVehicleSimpleModel struct {
 }
 
 type CreateFillupRequest struct {
+	// Optional: sending the same id again does not create another entry.
+	ID              string       `form:"id" json:"id" binding:"omitempty,uuid"`
 	VehicleID       string       `form:"vehicleId" json:"vehicleId" binding:"required"`
 	FuelUnit        *db.FuelUnit `form:"fuelUnit" json:"fuelUnit" binding:"required"`
 	FuelQuantity    float32      `form:"fuelQuantity" json:"fuelQuantity" binding:"required"`
@@ -64,6 +66,8 @@ type UpdateExpenseRequest struct {
 }
 
 type CreateExpenseRequest struct {
+	// Optional: sending the same id again does not create another entry.
+	ID        string `form:"id" json:"id" binding:"omitempty,uuid"`
 	VehicleID string `form:"vehicleId" json:"vehicleId" binding:"required"`
 
 	Amount     float32 `form:"amount" json:"amount"`
