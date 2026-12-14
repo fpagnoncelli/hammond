@@ -278,6 +278,10 @@
         "dueodo": "Esedékes ({0})",
         "repeatmonths": "Ismétlés (hónaponként)",
         "repeatdistance": "Ismétlés ({0})",
+        "amount": "Összeg",
+        "repeatuntil": "Ismétlés eddig",
+        "until": "eddig: {0}",
+        "auto": "A kiadás automatikus rögzítése az esedékesség napján",
         "hint": "Adja meg a dátumot, a kilométeróra állását vagy mindkettőt: amelyik előbb bekövetkezik, az számít.",
         "needsdue": "Adjon meg egy dátumot vagy a kilométeróra állását",
         "months": "{count} hónap",
@@ -292,14 +296,16 @@
         "status": {
             "overdue": "Lejárt",
             "soon": "Hamarosan",
-            "later": "OK"
+            "later": "OK",
+            "auto": "Automatikus"
         },
         "examples": {
             "tax": "Gépjárműadó",
             "insurance": "Biztosítás",
             "inspection": "Műszaki vizsga",
             "service": "Szerviz",
-            "tyres": "Gumicsere"
+            "tyres": "Gumicsere",
+            "loan": "Hitel vagy lízing"
         }
     },
     "offline": {
@@ -380,6 +386,7 @@
         "cannot_write_in_the_backup_folder": "A Hammond nem tud írni a biztonsági mentések mappájába.",
         "a_password_is_required": "Jelszó megadása kötelező.",
         "this_user_logs_in_with_single_sign_on": "Ez a felhasználó egyszeri bejelentkezést (SSO) használ.",
-        "this_user_is_managed_by_the_identity_provider": "A felhasználó nevét, e-mail-címét és jelszavát az identitásszolgáltató kezeli."
+        "this_user_is_managed_by_the_identity_provider": "A felhasználó nevét, e-mail-címét és jelszavát az identitásszolgáltató kezeli.",
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Az automatikus kiadáshoz mai vagy későbbi dátum és összeg kell, távolság nélkül."
     }
 }

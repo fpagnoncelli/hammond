@@ -485,7 +485,7 @@ export default {
           {{ formatCurrency(props.row.amount, props.row.currency) }}
         </o-table-column>
         <o-table-column v-slot="props" field="odoReading" :label="$t('odometer')" numeric>
-          {{ `${props.row.odoReading} ${$t('unit.short.' + me.distanceUnitDetail.key)}` }}
+          {{ props.row.odoReading ? `${props.row.odoReading} ${$t('unit.short.' + me.distanceUnitDetail.key)}` : '' }}
         </o-table-column>
         <o-table-column v-if="users.length > 1" v-slot="props" field="userId" :label="$t('by')">
           {{ `${props.row.user.name}` }}

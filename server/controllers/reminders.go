@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"errors"
 	"net/http"
 	"slices"
 
@@ -60,7 +61,12 @@ func saveReminder(c *gin.Context, reminder *db.Reminder) {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 		return
 	}
-	reminderResult(c, reminder, service.SaveReminder(reminder, request))
+	err := service.SaveReminder(reminder, request, currentUserID(c))
+	if errors.Is(err, service.ErrAutoExpense) {
+		c.JSON(http.StatusUnprocessableEntity, common.NewError("reminder", err))
+		return
+	}
+	reminderResult(c, reminder, err)
 }
 
 func completeReminder(c *gin.Context) {

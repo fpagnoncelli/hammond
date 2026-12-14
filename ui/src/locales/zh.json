@@ -278,6 +278,10 @@
         "dueodo": "到期里程（{0}）",
         "repeatmonths": "重复间隔（月）",
         "repeatdistance": "重复间隔（{0}）",
+        "amount": "金额",
+        "repeatuntil": "重复至",
+        "until": "至 {0}",
+        "auto": "到期日自动记录支出",
         "hint": "填写日期、里程或两者：以先到者为准。",
         "needsdue": "请输入日期或里程",
         "months": "{count} 个月",
@@ -292,14 +296,16 @@
         "status": {
             "overdue": "已过期",
             "soon": "即将到期",
-            "later": "正常"
+            "later": "正常",
+            "auto": "自动"
         },
         "examples": {
             "tax": "车船税",
             "insurance": "保险",
             "inspection": "年检",
             "service": "保养",
-            "tyres": "更换轮胎"
+            "tyres": "更换轮胎",
+            "loan": "贷款或租赁"
         }
     },
     "offline": {
@@ -380,6 +386,7 @@
         "cannot_write_in_the_backup_folder": "Hammond 无法写入备份文件夹。",
         "a_password_is_required": "必须填写密码。",
         "this_user_logs_in_with_single_sign_on": "此用户使用单点登录。",
-        "this_user_is_managed_by_the_identity_provider": "此用户的姓名、邮箱和密码由身份提供商管理。"
+        "this_user_is_managed_by_the_identity_provider": "此用户的姓名、邮箱和密码由身份提供商管理。",
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "自动支出需要今天或之后的日期和金额，且不能设置里程。"
     }
 }

@@ -278,6 +278,10 @@
         "dueodo": "Fällig bei ({0})",
         "repeatmonths": "Wiederholen alle (Monate)",
         "repeatdistance": "Wiederholen alle ({0})",
+        "amount": "Betrag",
+        "repeatuntil": "Wiederholen bis",
+        "until": "bis {0}",
+        "auto": "Ausgabe am Fälligkeitstag automatisch eintragen",
         "hint": "Gib das Datum, den Kilometerstand oder beides an: Was zuerst eintritt, zählt.",
         "needsdue": "Gib ein Datum oder einen Kilometerstand ein",
         "months": "{count} Monat | {count} Monate",
@@ -292,14 +296,16 @@
         "status": {
             "overdue": "Überfällig",
             "soon": "Bald fällig",
-            "later": "OK"
+            "later": "OK",
+            "auto": "Automatisch"
         },
         "examples": {
             "tax": "Kfz-Steuer",
             "insurance": "Versicherung",
             "inspection": "Hauptuntersuchung",
             "service": "Inspektion",
-            "tyres": "Reifenwechsel"
+            "tyres": "Reifenwechsel",
+            "loan": "Kredit oder Leasing"
         }
     },
     "offline": {
@@ -380,6 +386,7 @@
         "cannot_write_in_the_backup_folder": "Hammond kann nicht in den Sicherungsordner schreiben.",
         "a_password_is_required": "Ein Passwort ist erforderlich.",
         "this_user_logs_in_with_single_sign_on": "Dieser Benutzer meldet sich per Single Sign-on an.",
-        "this_user_is_managed_by_the_identity_provider": "Name, E-Mail und Passwort dieses Benutzers werden vom Identitätsanbieter verwaltet."
+        "this_user_is_managed_by_the_identity_provider": "Name, E-Mail und Passwort dieses Benutzers werden vom Identitätsanbieter verwaltet.",
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Eine automatische Ausgabe braucht ein Datum ab heute und einen Betrag, ohne Strecke."
     }
 }

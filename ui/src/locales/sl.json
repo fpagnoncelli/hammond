@@ -278,6 +278,10 @@
         "dueodo": "Pri ({0})",
         "repeatmonths": "Ponovi na (meseci)",
         "repeatdistance": "Ponovi na ({0})",
+        "amount": "Znesek",
+        "repeatuntil": "Ponavljaj do",
+        "until": "do {0}",
+        "auto": "Samodejno zabeleži strošek na dan zapadlosti",
         "hint": "Vnesite datum, stanje števca ali oboje: velja, kar nastopi prej.",
         "needsdue": "Vnesite datum ali stanje števca",
         "months": "{count} mes.",
@@ -292,14 +296,16 @@
         "status": {
             "overdue": "Zamujeno",
             "soon": "Kmalu",
-            "later": "OK"
+            "later": "OK",
+            "auto": "Samodejno"
         },
         "examples": {
             "tax": "Letna dajatev",
             "insurance": "Zavarovanje",
             "inspection": "Tehnični pregled",
             "service": "Servis",
-            "tyres": "Menjava pnevmatik"
+            "tyres": "Menjava pnevmatik",
+            "loan": "Posojilo ali najem"
         }
     },
     "offline": {
@@ -380,6 +386,7 @@
         "cannot_write_in_the_backup_folder": "Hammond ne more pisati v mapo varnostnih kopij.",
         "a_password_is_required": "Geslo je obvezno.",
         "this_user_logs_in_with_single_sign_on": "Ta uporabnik se prijavlja z enotno prijavo.",
-        "this_user_is_managed_by_the_identity_provider": "Ime, e-pošto in geslo tega uporabnika upravlja ponudnik identitete."
+        "this_user_is_managed_by_the_identity_provider": "Ime, e-pošto in geslo tega uporabnika upravlja ponudnik identitete.",
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Samodejni strošek potrebuje datum od danes naprej in znesek, brez razdalje."
     }
 }

@@ -278,6 +278,10 @@
         "dueodo": "Senest ved ({0})",
         "repeatmonths": "Gentag hver (måneder)",
         "repeatdistance": "Gentag hver ({0})",
+        "amount": "Beløb",
+        "repeatuntil": "Gentag indtil",
+        "until": "indtil {0}",
+        "auto": "Registrer udgiften automatisk på forfaldsdagen",
         "hint": "Angiv datoen, kilometertallet eller begge: det, der kommer først, tæller.",
         "needsdue": "Angiv en dato eller et kilometertal",
         "months": "{count} måned | {count} måneder",
@@ -292,14 +296,16 @@
         "status": {
             "overdue": "Overskredet",
             "soon": "Snart",
-            "later": "OK"
+            "later": "OK",
+            "auto": "Automatisk"
         },
         "examples": {
             "tax": "Ejerafgift",
             "insurance": "Forsikring",
             "inspection": "Syn",
             "service": "Service",
-            "tyres": "Dækskift"
+            "tyres": "Dækskift",
+            "loan": "Lån eller leasing"
         }
     },
     "offline": {
@@ -380,6 +386,7 @@
         "cannot_write_in_the_backup_folder": "Hammond kan ikke skrive i mappen til sikkerhedskopier.",
         "a_password_is_required": "Der kræves en adgangskode.",
         "this_user_logs_in_with_single_sign_on": "Denne bruger logger ind med single sign-on.",
-        "this_user_is_managed_by_the_identity_provider": "Navn, e-mail og adgangskode for denne bruger administreres af identitetsudbyderen."
+        "this_user_is_managed_by_the_identity_provider": "Navn, e-mail og adgangskode for denne bruger administreres af identitetsudbyderen.",
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "En automatisk udgift kræver en dato fra i dag og frem og et beløb, uden afstand."
     }
 }

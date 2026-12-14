@@ -4,11 +4,12 @@ import { format } from 'date-fns'
 import { mapState } from 'pinia'
 import TextAutocomplete from '@components/textAutocomplete.vue'
 import { useUsersStore } from '@state/users'
+import { formatCurrency } from '@utils/currency'
 import { formatDate } from '@utils/format-date'
 import { confirmDialog, toastError, toastSuccess } from '@utils/notify'
 
 const today = () => format(new Date(), 'yyyy-MM-dd')
-const statusVariant = { overdue: 'is-danger', soon: 'is-warning', later: 'is-success' }
+const statusVariant = { overdue: 'is-danger', soon: 'is-warning', later: 'is-success', auto: 'is-info' }
 
 // The reminders of a vehicle, or without one those due soon on any vehicle.
 export default {
@@ -33,13 +34,18 @@ export default {
   computed: {
     ...mapState(useUsersStore, ['me']),
     shown() {
-      return this.vehicle ? this.reminders : this.reminders.filter((reminder) => reminder.status !== 'later')
+      return this.vehicle ? this.reminders : this.reminders.filter(({ status }) => status === 'overdue' || status === 'soon')
     },
     distanceUnit() {
       return this.$t('unit.short.' + this.me.distanceUnitDetail.key)
     },
+    // Only the calendar can tell when to record an expense.
+    canBeAuto() {
+      const { dueDate, dueOdo, repeatDistance, amount } = this.editing
+      return !!(dueDate && amount && !dueOdo && !repeatDistance)
+    },
     titleOptions() {
-      return ['tax', 'insurance', 'inspection', 'service', 'tyres'].map((key) => ({
+      return ['tax', 'insurance', 'inspection', 'service', 'tyres', 'loan'].map((key) => ({
         value: this.$t(`reminders.examples.${key}`),
       }))
     },
@@ -60,12 +66,15 @@ export default {
     due({ dueDate, dueOdo }) {
       return [dueDate && formatDate(dueDate), dueOdo && `${dueOdo} ${this.distanceUnit}`].filter(Boolean).join(' / ')
     },
-    repeat({ repeatMonths, repeatDistance }) {
+    formatCurrency,
+    repeat({ repeatMonths, repeatDistance, repeatUntil }) {
       const parts = [
         repeatMonths && this.$t('reminders.months', repeatMonths),
         repeatDistance && `${repeatDistance} ${this.distanceUnit}`,
       ].filter(Boolean)
-      return parts.length ? this.$t('reminders.every', [parts.join(' / ')]) : ''
+      if (!parts.length) return ''
+      const until = repeatUntil ? ` ${this.$t('reminders.until', [formatDate(repeatUntil)])}` : ''
+      return this.$t('reminders.every', [parts.join(' / ')]) + until
     },
     url(reminder) {
       return `/api/vehicles/${reminder.vehicleId}/reminders/${reminder.id}`
@@ -76,7 +85,7 @@ export default {
     },
     complete(reminder) {
       this.editing = null
-      this.completing = { reminder, date: today(), odoReading: null, amount: null }
+      this.completing = { reminder, date: today(), odoReading: null, amount: reminder.amount || null }
     },
     async run(request, message) {
       this.working = true
@@ -93,7 +102,7 @@ export default {
       }
     },
     save() {
-      const { id, title, comments, dueDate, dueOdo, repeatMonths, repeatDistance } = this.editing
+      const { id, title, comments, dueDate, dueOdo, repeatMonths, repeatDistance, repeatUntil, amount } = this.editing
       if (!dueDate && !dueOdo) {
         toastError(this.$t('reminders.needsdue'))
         return
@@ -105,6 +114,9 @@ export default {
         dueOdo: dueOdo || 0,
         repeatMonths: repeatMonths || 0,
         repeatDistance: repeatDistance || 0,
+        repeatUntil: (repeatMonths && repeatUntil) || '',
+        amount: amount || 0,
+        autoExpense: this.canBeAuto && !!this.editing.autoExpense,
       }
       return this.run(
         () => (id ? axios.put(this.url(this.editing), data) : axios.post(`/api/vehicles/${this.vehicle.id}/reminders`, data)),
@@ -161,6 +173,24 @@ export default {
         </o-field>
       </div>
       <p class="help mb-4">{{ $t('reminders.hint') }}</p>
+      <div class="columns">
+        <o-field :label="`${$t('reminders.amount')} (${me.currency})`" class="column">
+          <o-input
+            v-model.number="editing.amount"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step=".001"
+            expanded
+          />
+        </o-field>
+        <o-field v-if="editing.repeatMonths" :label="$t('reminders.repeatuntil')" class="column">
+          <o-input v-model="editing.repeatUntil" type="date" :min="editing.dueDate" expanded />
+        </o-field>
+      </div>
+      <o-field v-if="canBeAuto">
+        <o-checkbox v-model="editing.autoExpense">{{ $t('reminders.auto') }}</o-checkbox>
+      </o-field>
       <o-field :label="$t('comments')">
         <o-input v-model="editing.comments" expanded />
       </o-field>
@@ -183,11 +213,12 @@ export default {
           }}</RouterLink>
           <p>
             {{ due(reminder) }} <span class="has-text-grey">{{ repeat(reminder) }}</span>
+            <template v-if="reminder.amount"> · {{ formatCurrency(reminder.amount, reminder.currency) }}</template>
           </p>
           <p v-if="reminder.comments" class="help">{{ reminder.comments }}</p>
         </div>
         <div class="buttons">
-          <o-button size="small" variant="primary" @click="complete(reminder)">{{ $t('reminders.markdone') }}</o-button>
+          <o-button v-if="!reminder.autoExpense" size="small" variant="primary" @click="complete(reminder)">{{ $t('reminders.markdone') }}</o-button>
           <template v-if="vehicle">
             <o-button size="small" :title="$t('reminders.edit')" @click="edit(reminder)">
               <o-icon icon="edit" variant="info"></o-icon>
