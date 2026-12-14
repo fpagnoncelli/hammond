@@ -245,6 +245,16 @@
         "email_not_verified": "L'email dell'account non è verificata presso il provider.",
         "failed": "Accesso con il provider non riuscito."
     },
+    "offline": {
+        "title": "Sei offline.",
+        "desc": "Vedi gli ultimi dati caricati. Puoi comunque aggiungere rifornimenti e spese.",
+        "waiting": "{count} registrazione in attesa di invio. | {count} registrazioni in attesa di invio.",
+        "sendnow": "Invia ora",
+        "saved": "Salvato su questo dispositivo: verrà inviato appena torni online",
+        "sent": "{count} registrazione offline inviata | {count} registrazioni offline inviate",
+        "refused": "La registrazione offline di {amount} è stata rifiutata: {reason}",
+        "discard": "Elimina"
+    },
     "backups": {
         "desc": "Un backup contiene tutti i dati di Hammond: veicoli, rifornimenti, spese, utenti e allegati.",
         "scheduled": "Ne viene creato uno ogni {hours} ore e si conservano gli ultimi {keep}.",

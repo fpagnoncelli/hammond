@@ -1,6 +1,7 @@
 package service
 
 import (
+	"errors"
 	"fmt"
 
 	"hammond/db"
@@ -9,6 +10,8 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
+
+var errIDInUse = errors.New("this id is already in use")
 
 func CreateVehicle(model models.CreateVehicleRequest, userId string) (*db.Vehicle, error) {
 	vehicle := db.Vehicle{
@@ -142,6 +145,7 @@ func CreateFillup(model models.CreateFillupRequest) (*db.Fillup, error) {
 	}
 
 	fillup := db.Fillup{
+		Base:            db.Base{ID: model.ID},
 		VehicleID:       model.VehicleID,
 		FuelUnit:        *model.FuelUnit,
 		FuelQuantity:    model.FuelQuantity,
@@ -160,9 +164,19 @@ func CreateFillup(model models.CreateFillupRequest) (*db.Fillup, error) {
 		Source:          "API",
 	}
 
-	tx := db.DB.Create(&fillup)
+	tx := db.DB.Clauses(clause.OnConflict{DoNothing: true}).Create(&fillup)
 	if tx.Error != nil {
 		return nil, tx.Error
+	}
+	if tx.RowsAffected == 0 {
+		existing, err := GetFillupById(fillup.ID)
+		if err != nil {
+			return nil, err
+		}
+		if existing.VehicleID != model.VehicleID {
+			return nil, errIDInUse
+		}
+		return existing, nil
 	}
 
 	return &fillup, nil
@@ -176,6 +190,7 @@ func CreateExpense(model models.CreateExpenseRequest) (*db.Expense, error) {
 	}
 
 	expense := db.Expense{
+		Base:         db.Base{ID: model.ID},
 		VehicleID:    model.VehicleID,
 		Amount:       model.Amount,
 		OdoReading:   model.OdoReading,
@@ -188,9 +203,19 @@ func CreateExpense(model models.CreateExpenseRequest) (*db.Expense, error) {
 		Source:       "API",
 	}
 
-	tx := db.DB.Create(&expense)
+	tx := db.DB.Clauses(clause.OnConflict{DoNothing: true}).Create(&expense)
 	if tx.Error != nil {
 		return nil, tx.Error
+	}
+	if tx.RowsAffected == 0 {
+		existing, err := GetExpenseById(expense.ID)
+		if err != nil {
+			return nil, err
+		}
+		if existing.VehicleID != model.VehicleID {
+			return nil, errIDInUse
+		}
+		return existing, nil
 	}
 
 	return &expense, nil

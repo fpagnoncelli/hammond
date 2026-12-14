@@ -5,6 +5,7 @@ import { format } from 'date-fns'
 import Layout from '@layouts/main.vue'
 import QuickEntryDisplay from '@components/quickEntryDisplay.vue'
 import { useAuthStore } from '@state/auth'
+import { useOfflineStore } from '@state/offline'
 import { useUsersStore } from '@state/users'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
@@ -86,7 +87,9 @@ export default {
         .then((data) => {
           this.users = data
         })
-        .catch((err) => console.log(err))
+        .catch(() => {
+          this.users = [{ userId: this.me.id, name: this.me.name }]
+        })
     },
     markQuickEntryProcessed() {
       if (this.processQuickEntry && this.quickEntry) {
@@ -102,12 +105,12 @@ export default {
       this.expenseModel.vehicleId = this.selectedVehicle.id
       const request = this.expense.id
         ? axios.put(`/api/vehicles/${this.selectedVehicle.id}/expenses/${this.expense.id}`, this.expenseModel)
-        : axios.post(`/api/vehicles/${this.selectedVehicle.id}/expenses`, this.expenseModel)
+        : useOfflineStore().save(`/api/vehicles/${this.selectedVehicle.id}/expenses`, this.expenseModel)
       request
-        .then(() => {
-          toastSuccess(this.$t('expensesavedsuccessfully'))
-          this.expenseModel = this.getEmptyExpense()
+        .then((sent) => {
+          toastSuccess(this.$t(sent === false ? 'offline.saved' : 'expensesavedsuccessfully'))
           this.markQuickEntryProcessed()
+          this.$router.push(`/vehicles/${this.selectedVehicle.id}`)
         })
         .catch((ex) => {
           toastError(ex)

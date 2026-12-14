@@ -245,6 +245,16 @@
         "email_not_verified": "The account email is not verified at the provider.",
         "failed": "Logging in with the provider failed."
     },
+    "offline": {
+        "title": "You are offline.",
+        "desc": "You see the last data loaded. You can still add fillups and expenses.",
+        "waiting": "{count} entry is waiting to be sent. | {count} entries are waiting to be sent.",
+        "sendnow": "Send now",
+        "saved": "Saved on this device, it will be sent when you are back online",
+        "sent": "{count} offline entry sent | {count} offline entries sent",
+        "refused": "The entry of {amount} made offline was refused: {reason}",
+        "discard": "Discard"
+    },
     "backups": {
         "desc": "A backup holds all the data of Hammond: vehicles, fillups, expenses, users and attachments.",
         "scheduled": "One is made every {hours} hours and the last {keep} are kept.",
