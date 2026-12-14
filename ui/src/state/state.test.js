@@ -61,9 +61,18 @@ describe('auth store', () => {
   it('drops the user when the token cannot be refreshed', async () => {
     const auth = useAuthStore()
     auth.setCurrentUser({ token: 'old', refreshToken: 'r' })
-    axios.post.mockRejectedValueOnce(new Error('401'))
+    axios.post.mockRejectedValueOnce(Object.assign(new Error('401'), { response: { status: 401 } }))
     await expect(auth.validate()).resolves.toBeNull()
     expect(auth.currentUser).toBeNull()
+  })
+
+  it.each([undefined, { status: 502 }])('keeps the user when the server cannot be reached (%o)', async (response) => {
+    const auth = useAuthStore()
+    const user = { token: 'old', refreshToken: 'r' }
+    auth.setCurrentUser(user)
+    axios.post.mockRejectedValueOnce(Object.assign(new Error('unreachable'), { response }))
+    await expect(auth.validate()).resolves.toEqual(user)
+    expect(auth.currentUser).toEqual(user)
   })
 
   it('reads the OIDC settings, and falls back to password login without them', async () => {

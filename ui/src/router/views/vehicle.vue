@@ -253,27 +253,30 @@ export default {
           </template>
         </p>
       </div>
-      <div :class="(!isMobile ? 'has-text-right ' : '') + 'column is-one-half buttons'">
-        <o-button variant="primary" tag="router-link" :to="`/vehicles/${vehicle.id}/fillup`">{{
-          $t('addfillup')
-        }}</o-button>
-        <o-button variant="primary" tag="router-link" :to="`/vehicles/${vehicle.id}/expense`">{{
-          $t('addexpense')
-        }}</o-button>
-        <o-button
-          v-if="vehicle.isOwner"
-          tag="router-link"
-          :title="$t('editvehicle')"
-          :to="{ name: 'vehicle-edit', params: { vehicleId: vehicle.id } }"
-        >
-          <o-icon pack="fas" icon="edit" variant="info"></o-icon>
-        </o-button>
-        <o-button v-if="vehicle.isOwner" :title="$t('sharevehicle')" @click="showShareVehicleModal">
-          <o-icon pack="fas" icon="user-friends" variant="info"></o-icon>
-        </o-button>
-        <o-button v-if="vehicle.isOwner" :title="$t('deletevehicle')" @click="deleteVehicle">
-          <o-icon pack="fas" icon="trash" variant="danger"></o-icon>
-        </o-button>
+      <div class="column is-one-half">
+        <div class="buttons" :class="isMobile ? 'is-centered' : 'is-right'">
+          <o-button variant="primary" tag="router-link" :to="`/vehicles/${vehicle.id}/fillup`">{{
+            $t('addfillup')
+          }}</o-button>
+          <o-button variant="primary" tag="router-link" :to="`/vehicles/${vehicle.id}/expense`">{{
+            $t('addexpense')
+          }}</o-button>
+        </div>
+        <div v-if="vehicle.isOwner" class="buttons" :class="isMobile ? 'is-centered' : 'is-right'">
+          <o-button
+            tag="router-link"
+            :title="$t('editvehicle')"
+            :to="{ name: 'vehicle-edit', params: { vehicleId: vehicle.id } }"
+          >
+            <o-icon pack="fas" icon="edit" variant="info"></o-icon>
+          </o-button>
+          <o-button :title="$t('sharevehicle')" @click="showShareVehicleModal">
+            <o-icon pack="fas" icon="user-friends" variant="info"></o-icon>
+          </o-button>
+          <o-button :title="$t('deletevehicle')" @click="deleteVehicle">
+            <o-icon pack="fas" icon="trash" variant="danger"></o-icon>
+          </o-button>
+        </div>
       </div>
     </div>
     <div v-for="(currencyLevel, index) in summaryObject" :key="index" class="level box">

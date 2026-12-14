@@ -71,7 +71,9 @@ export const useAuthStore = defineStore('auth', {
           this.setCurrentUser(user)
           return user
         })
-        .catch(() => {
+        .catch((error) => {
+          // Offline, or Hammond is restarting: the session is still good.
+          if (error.response?.status !== 401) return this.currentUser
           this.setCurrentUser(null)
           return null
         })

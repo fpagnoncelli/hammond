@@ -146,6 +146,10 @@ What they set up:
 
 The Docker image still runs as root by default, so existing installations keep working with volumes owned by root. To run it as non-root with Docker, give the user group 0 or make sure it owns the volumes, e.g. `docker run --user 1000:0 …`.
 
+### Install as an app
+
+Open Hammond in the phone's browser and choose *Install app* or *Add to Home Screen*. Android and desktop browsers require HTTPS for this.
+
 ### Environment Variables
 
 | Name | Description                                                                                                                | Default |
@@ -267,12 +271,12 @@ Distributed under the AGPL-3.0 License. See `LICENSE` for more information.
 - [ ] More reports
 - [ ] Vehicle specific reminders (servicing etc)
 - [ ] Full Progressive Web App
-  - [ ] Installable on phone and desktop: web app manifest, icons (including maskable), theme colour, standalone mode
+  - [x] Installable on phone and desktop
   - [ ] Service worker that caches the app shell, so Hammond opens instantly and stays usable on a poor connection
   - [ ] Offline fillups and expenses: entries made without a connection are queued and synced when back online
   - [ ] Quick entries from the phone camera, and share target support (share a receipt photo to Hammond)
   - [ ] Notifications for vehicle reminders (Web Push)
-  - [ ] Mobile-first layout for the most used screens (add fillup, quick entry)
+  - [x] Mobile layout for the most used screens
 
 <!-- CONTACT -->
 

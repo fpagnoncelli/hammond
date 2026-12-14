@@ -199,17 +199,18 @@ export default {
           :options="fuelSubTypeOptions"
           placeholder="Octane etc."
           clearable
-          autofocus
         />
       </o-field>
       <o-field :label="$t('quantity') + `*`" addons>
         <o-input
           v-model.number="fillupModel.fuelQuantity"
           type="number"
+          inputmode="decimal"
           step=".001"
           min="0"
           expanded
           required
+          autofocus
         ></o-input>
         <o-select v-model="fillupModel.fuelUnit" :placeholder="$t('fuelunit')" required>
           <option v-for="(option, key) in fuelUnitMasters" :key="key" :value="Number(key)">
@@ -224,6 +225,7 @@ export default {
         <o-input
           v-model.number="fillupModel.perUnitPrice"
           type="number"
+          inputmode="decimal"
           min="0"
           step=".001"
           expanded
@@ -234,13 +236,21 @@ export default {
         <p class="control">
           <span class="button is-static">{{ me.currency }}</span>
         </p>
-        <o-input v-model.number="fillupModel.totalAmount" type="number" min="0" step=".001" expanded required></o-input>
+        <o-input
+          v-model.number="fillupModel.totalAmount"
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step=".001"
+          expanded
+          required
+        ></o-input>
       </o-field>
       <o-field :label="$t('odometer')" addons>
         <p class="control">
           <span class="button is-static">{{ $t('unit.short.' + me.distanceUnitDetail.key) }}</span>
         </p>
-        <o-input v-model.number="fillupModel.odoReading" type="number" min="0" expanded required></o-input>
+        <o-input v-model.number="fillupModel.odoReading" type="number" inputmode="numeric" min="0" expanded required></o-input>
       </o-field>
       <o-field>
         <o-checkbox v-model="fillupModel.isTankFull">{{ $t('getafulltank') }}</o-checkbox>
