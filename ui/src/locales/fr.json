@@ -278,6 +278,10 @@
         "dueodo": "À ({0})",
         "repeatmonths": "Répéter tous les (mois)",
         "repeatdistance": "Répéter tous les ({0})",
+        "amount": "Montant",
+        "repeatuntil": "Répéter jusqu'au",
+        "until": "jusqu'au {0}",
+        "auto": "Enregistrer automatiquement la dépense à l'échéance",
         "hint": "Indiquez la date, le kilométrage ou les deux : le premier atteint compte.",
         "needsdue": "Saisissez une date ou un kilométrage",
         "months": "{count} mois",
@@ -292,14 +296,16 @@
         "status": {
             "overdue": "En retard",
             "soon": "Bientôt",
-            "later": "OK"
+            "later": "OK",
+            "auto": "Automatique"
         },
         "examples": {
             "tax": "Taxe",
             "insurance": "Assurance",
             "inspection": "Contrôle technique",
             "service": "Révision",
-            "tyres": "Changement de pneus"
+            "tyres": "Changement de pneus",
+            "loan": "Crédit ou location"
         }
     },
     "offline": {
@@ -380,6 +386,7 @@
         "cannot_write_in_the_backup_folder": "Hammond ne peut pas écrire dans le dossier des sauvegardes.",
         "a_password_is_required": "Un mot de passe est requis.",
         "this_user_logs_in_with_single_sign_on": "Cet utilisateur se connecte avec l'authentification unique.",
-        "this_user_is_managed_by_the_identity_provider": "Le nom, l'e-mail et le mot de passe de cet utilisateur sont gérés par le fournisseur d'identité."
+        "this_user_is_managed_by_the_identity_provider": "Le nom, l'e-mail et le mot de passe de cet utilisateur sont gérés par le fournisseur d'identité.",
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Une dépense automatique demande une date à partir d'aujourd'hui et un montant, sans distance."
     }
 }

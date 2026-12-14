@@ -278,6 +278,10 @@
         "dueodo": "Przy przebiegu ({0})",
         "repeatmonths": "Powtarzaj co (miesiące)",
         "repeatdistance": "Powtarzaj co ({0})",
+        "amount": "Kwota",
+        "repeatuntil": "Powtarzaj do",
+        "until": "do {0}",
+        "auto": "Zapisz wydatek automatycznie w dniu terminu",
         "hint": "Podaj datę, stan licznika lub oba: liczy się to, co nastąpi pierwsze.",
         "needsdue": "Podaj datę lub stan licznika",
         "months": "{count} mies.",
@@ -292,14 +296,16 @@
         "status": {
             "overdue": "Po terminie",
             "soon": "Wkrótce",
-            "later": "OK"
+            "later": "OK",
+            "auto": "Automatyczne"
         },
         "examples": {
             "tax": "Podatek",
             "insurance": "Ubezpieczenie",
             "inspection": "Przegląd techniczny",
             "service": "Serwis",
-            "tyres": "Wymiana opon"
+            "tyres": "Wymiana opon",
+            "loan": "Kredyt lub leasing"
         }
     },
     "offline": {
@@ -380,6 +386,7 @@
         "cannot_write_in_the_backup_folder": "Hammond nie może zapisywać w folderze kopii zapasowych.",
         "a_password_is_required": "Hasło jest wymagane.",
         "this_user_logs_in_with_single_sign_on": "Ten użytkownik loguje się przez logowanie jednokrotne.",
-        "this_user_is_managed_by_the_identity_provider": "Nazwą, adresem e-mail i hasłem tego użytkownika zarządza dostawca tożsamości."
+        "this_user_is_managed_by_the_identity_provider": "Nazwą, adresem e-mail i hasłem tego użytkownika zarządza dostawca tożsamości.",
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Wydatek automatyczny wymaga daty od dzisiaj i kwoty, bez dystansu."
     }
 }

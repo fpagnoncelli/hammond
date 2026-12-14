@@ -57,7 +57,7 @@ func main() {
 	controllers.RegisterReminderController(router)
 
 	go assetEnv()
-	scheduler := intiCron()
+	scheduler := initCron()
 
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -110,28 +110,32 @@ func setupSettings() gin.HandlerFunc {
 	}
 }
 
-func intiCron() gocron.Scheduler {
-	if !service.GetBackupConfig().Scheduled {
-		log.Println("Scheduled backups disabled (DISABLE_BACKUPS=true)")
-		return nil
-	}
+func initCron() gocron.Scheduler {
 	scheduler, err := gocron.NewScheduler()
 	if err != nil {
 		log.Printf("cannot start scheduler: %v", err)
 		return nil
 	}
-	if _, err := scheduler.NewJob(
-		gocron.DurationJob(time.Hour),
-		gocron.NewTask(func() {
+	hourly := func(name string, task func()) {
+		if _, err := scheduler.NewJob(
+			gocron.DurationJob(time.Hour),
+			gocron.NewTask(task),
+			gocron.WithSingletonMode(gocron.LimitModeReschedule),
+			gocron.WithStartAt(gocron.WithStartImmediately()),
+		); err != nil {
+			log.Printf("cannot schedule %s: %v", name, err)
+		}
+	}
+	if service.GetBackupConfig().Scheduled {
+		hourly("backups", func() {
 			if err := service.CreateScheduledBackup(); err != nil {
 				log.Printf("backup failed: %v", err)
 			}
-		}),
-		gocron.WithStartAt(gocron.WithStartImmediately()),
-	); err != nil {
-		log.Printf("cannot schedule backup: %v", err)
-		return scheduler
+		})
+	} else {
+		log.Println("Scheduled backups disabled (DISABLE_BACKUPS=true)")
 	}
+	hourly("automatic expenses", service.RecordDueExpenses)
 	scheduler.Start()
 	return scheduler
 }

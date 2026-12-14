@@ -394,6 +394,20 @@ func GetReminder(vehicleId, id string) (*Reminder, error) {
 	return &reminder, err
 }
 
+// GetAutoExpenseReminders returns those due by the day, except for archived vehicles.
+func GetAutoExpenseReminders(day string) (reminders []Reminder, err error) {
+	err = DB.Where("auto_expense AND due_date <> '' AND due_date <= ?", day).
+		Where("vehicle_id IN (?)", DB.Model(&Vehicle{}).Select("id").Where("NOT COALESCE(is_archived, 0)")).
+		Find(&reminders).Error
+	return reminders, err
+}
+
+func GetVehicleOwnerId(vehicleId string) (string, error) {
+	var owner UserVehicle
+	err := DB.Where("vehicle_id = ? AND is_owner", vehicleId).First(&owner).Error
+	return owner.UserID, err
+}
+
 func DeleteReminder(id string) error {
 	return DB.Where("id = ?", id).Delete(&Reminder{}).Error
 }

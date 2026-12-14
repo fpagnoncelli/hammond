@@ -278,6 +278,10 @@
         "dueodo": "Entro i ({0})",
         "repeatmonths": "Ripeti ogni (mesi)",
         "repeatdistance": "Ripeti ogni ({0})",
+        "amount": "Importo",
+        "repeatuntil": "Ripeti fino al",
+        "until": "fino al {0}",
+        "auto": "Registra da sola la spesa alla scadenza",
         "hint": "Indica la data, i chilometri o entrambi: vale quello che arriva prima.",
         "needsdue": "Inserisci una data o i chilometri",
         "months": "{count} mese | {count} mesi",
@@ -292,14 +296,16 @@
         "status": {
             "overdue": "Scaduta",
             "soon": "In scadenza",
-            "later": "OK"
+            "later": "OK",
+            "auto": "Automatica"
         },
         "examples": {
             "tax": "Bollo",
             "insurance": "Assicurazione",
             "inspection": "Revisione",
             "service": "Tagliando",
-            "tyres": "Cambio gomme"
+            "tyres": "Cambio gomme",
+            "loan": "Rata o noleggio"
         }
     },
     "offline": {
@@ -380,6 +386,7 @@
         "cannot_write_in_the_backup_folder": "Hammond non può scrivere nella cartella dei backup.",
         "a_password_is_required": "Serve una password.",
         "this_user_logs_in_with_single_sign_on": "Questo utente accede con il single sign-on.",
-        "this_user_is_managed_by_the_identity_provider": "Nome, email e password di questo utente sono gestiti dal provider di accesso."
+        "this_user_is_managed_by_the_identity_provider": "Nome, email e password di questo utente sono gestiti dal provider di accesso.",
+        "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Una spesa automatica richiede una data da oggi in poi e un importo, senza chilometri."
     }
 }

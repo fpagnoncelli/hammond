@@ -220,6 +220,12 @@ type Reminder struct {
 	Comments       string `json:"comments"`
 	DueDate        string `json:"dueDate"` // YYYY-MM-DD
 	DueOdo         int    `json:"dueOdo"`
+	DueDay         int    `json:"-"`       // day of the month to go back to after a shorter one
 	RepeatMonths   int    `json:"repeatMonths"`
 	RepeatDistance int    `json:"repeatDistance"`
+	RepeatUntil    string `json:"repeatUntil"` // last possible due date
+
+	Amount      float32 `json:"amount"`
+	AutoExpense bool    `json:"autoExpense"` // record the expense on the due date
+	UserID      string  `json:"userId"`      // who pays, and whose currency it is
 }
