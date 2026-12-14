@@ -316,6 +316,15 @@
         "test": "Mentés és teszt küldése",
         "sent": "Teszt elküldve"
     },
+    "costs": {
+        "title": "Költségek évente",
+        "year": "Év",
+        "distance": "Távolság",
+        "fuel": "Üzemanyag",
+        "per": "Költség / {0}",
+        "detail": "Részletezés",
+        "change": "Az előző évhez képest"
+    },
     "offline": {
         "title": "Ön offline.",
         "desc": "A legutóbb betöltött adatokat látja. Tankolást és kiadást így is hozzáadhat.",

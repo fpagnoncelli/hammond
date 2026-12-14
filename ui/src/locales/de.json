@@ -316,6 +316,15 @@
         "test": "Speichern und Test senden",
         "sent": "Test gesendet"
     },
+    "costs": {
+        "title": "Kosten pro Jahr",
+        "year": "Jahr",
+        "distance": "Strecke",
+        "fuel": "Kraftstoff",
+        "per": "Kosten pro {0}",
+        "detail": "Aufschlüsselung",
+        "change": "Verglichen mit dem Vorjahr"
+    },
     "offline": {
         "title": "Du bist offline.",
         "desc": "Du siehst die zuletzt geladenen Daten. Tankfüllungen und Ausgaben kannst du trotzdem erfassen.",

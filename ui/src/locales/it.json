@@ -316,6 +316,15 @@
         "test": "Salva e invia una prova",
         "sent": "Prova inviata"
     },
+    "costs": {
+        "title": "Costi per anno",
+        "year": "Anno",
+        "distance": "Distanza",
+        "fuel": "Carburante",
+        "per": "Costo al {0}",
+        "detail": "Dettaglio",
+        "change": "Rispetto all'anno prima"
+    },
     "offline": {
         "title": "Sei offline.",
         "desc": "Vedi gli ultimi dati caricati. Puoi comunque aggiungere rifornimenti e spese.",

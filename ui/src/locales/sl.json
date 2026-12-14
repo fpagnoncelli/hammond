@@ -316,6 +316,15 @@
         "test": "Shrani in pošlji preizkus",
         "sent": "Preizkus poslan"
     },
+    "costs": {
+        "title": "Stroški po letih",
+        "year": "Leto",
+        "distance": "Razdalja",
+        "fuel": "Gorivo",
+        "per": "Strošek na {0}",
+        "detail": "Razčlenitev",
+        "change": "V primerjavi s prejšnjim letom"
+    },
     "offline": {
         "title": "Niste povezani.",
         "desc": "Vidite zadnje naložene podatke. Polnjenja in stroške lahko še vedno dodajate.",

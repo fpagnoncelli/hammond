@@ -5,6 +5,7 @@ import Layout from '@layouts/main.vue'
 import EntryAttachments from '@components/entryAttachments.vue'
 import ReminderList from '@components/reminderList.vue'
 import ShareVehicle from '@components/shareVehicle.vue'
+import YearlyCosts from '@components/yearlyCosts.vue'
 import MileageChart from '@components/mileageChart.vue'
 import { useAuthStore } from '@state/auth'
 import { useUsersStore } from '@state/users'
@@ -21,7 +22,7 @@ const hiddenMobile = { class: 'is-hidden-mobile' }
 const hiddenDesktop = { class: 'is-hidden-desktop' }
 
 export default {
-  components: { Layout, MileageChart, ReminderList },
+  components: { Layout, MileageChart, ReminderList, YearlyCosts },
   props: {
     vehicle: {
       type: Object,
@@ -586,6 +587,7 @@ export default {
         <template #empty>{{ $t('noattachments') }}</template>
       </o-table>
     </div>
+    <YearlyCosts :fillups="fillups" :expenses="expenses" :me="me" />
     <div class="box">
       <div class="columns">
         <div class="column" :class="isMobile ? 'has-text-centered' : ''">

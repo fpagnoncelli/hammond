@@ -316,6 +316,15 @@
         "test": "Gem og send en test",
         "sent": "Test sendt"
     },
+    "costs": {
+        "title": "Omkostninger pr. år",
+        "year": "År",
+        "distance": "Afstand",
+        "fuel": "Brændstof",
+        "per": "Pris pr. {0}",
+        "detail": "Fordeling",
+        "change": "Sammenlignet med året før"
+    },
     "offline": {
         "title": "Du er offline.",
         "desc": "Du ser de senest indlæste data. Du kan stadig tilføje påfyldninger og udgifter.",

@@ -316,6 +316,15 @@
         "test": "Save and send a test",
         "sent": "Test sent"
     },
+    "costs": {
+        "title": "Costs by year",
+        "year": "Year",
+        "distance": "Distance",
+        "fuel": "Fuel",
+        "per": "Cost per {0}",
+        "detail": "Breakdown",
+        "change": "Compared with the year before"
+    },
     "offline": {
         "title": "You are offline.",
         "desc": "You see the last data loaded. You can still add fillups and expenses.",
