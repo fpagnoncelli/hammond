@@ -26,6 +26,10 @@ type CreateVehicleRequest struct {
 	FuelUnit          *db.FuelUnit `form:"fuelUnit" json:"fuelUnit" binding:"required"`
 
 	FuelType *db.FuelType `form:"fuelType" json:"fuelType" binding:"required"`
+
+	SeparateTanks bool   `form:"separateTanks" json:"separateTanks"`
+	Notes         string `form:"notes" json:"notes"`
+	IsArchived    bool   `form:"isArchived" json:"isArchived"`
 }
 
 type UpdateVehicleRequest struct {

@@ -8,7 +8,8 @@ import (
 )
 
 type MileageModel struct {
-	FillupID string `json:"fillupId"`
+	FillupID    string `json:"fillupId"`
+	FuelSubType string `json:"fuelSubType"`
 	// Distance and fuel behind Mileage, in its units; 0 when there is none.
 	Distance float32 `json:"distance"`
 	Fuel     float32 `json:"fuel"`

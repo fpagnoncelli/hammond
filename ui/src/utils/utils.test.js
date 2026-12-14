@@ -4,7 +4,7 @@ import { dateRangeStart } from './date-range'
 import { createPinia, setActivePinia } from 'pinia'
 import { useUsersStore } from '@state/users'
 import { formatDate, formatDateTime } from './format-date'
-import { averageMileage } from './mileage'
+import { averageMileage, byTank, looksMissed, mileageUnit } from './mileage'
 import { csvToFillups } from './generic-import'
 
 describe('formatCurrency', () => {
@@ -27,6 +27,30 @@ describe('format-date', () => {
     useUsersStore().me = { dateFormat: 'dd/MM/yyyy' }
     expect(formatDate('2017-12-11T10:00:00')).toBe('11/12/2017')
     expect(formatDateTime('2017-12-11T10:00:00')).toBe('11/12/2017 10:00')
+  })
+})
+
+describe('mileage', () => {
+  it('splits the entries by tank only for vehicles that have more', () => {
+    const entries = [{ fuelSubType: 'Benzina' }, { fuelSubType: 'GPL' }, { fuelSubType: 'gpl ' }]
+    expect(byTank({ separateTanks: true }, entries).map((t) => [t.name, t.entries.length])).toEqual([
+      ['GPL', 2],
+      ['Benzina', 1],
+    ])
+    expect(byTank({}, entries)).toHaveLength(1)
+  })
+
+  it('keeps the unit of fuels not sold by volume', () => {
+    expect(mileageUnit('litre_100km', 'litre')).toBe('L/100km')
+    expect(mileageUnit('litre_100km', 'kilowatthour')).toBe('kWh/100km')
+    expect(mileageUnit('mpg', 'kilowatthour')).toBe('mi/kWh')
+  })
+
+  it('notices a missing fillup', () => {
+    const readings = [185200, 185672, 186290, 186860, 187440]
+    expect(looksMissed(readings, 188000)).toBe(false)
+    expect(looksMissed(readings, 188850)).toBe(true)
+    expect(looksMissed(readings.slice(0, 2), 188850)).toBe(false)
   })
 })
 

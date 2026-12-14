@@ -62,20 +62,24 @@ func (u *User) CheckPassword(password string) error {
 
 type Vehicle struct {
 	Base
-	Nickname          string       `json:"nickname"`
-	Registration      string       `json:"registration"`
-	VIN               string       `json:"vin"`
-	Make              string       `json:"make"`
-	Model             string       `json:"model"`
-	YearOfManufacture int          `json:"yearOfManufacture"`
-	EngineSize        float32      `json:"engineSize"`
-	FuelUnit          FuelUnit     `json:"fuelUnit"`
-	FuelType          FuelType     `json:"fuelType"`
-	Users             []User       `gorm:"many2many:user_vehicles;" json:"users"`
-	Fillups           []Fillup     `json:"fillups"`
-	Expenses          []Expense    `json:"expenses"`
-	Attachments       []Attachment `gorm:"many2many:vehicle_attachments;" json:"attachments"`
-	IsOwner           bool         `gorm:"->" json:"isOwner"`
+	Nickname          string   `json:"nickname"`
+	Registration      string   `json:"registration"`
+	VIN               string   `json:"vin"`
+	Make              string   `json:"make"`
+	Model             string   `json:"model"`
+	YearOfManufacture int      `json:"yearOfManufacture"`
+	EngineSize        float32  `json:"engineSize"`
+	FuelUnit          FuelUnit `json:"fuelUnit"`
+	FuelType          FuelType `json:"fuelType"`
+	// Each fuel subtype has its own tank, e.g. petrol and LPG, or fuel and electricity.
+	SeparateTanks bool         `json:"separateTanks"`
+	Notes         string       `json:"notes"`
+	IsArchived    bool         `json:"isArchived"`
+	Users         []User       `gorm:"many2many:user_vehicles;" json:"users"`
+	Fillups       []Fillup     `json:"fillups"`
+	Expenses      []Expense    `json:"expenses"`
+	Attachments   []Attachment `gorm:"many2many:vehicle_attachments;" json:"attachments"`
+	IsOwner       bool         `gorm:"->" json:"isOwner"`
 }
 
 func (b *Vehicle) MarshalJSON() ([]byte, error) {

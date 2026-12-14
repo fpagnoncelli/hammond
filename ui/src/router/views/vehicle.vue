@@ -12,7 +12,7 @@ import { useVehiclesStore } from '@state/vehicles'
 import { formatCurrency } from '@utils/currency'
 import { dateRangeStart } from '@utils/date-range'
 import { formatDate } from '@utils/format-date'
-import { averageMileage, mileageUnits } from '@utils/mileage'
+import { averageMileage, byTank, mileageUnit, mileageUnits } from '@utils/mileage'
 import { confirmDialog, openModal, toastError, toastSuccess } from '@utils/notify'
 
 const hiddenMobile = { class: 'is-hidden-mobile' }
@@ -77,12 +77,20 @@ export default {
     fuelUnitShort() {
       return this.$t('unit.short.' + this.vehicle.fuelUnitDetail.key)
     },
+    averages() {
+      return byTank(this.vehicle, this.mileages)
+        .map(({ name, entries }) => ({
+          label: `${this.$t('avgconsumption')} ${name}`,
+          value: this.formatMileage(averageMileage(entries, this.mileageOption), entries[0]),
+        }))
+        .filter(({ value }, i) => i === 0 || value !== '-')
+    },
     summaryObject() {
       if (this.stats == null) {
         return []
       }
       return this.stats.map((x) => [
-        { label: this.$t('avgconsumption'), value: this.formatMileage(averageMileage(this.mileages, this.mileageOption)) },
+        ...this.averages,
         { label: this.$t('totalexpenses'), value: this.formatCurrency(x.expenditureTotal, x.currency) },
         {
           label: this.$t('fillupcost'),
@@ -94,10 +102,7 @@ export default {
         },
         { label: this.$t('avgfillupexpense'), value: this.formatCurrency(x.avgFillupCost, x.currency) },
         { label: this.$t('avgfillupqty'), value: `${this.formatNumber(x.avgFuelQty)} ${this.fuelUnitShort}` },
-        {
-          label: this.$t('avgfuelcost'),
-          value: this.$t('per', [this.formatCurrency(x.avgFuelPrice, x.currency), this.fuelUnitShort]),
-        },
+        ...this.fuelPrices(x.currency),
       ])
     },
   },
@@ -119,11 +124,12 @@ export default {
     formatNumber(value) {
       return value.toLocaleString(undefined, { maximumFractionDigits: 2 })
     },
-    formatMileage(value) {
-      return value ? `${this.formatNumber(value)} ${mileageUnits[this.mileageOption]}` : '-'
+    formatMileage(value, entry) {
+      return value ? `${this.formatNumber(value)} ${mileageUnit(this.mileageOption, entry.fuelUnitDetail.key)}` : '-'
     },
     mileageOf(fillup) {
-      return this.formatMileage(this.mileages.find((entry) => entry.fillupId === fillup.id)?.mileage)
+      const entry = this.mileages.find((x) => x.fillupId === fillup.id)
+      return this.formatMileage(entry?.mileage, entry)
     },
     fetchMileages() {
       axios
@@ -147,6 +153,19 @@ export default {
             .then(() => this.fetchAttachments())
             .catch((ex) => toastError(ex.message)),
       })
+    },
+    fuelPrices(currency) {
+      const fillups = this.fillups.filter((fillup) => fillup.currency === currency)
+      const total = (entries, key) => entries.reduce((sum, entry) => sum + entry[key], 0)
+      return byTank(this.vehicle, fillups).map(({ name, entries }) => ({
+        label: `${this.$t('avgfuelcost')} ${name}`,
+        value: entries.length
+          ? this.$t('per', [
+              this.formatCurrency(total(entries, 'totalAmount') / total(entries, 'fuelQuantity'), currency),
+              this.$t('unit.short.' + entries[0].fuelUnitDetail.key),
+            ])
+          : '-',
+      }))
     },
     refreshExpenses() {
       this.fetchExpenses()
@@ -284,7 +303,10 @@ export default {
   <Layout>
     <div class="columns box">
       <div class="column is-one-half" :class="isMobile ? 'has-text-centered' : ''">
-        <p class="title">{{ vehicle.nickname }} - {{ vehicle.registration }}</p>
+        <p class="title">
+          {{ vehicle.nickname }} - {{ vehicle.registration }}
+          <span v-if="vehicle.isArchived" class="tag">{{ $t('archived') }}</span>
+        </p>
         <p class="subtitle">
           {{ [vehicle.make, vehicle.model, $t('fuel.' + vehicle.fuelTypeDetail.key)].join(' | ') }}
 
@@ -293,6 +315,7 @@ export default {
             {{ users.map((x) => (x.userId === me.id ? $t('you') : x.name)).join(', ') }}
           </template>
         </p>
+        <p v-if="vehicle.notes" class="vehicle-notes">{{ vehicle.notes }}</p>
       </div>
       <div class="column is-one-half">
         <div class="buttons" :class="isMobile ? 'is-centered' : 'is-right'">
@@ -555,3 +578,9 @@ export default {
     </div>
   </Layout>
 </template>
+
+<style scoped>
+.vehicle-notes {
+  white-space: pre-line;
+}
+</style>

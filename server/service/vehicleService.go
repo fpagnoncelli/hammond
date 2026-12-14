@@ -23,6 +23,9 @@ func CreateVehicle(model models.CreateVehicleRequest, userId string) (*db.Vehicl
 		EngineSize:        model.EngineSize,
 		FuelUnit:          *model.FuelUnit,
 		FuelType:          *model.FuelType,
+		SeparateTanks:     model.SeparateTanks,
+		Notes:             model.Notes,
+		IsArchived:        model.IsArchived,
 	}
 
 	tx := db.DB.Create(&vehicle)
@@ -125,6 +128,9 @@ func UpdateVehicle(vehicleID string, model models.UpdateVehicleRequest) error {
 	toUpdate.EngineSize = model.EngineSize
 	toUpdate.FuelUnit = *model.FuelUnit
 	toUpdate.FuelType = *model.FuelType
+	toUpdate.SeparateTanks = model.SeparateTanks
+	toUpdate.Notes = model.Notes
+	toUpdate.IsArchived = model.IsArchived
 	//}).Error
 
 	return db.DB.Omit(clause.Associations).Save(toUpdate).Error

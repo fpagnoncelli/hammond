@@ -44,6 +44,9 @@ export default {
           make: '',
           model: '',
           yearOfManufacture: null,
+          separateTanks: false,
+          notes: '',
+          isArchived: false,
         }
       }
       return {
@@ -56,6 +59,9 @@ export default {
         make: veh.make,
         model: veh.model,
         yearOfManufacture: veh.yearOfManufacture,
+        separateTanks: veh.separateTanks,
+        notes: veh.notes,
+        isArchived: veh.isArchived,
       }
     },
     createVehicle() {
@@ -134,6 +140,15 @@ export default {
       </o-field>
       <o-field :label="$t('enginesize')">
         <o-input v-model.number="vehicleModel.engineSize" type="number" expanded></o-input>
+      </o-field>
+      <o-field :message="$t('separatetankshint')">
+        <o-checkbox v-model="vehicleModel.separateTanks">{{ $t('separatetanks') }}</o-checkbox>
+      </o-field>
+      <o-field :label="$t('comments')">
+        <o-input v-model="vehicleModel.notes" type="textarea" :placeholder="$t('vehiclenoteshint')" expanded></o-input>
+      </o-field>
+      <o-field v-if="vehicle.id" :message="$t('archivedhint')">
+        <o-checkbox v-model="vehicleModel.isArchived">{{ $t('archived') }}</o-checkbox>
       </o-field>
 
       <br />

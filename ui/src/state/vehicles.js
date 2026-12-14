@@ -14,6 +14,8 @@ export const useVehiclesStore = defineStore('vehicles', {
     quickEntries: [],
   }),
   getters: {
+    activeVehicles: (state) => state.vehicles.filter((vehicle) => !vehicle.isArchived),
+    archivedVehicles: (state) => state.vehicles.filter((vehicle) => vehicle.isArchived),
     unprocessedQuickEntries: (state) => state.quickEntries.filter((o) => o.processDate == null),
     processedQuickEntries: (state) => state.quickEntries.filter((o) => o.processDate != null),
   },

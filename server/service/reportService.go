@@ -2,6 +2,7 @@ package service
 
 import (
 	"sort"
+	"strings"
 	"time"
 
 	"hammond/db"
@@ -15,11 +16,34 @@ const (
 )
 
 func GetMileageByVehicleId(vehicleId string, since time.Time, mileageOption string) (mileage []models.MileageModel, err error) {
+	vehicle, err := db.GetVehicleById(vehicleId)
+	if err != nil {
+		return nil, err
+	}
 	data, err := db.GetFillupsByVehicleIdSince(vehicleId, since)
 	if err != nil {
 		return nil, err
 	}
+	if vehicle.SeparateTanks {
+		return computeMileageByTank(*data, mileageOption), nil
+	}
 	return computeMileage(*data, mileageOption), nil
+}
+
+// computeMileageByTank is computeMileage for vehicles with a tank for each fuel
+// subtype: the fuel of one does not count for the others.
+func computeMileageByTank(data []db.Fillup, mileageOption string) []models.MileageModel {
+	tanks := map[string][]db.Fillup{}
+	for _, f := range data {
+		tank := strings.ToLower(strings.TrimSpace(f.FuelSubType))
+		tanks[tank] = append(tanks[tank], f)
+	}
+	mileages := []models.MileageModel{}
+	for _, fillups := range tanks {
+		mileages = append(mileages, computeMileage(fillups, mileageOption)...)
+	}
+	sort.Slice(mileages, func(i, j int) bool { return mileages[i].OdoReading > mileages[j].OdoReading })
+	return mileages
 }
 
 // computeMileage returns one entry per fillup except the oldest, newest first.
@@ -49,6 +73,7 @@ func computeMileage(data []db.Fillup, mileageOption string) []models.MileageMode
 
 		entry := models.MileageModel{
 			FillupID:     f.ID,
+			FuelSubType:  f.FuelSubType,
 			Date:         f.Date,
 			VehicleID:    f.VehicleID,
 			FuelUnit:     f.FuelUnit,

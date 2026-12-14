@@ -31,15 +31,12 @@ export default {
   },
   computed: {
     ...mapState(useUsersStore, ['me']),
-    ...mapState(useVehiclesStore, ['vehicles', 'unprocessedQuickEntries']),
+    ...mapState(useVehiclesStore, ['vehicles', 'activeVehicles', 'archivedVehicles', 'unprocessedQuickEntries']),
     ...mapState(useUtilsStore, ['isMobile']),
-    myVehicles() {
-      return this.vehicles
-    },
     chunkedVehicles() {
       const chunks = []
-      for (let i = 0; i < this.myVehicles.length; i += 3) {
-        chunks.push(this.myVehicles.slice(i, i + 3))
+      for (let i = 0; i < this.activeVehicles.length; i += 3) {
+        chunks.push(this.activeVehicles.slice(i, i + 3))
       }
       return chunks
     },
@@ -58,7 +55,7 @@ export default {
 
 <template>
   <Layout>
-    <o-notification v-if="myVehicles.length === 0" variant="warning" class="is-light">
+    <o-notification v-if="vehicles.length === 0" variant="warning" class="is-light">
       <div class="columns is-three-quarters">
         <div class="column">
           {{ $t('novehicles') }}
@@ -92,7 +89,7 @@ export default {
         </div>
       </div>
 
-      <div v-if="myVehicles.length">
+      <div v-if="activeVehicles.length">
         <div v-for="(vehicleChunk, index) in chunkedVehicles" :key="index" class="columns">
           <div v-for="vehicle in vehicleChunk" :key="vehicle.id" class="column is-4">
             <o-collapse
@@ -146,6 +143,12 @@ export default {
           </div>
         </div>
       </div>
+      <p v-if="archivedVehicles.length" class="mt-4">
+        {{ $t('archivedvehicles') }}:
+        <RouterLink v-for="vehicle in archivedVehicles" :key="vehicle.id" :to="`/vehicles/${vehicle.id}`" class="ml-2">{{
+          vehicle.nickname
+        }}</RouterLink>
+      </p>
     </section>
   </Layout>
 </template>
