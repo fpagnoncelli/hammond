@@ -2,7 +2,7 @@
   <h1 align="center" style="margin-bottom:0">Hammond</h1>
 
   <p align="center">
-    A self-hosted vehicle expense tracking system with support for multiple users.
+    Self-hosted vehicle manager: fuel, expenses, reminders and running costs.
     <br />
     <a href="https://github.com/fpagnoncelli/hammond"><strong>Explore the docs »</strong></a>
     <br />
@@ -68,24 +68,19 @@ The project is written using Go for the backend and Vuejs for the front end.
 
 ### Features
 
-- Migrate data from Clarkson
-- Add/Manage multiple vehicles
-- Add/Manage multiple users
-- Track fuel and other expenses
-- Reminders by date or distance (road tax, insurance, servicing)
+- Fillups and expenses for all your vehicles, shared between users
+- Fuel consumption of each fillup and on average, also with two fuels (petrol and LPG, plug-in hybrids)
 - Costs by year and by category, and the cost per kilometre or mile
-- Filling stations with the last price paid, and discounts
-- Reminder notifications by ntfy, email or webhook
+- Reminders by date or distance (road tax, insurance, servicing), with notifications by [ntfy, email or webhook](#notifications)
 - Recurring expenses, recorded by themselves on the due date (loan, insurance)
-- Share vehicles across multiple users
-- Save attachments on vehicles, fillups and expenses
-- Quick Entries (take a photo of a receipt or pump screen to make entry later)
-- Vehicle level and overall reporting
-- Fuel consumption of each fillup and on average, also for vehicles with two fuels (petrol and LPG, plug-in hybrids)
-- Light and dark theme
 - Installable on phones, with [offline use](#mobile-app-and-offline-use)
-- Import from Fuelly and Drivvo, export to CSV
-- Scheduled backups, with download and restore from the UI
+- Quick entries: take a photo of a receipt or pump screen, fill in the details later
+- Filling stations with the last price paid, and discounts
+- Attachments on vehicles, fillups and expenses
+- [Single sign-on](#single-sign-on-openid-connect) with any OpenID Connect provider
+- Scheduled [backups](#backups), with download and restore from the UI
+- Import from Clarkson, Fuelly, Drivvo and generic CSV files, export to CSV
+- Light and dark theme, ten languages
 
 ## Installation
 
