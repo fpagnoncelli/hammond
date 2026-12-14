@@ -252,6 +252,7 @@
     "userupdated": "Utente salvato",
     "keeppassword": "Lascia vuoto per mantenere quella attuale",
     "managedby": "Nome, email e password sono gestiti da {provider}.",
+    "managedbyrole": "Nome, email, password e ruolo sono gestiti da {provider}.",
     "unlink": "Scollega da {provider}",
     "unlinkconfirm": "{name} avrà bisogno di una password di Hammond per accedere. Accedendo con {provider} l'account si collega di nuovo.",
     "userunlinked": "Utente scollegato",

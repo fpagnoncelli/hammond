@@ -252,6 +252,7 @@
     "userupdated": "User saved",
     "keeppassword": "Leave empty to keep the current one",
     "managedby": "Name, email and password are managed by {provider}.",
+    "managedbyrole": "Name, email, password and role are managed by {provider}.",
     "unlink": "Unlink from {provider}",
     "unlinkconfirm": "{name} will need a Hammond password to log in. Logging in with {provider} links the account again.",
     "userunlinked": "User unlinked",

@@ -43,6 +43,11 @@ func SetDisabledStatusForUser(userId string, isDisabled bool) error {
 	tx := DB.Model(&User{}).Where("id= ? and role=?", userId, USER).Update("is_disabled", isDisabled)
 	return tx.Error
 }
+func CountOtherAdmins(userId string) (int64, error) {
+	var count int64
+	err := DB.Model(&User{}).Where("id <> ? AND role = ? AND is_disabled = ?", userId, ADMIN, false).Count(&count).Error
+	return count, err
+}
 func GetAllUsers() (*[]User, error) {
 
 	sorting := "created_at desc"

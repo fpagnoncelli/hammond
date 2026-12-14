@@ -252,6 +252,7 @@
     "userupdated": "用户已保存",
     "keeppassword": "留空则保持当前密码",
     "managedby": "姓名、邮箱和密码由 {provider} 管理。",
+    "managedbyrole": "姓名、邮箱、密码和角色由 {provider} 管理。",
     "unlink": "解除与 {provider} 的关联",
     "unlinkconfirm": "{name} 将需要 Hammond 密码才能登录。使用 {provider} 登录会重新关联该账户。",
     "userunlinked": "已解除用户关联",

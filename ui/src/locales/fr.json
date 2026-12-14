@@ -252,6 +252,7 @@
     "userupdated": "Utilisateur enregistré",
     "keeppassword": "Laissez vide pour garder l'actuel",
     "managedby": "Le nom, l'e-mail et le mot de passe sont gérés par {provider}.",
+    "managedbyrole": "Le nom, l'e-mail, le mot de passe et le rôle sont gérés par {provider}.",
     "unlink": "Dissocier de {provider}",
     "unlinkconfirm": "{name} aura besoin d'un mot de passe Hammond pour se connecter. Une connexion avec {provider} associe de nouveau le compte.",
     "userunlinked": "Utilisateur dissocié",

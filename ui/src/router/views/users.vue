@@ -56,8 +56,8 @@ export default {
         role: 1,
       }
     },
-    editUser({ id, name, email, role, managedBy }) {
-      this.registerModel = { id, name, email, role, managedBy, password: '' }
+    editUser({ id, name, email, role, managedBy, managedRole }) {
+      this.registerModel = { id, name, email, role, managedBy, managedRole, password: '' }
       this.showUserForm = true
     },
     deleteUser(user) {
@@ -162,7 +162,9 @@ export default {
 
       <div v-if="showUserForm" class="box content">
         <h1 class="title">{{ $t(registerModel.id ? 'edituser' : 'createnewuser') }}</h1>
-        <p v-if="registerModel.managedBy">{{ $t('managedby', { provider: registerModel.managedBy }) }}</p>
+        <p v-if="registerModel.managedBy">
+          {{ $t(registerModel.managedRole ? 'managedbyrole' : 'managedby', { provider: registerModel.managedBy }) }}
+        </p>
         <form @submit.prevent="saveUser">
           <o-field :label="$t('name')">
             <o-input v-model="registerModel.name" :disabled="!!registerModel.managedBy" required></o-input>
@@ -190,7 +192,13 @@ export default {
             ></o-input>
           </o-field>
           <o-field :label="$t('role')">
-            <o-select v-model.number="registerModel.role" :placeholder="$t('role')" required expanded>
+            <o-select
+              v-model.number="registerModel.role"
+              :placeholder="$t('role')"
+              :disabled="registerModel.managedRole"
+              required
+              expanded
+            >
               <option v-for="(option, key) in roleMasters" :key="key" :value="Number(key)">
                 {{ $t('roles.' + option.key) }}
               </option>
@@ -212,7 +220,9 @@ export default {
           </o-field>
           <br />
           <div class="buttons">
-            <o-button variant="primary" type="submit" :disabled="isWorking">{{ $t('save') }}</o-button>
+            <o-button v-if="!registerModel.managedRole" variant="primary" type="submit" :disabled="isWorking">{{
+              $t('save')
+            }}</o-button>
             <o-button variant="danger" class="is-light" @click="resetUserForm">{{ $t('cancel') }}</o-button>
             <o-button v-if="registerModel.managedBy" @click="unlinkUser(registerModel)">{{
               $t('unlink', { provider: registerModel.managedBy })

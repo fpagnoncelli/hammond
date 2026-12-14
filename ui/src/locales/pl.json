@@ -252,6 +252,7 @@
     "userupdated": "Użytkownik zapisany",
     "keeppassword": "Zostaw puste, aby zachować obecne",
     "managedby": "Nazwą, adresem e-mail i hasłem zarządza {provider}.",
+    "managedbyrole": "Nazwą, adresem e-mail, hasłem i rolą zarządza {provider}.",
     "unlink": "Odłącz od {provider}",
     "unlinkconfirm": "{name} będzie potrzebować hasła Hammond, aby się zalogować. Logowanie przez {provider} ponownie połączy konto.",
     "userunlinked": "Użytkownik odłączony",

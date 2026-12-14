@@ -252,6 +252,7 @@
     "userupdated": "Brugeren er gemt",
     "keeppassword": "Lad feltet være tomt for at beholde den nuværende",
     "managedby": "Navn, e-mail og adgangskode administreres af {provider}.",
+    "managedbyrole": "Navn, e-mail, adgangskode og rolle administreres af {provider}.",
     "unlink": "Fjern tilknytning til {provider}",
     "unlinkconfirm": "{name} skal bruge en Hammond-adgangskode for at logge ind. Et login med {provider} tilknytter kontoen igen.",
     "userunlinked": "Tilknytningen er fjernet",

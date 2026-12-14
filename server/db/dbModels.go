@@ -24,7 +24,8 @@ type User struct {
 	OidcIssuer  string `json:"-"`
 	OidcSubject string `json:"-" gorm:"index"`
 	// Name of the identity provider that manages this user, empty for local users.
-	ManagedBy string `json:"managedBy" gorm:"-"`
+	ManagedBy   string `json:"managedBy" gorm:"-"`
+	ManagedRole bool   `json:"managedRole" gorm:"-"`
 }
 
 func (b *User) MarshalJSON() ([]byte, error) {

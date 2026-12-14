@@ -252,6 +252,7 @@
     "userupdated": "Felhasználó mentve",
     "keeppassword": "Hagyja üresen a jelenlegi megtartásához",
     "managedby": "A nevet, az e-mail-címet és a jelszót a(z) {provider} kezeli.",
+    "managedbyrole": "A nevet, az e-mail-címet, a jelszót és a szerepkört a(z) {provider} kezeli.",
     "unlink": "Leválasztás: {provider}",
     "unlinkconfirm": "{name} ezután Hammond-jelszóval tud bejelentkezni. A(z) {provider} használatával történő bejelentkezés újra összekapcsolja a fiókot.",
     "userunlinked": "Felhasználó leválasztva",
