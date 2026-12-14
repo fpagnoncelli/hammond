@@ -29,7 +29,7 @@ ENV DATA=/assets
 ENV UID=998
 ENV PID=100
 ENV GIN_MODE=release
-RUN apk update && apk add ca-certificates tzdata && rm -rf /var/cache/apk/*
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata
 # The image runs as root by default (existing volumes are owned by root), but
 # also works under any non-root UID, as Kubernetes runAsUser does: data
 # directories belong to group 0 and are group-writable (fsGroup also works).

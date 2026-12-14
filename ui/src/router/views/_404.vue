@@ -3,15 +3,8 @@ import Layout from '@layouts/main.vue'
 
 export default {
   components: { Layout },
-  props: {
-    resource: {
-      type: String,
-      default: '',
-    },
-  },
-  head: {
-    title: '404',
-    meta: [{ name: 'description', content: '404' }],
+  head() {
+    return { title: this.$t('notfound') }
   },
 }
 </script>
@@ -20,9 +13,6 @@ export default {
   <Layout>
     <h1 :class="$style.title">
       404
-      <template v-if="resource">
-        {{ resource }}
-      </template>
       {{ $t('notfound') }}
     </h1>
   </Layout>

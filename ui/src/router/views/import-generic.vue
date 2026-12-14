@@ -5,6 +5,7 @@ import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
+import { errorText, importErrorText } from '@utils/error-text'
 import { csvToFillups } from '@utils/generic-import'
 import { toastError, toastSuccess } from '@utils/notify'
 
@@ -42,9 +43,8 @@ export default {
       },
     }
   },
-  head: {
-    title: 'Generic Import',
-    meta: [{ name: 'description', content: 'The Generic Import page.' }],
+  head() {
+    return { title: this.$t('importgeneric') }
   },
   computed: {
     ...mapState(useUtilsStore, ['isMobile']),
@@ -56,7 +56,7 @@ export default {
       if (this.file != null) {
         return ''
       }
-      return this.isMobile ? this.$t('choosephoto') : this.$t('choosefile')
+      return this.$t('choosecsv')
     },
   },
   methods: {
@@ -75,7 +75,6 @@ export default {
     },
     importData() {
       if (this.errors.length !== 0) {
-        this.errors.push('fix errors')
         return
       }
       try {
@@ -98,8 +97,8 @@ export default {
           .catch((ex) => {
             toastError(this.$t('importerror'))
             console.log(ex)
-            const { error, errors } = ex.response?.data || {}
-            this.errors.push(...(errors || [error || ex.message]))
+            const { errors } = ex.response?.data || {}
+            this.errors.push(...(Array.isArray(errors) ? errors.map(importErrorText) : [errorText(ex)]))
           })
       } catch (e) {
         this.errors.push(String(e))
@@ -173,7 +172,7 @@ export default {
     </div>
     <div v-else class="columns">
       <div class="column">
-        <p class="subtitle">Map Fields</p>
+        <p class="subtitle">{{ $t('mapfields') }}</p>
         <form class="" @submit.prevent="importData">
           <o-field :label="$t('selectvehicle')">
             <o-select v-model="selectedVehicle" :placeholder="$t('vehicle')" required expanded>
@@ -193,7 +192,7 @@ export default {
             <o-field>
               <template #label>
                 {{ $t('fuelsubtype') }}
-                <o-tooltip variant="dark" label="Clear selection">
+                <o-tooltip variant="dark" :label="$t('clearselection')">
                   <o-button
                     variant="ghost"
                     size="small"
@@ -225,7 +224,7 @@ export default {
             </o-field>
             <o-field :label="$t('totalamountpaid')">
               <o-select v-model.number="fileHeadingMap.totalAmount" expanded required>
-                <option :value="-1">Calculated</option>
+                <option :value="-1">{{ $t('calculated') }}</option>
                 <option v-for="(option, index) in fileHeadings" :key="index" :value="index">
                   {{ option }}
                 </option>
@@ -256,17 +255,17 @@ export default {
               </o-select>
             </o-field>
             <span v-if="isFullTankString === true">
-              <o-field label="Value when tank is filled">
+              <o-field :label="$t('valuefull')">
                 <o-input v-model="filledValueString"></o-input>
               </o-field>
-              <o-field label="Value when tank was not completely filled">
+              <o-field :label="$t('valuenotfull')">
                 <o-input v-model="notFilledValueString"></o-input>
               </o-field>
             </span>
             <o-field>
               <template #label>
                 {{ $t('missedfillup') }}
-                <o-tooltip variant="dark" label="Clear selection">
+                <o-tooltip variant="dark" :label="$t('clearselection')">
                   <o-button
                     variant="ghost"
                     size="small"
@@ -285,7 +284,7 @@ export default {
             <o-field>
               <template #label>
                 {{ $t('fillingstation') }}
-                <o-tooltip variant="dark" label="Clear selection">
+                <o-tooltip variant="dark" :label="$t('clearselection')">
                   <o-button
                     variant="ghost"
                     size="small"
@@ -304,7 +303,7 @@ export default {
             <o-field>
               <template #label>
                 {{ $t('comments') }}
-                <o-tooltip variant="dark" label="Clear selection">
+                <o-tooltip variant="dark" :label="$t('clearselection')">
                   <o-button
                     variant="ghost"
                     size="small"

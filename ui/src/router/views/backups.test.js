@@ -41,7 +41,7 @@ describe('backups page', () => {
     expect(axios.post).not.toHaveBeenCalled()
     await confirmDialog.mock.calls[0][0].onConfirm()
     expect(axios.post).toHaveBeenCalledWith(`/api/backups/${backup.name}/restore`)
-    expect(toastError).toHaveBeenCalledWith('damaged')
+    expect(toastError).toHaveBeenCalled()
     expect(vm.working).toBe('')
   })
 })

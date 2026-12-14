@@ -37,8 +37,8 @@ export default {
       processQuickEntry: false,
     }
   },
-  head: {
-    title: 'Create Expense',
+  head() {
+    return { title: this.$t('createexpense') }
   },
   computed: {
     ...mapState(useAuthStore, { user: 'currentUser' }),
@@ -201,7 +201,7 @@ export default {
       </o-field>
       <br />
       <o-field>
-        <o-button type="submit" :disabled="tryingToCreate" variant="primary" label="Create Expense" expanded />
+        <o-button type="submit" :disabled="tryingToCreate" variant="primary" :label="$t('save')" expanded />
       </o-field>
     </form>
   </Layout>

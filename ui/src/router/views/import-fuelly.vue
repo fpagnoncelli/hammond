@@ -3,6 +3,7 @@ import axios from 'axios'
 import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
 import { useUtilsStore } from '@state/utils'
+import { importErrorText } from '@utils/error-text'
 import { toastError, toastSuccess } from '@utils/notify'
 
 export default {
@@ -20,9 +21,8 @@ export default {
       errors: [],
     }
   },
-  head: {
-    title: 'Import Fuelly',
-    meta: [{ name: 'description', content: 'The Import Fuelly page.' }],
+  head() {
+    return { title: this.$t('importfrom', ['Fuelly']) }
   },
   computed: {
     ...mapState(useUtilsStore, ['isMobile']),
@@ -30,7 +30,7 @@ export default {
       if (this.file != null) {
         return ''
       }
-      return this.isMobile ? this.$t('choosephoto') : this.$t('choosecsv')
+      return this.$t('choosecsv')
     },
   },
   methods: {
@@ -51,7 +51,7 @@ export default {
         .catch((ex) => {
           toastError(this.$t('importerror'))
           if (ex.response && ex.response.data.errors) {
-            this.errors = ex.response.data.errors
+            this.errors = ex.response.data.errors.map(importErrorText)
           }
         })
         .finally(() => {
@@ -66,7 +66,7 @@ export default {
   <Layout>
     <div class="columns box">
       <div class="column">
-        <h1 class="title">{{ $t('importfrom', { name: 'Fuelly' }) }}</h1>
+        <h1 class="title">{{ $t('importfrom', ['Fuelly']) }}</h1>
       </div>
     </div>
     <br />

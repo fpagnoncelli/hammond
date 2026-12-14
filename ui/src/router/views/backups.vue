@@ -42,9 +42,6 @@ export default {
     downloadUrl(backup) {
       return `/api/backups/${backup.name}/file?access_token=${this.user.token}`
     },
-    showError(ex) {
-      toastError(ex.response?.data?.errors?.backup || ex.message)
-    },
     load() {
       return axios
         .get('/api/backups')
@@ -52,7 +49,7 @@ export default {
           this.backups = data.backups
           this.config = data.config
         })
-        .catch(this.showError)
+        .catch((ex) => toastError(ex))
     },
     async run(what, request, message) {
       this.working = what
@@ -61,7 +58,7 @@ export default {
         toastSuccess(message)
         await this.load()
       } catch (ex) {
-        this.showError(ex)
+        toastError(ex)
       } finally {
         this.working = ''
       }
@@ -100,7 +97,7 @@ export default {
         await axios.post(`/api/backups/${backup.name}/restore`)
       } catch (ex) {
         this.working = ''
-        this.showError(ex)
+        toastError(ex)
         return
       }
       toastSuccess(this.$t('backups.restored'))

@@ -34,6 +34,10 @@ func TestManageUsers(t *testing.T) {
 	a.want(422, admin, "PUT", "/users/"+bob.ID, model("password", "short"))
 	a.want(422, admin, "PUT", "/users/"+bob.ID, model("email", "EVE@example.test"))
 	a.want(422, admin, "PUT", "/users/"+bob.ID, model("role", 7))
+	register := gin.H{"name": "x", "email": "Eve@example.test", "password": "password1", "currency": "EUR", "distanceUnit": 1, "role": db.USER}
+	if body := a.want(422, admin, "POST", "/register", register).Body.String(); !strings.Contains(body, "already has this email") {
+		t.Errorf("registering a taken email: %s", body)
+	}
 	a.want(422, admin, "PUT", "/users/"+admin.ID, model())
 	a.want(404, admin, "PUT", "/users/nobody", model())
 

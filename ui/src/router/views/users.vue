@@ -4,6 +4,7 @@ import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
 import { useUsersStore } from '@state/users'
 import { useVehiclesStore } from '@state/vehicles'
+import { currencyName } from '@utils/currency'
 import { formatDate } from '@utils/format-date'
 import { confirmDialog, toastError, toastSuccess } from '@utils/notify'
 
@@ -27,8 +28,8 @@ export default {
       registerModel: this.emptyUser(),
     }
   },
-  head: {
-    title: 'User Management ',
+  head() {
+    return { title: this.$t('menu.users') }
   },
   computed: {
     ...mapState(useUsersStore, ['me']),
@@ -65,11 +66,8 @@ export default {
               toastSuccess(this.$t('userdeleted'))
               this.getUsers()
             })
-            .catch(this.showError),
+            .catch((ex) => toastError(ex)),
       })
-    },
-    showError(ex) {
-      toastError(ex.response?.data?.errors?.user || ex.message)
     },
     getUsers() {
       useUsersStore()
@@ -78,6 +76,7 @@ export default {
           this.users = data || []
         })
     },
+    currencyName,
     formatDate,
     rowClass(row) {
       return row.isDisabled ? 'is-disabled' : ''
@@ -97,7 +96,7 @@ export default {
               this.getUsers()
             })
             .catch((ex) => {
-              toastError(ex.message)
+              toastError(ex)
             })
         },
       })
@@ -118,7 +117,7 @@ export default {
           this.getUsers()
           this.resetUserForm()
         })
-        .catch(this.showError)
+        .catch((ex) => toastError(ex))
         .finally(() => (this.isWorking = false))
     },
   },
@@ -162,14 +161,14 @@ export default {
           <o-field :label="$t('role')">
             <o-select v-model.number="registerModel.role" :placeholder="$t('role')" required expanded>
               <option v-for="(option, key) in roleMasters" :key="key" :value="Number(key)">
-                {{ `${option.key}` }}
+                {{ $t('roles.' + option.key) }}
               </option>
             </o-select>
           </o-field>
           <o-field v-if="!registerModel.id" :label="$t('currency')">
             <o-select v-model="registerModel.currency" :placeholder="$t('currency')" required expanded>
               <option v-for="option in currencyMasters" :key="option.code" :value="option.code">
-                {{ `${option.namePlural} (${option.code})` }}
+                {{ currencyName(option.code) }}
               </option>
             </o-select>
           </o-field>

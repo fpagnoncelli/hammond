@@ -72,7 +72,7 @@ describe('offline entries', () => {
     fillups.mockRejectedValueOnce(httpError(404, { errors: { vehicle: 'vehicle not found' } }))
     await offline.sync()
     expect(offline.waiting).toEqual([])
-    expect(offline.refused[0].error).toBe('vehicle not found')
+    expect(offline.refused[0].error).toContain('Not found')
     offline.discard(offline.refused[0].id)
     expect(offline.entries).toEqual([])
   })

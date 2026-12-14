@@ -3,6 +3,7 @@ import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
+import { currencyName } from '@utils/currency'
 import { toastError, toastSuccess } from '@utils/notify'
 
 export default {
@@ -26,13 +27,14 @@ export default {
       tryingToSave: false,
     }
   },
-  head: {
-    title: 'Site Settings',
+  head() {
+    return { title: this.$t('menu.sitesettings') }
   },
   computed: {
     ...mapState(useVehiclesStore, ['currencyMasters', 'distanceUnitMasters']),
   },
   methods: {
+    currencyName,
     saveSettings() {
       this.tryingToSave = true
       useUtilsStore()
@@ -68,7 +70,7 @@ export default {
       <o-field :label="$t('currency')">
         <o-select v-model="settingsModel.currency" :placeholder="$t('currency')" required expanded>
           <option v-for="option in currencyMasters" :key="option.code" :value="option.code">
-            {{ `${option.namePlural} (${option.code})` }}
+            {{ currencyName(option.code) }}
           </option>
         </o-select>
       </o-field>

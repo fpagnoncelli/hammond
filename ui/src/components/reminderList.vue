@@ -87,7 +87,7 @@ export default {
         await this.load()
         this.$emit('done')
       } catch (ex) {
-        toastError(ex.message)
+        toastError(ex)
       } finally {
         this.working = false
       }

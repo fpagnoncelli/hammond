@@ -31,7 +31,6 @@ export default {
   },
   data() {
     return {
-      authError: null,
       tryingToCreate: false,
       showMore: false,
       quickEntry: null,
@@ -44,8 +43,8 @@ export default {
       totalTyped: false,
     }
   },
-  head: {
-    title: 'Create Fillup',
+  head() {
+    return { title: this.$t('createfillup') }
   },
   computed: {
     ...mapState(useAuthStore, { user: 'currentUser' }),
@@ -224,7 +223,7 @@ export default {
         <TextAutocomplete
           v-model="fillupModel.fuelSubType"
           :options="fuelSubTypeOptions"
-          placeholder="Octane etc."
+          :placeholder="$t('fuelsubtypehint')"
           :required="selectedVehicle.separateTanks"
           clearable
         />
@@ -310,10 +309,9 @@ export default {
           type="submit"
           :disabled="tryingToCreate"
           variant="primary"
-          :label="$t('createfillup')"
+          :label="$t('save')"
           expanded
         />
-        <p v-if="authError">There was an error logging in to your account.</p>
       </o-field>
     </form>
   </Layout>

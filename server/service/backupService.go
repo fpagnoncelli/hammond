@@ -200,7 +200,7 @@ func CreateScheduledBackup() error {
 func newBackupFile(kind string) (*os.File, func() (*Backup, error), error) {
 	folder := GetBackupConfig().Folder
 	if err := os.MkdirAll(folder, 0o750); err != nil {
-		return nil, nil, fmt.Errorf("cannot create the backup folder: %w", err)
+		return nil, nil, fmt.Errorf("cannot write in the backup folder: %w", err)
 	}
 	file, err := os.CreateTemp(folder, ".hammond_*.tmp")
 	if err != nil {

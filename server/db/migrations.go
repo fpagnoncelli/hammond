@@ -2,7 +2,7 @@ package db
 
 import (
 	"errors"
-	"fmt"
+	"log"
 	"time"
 
 	"gorm.io/gorm"
@@ -22,10 +22,6 @@ var migrations = []localMigration{
 		Name:  "2021_02_07_00_09_LowerCaseEmails",
 		Query: "update users set email=lower(email)",
 
-	},
-	{
-		Name:  "2022_03_08_13_16_AddVIN",
-		Query: "ALTER TABLE vehicles ADD COLUMN vin text",
 	},
 	{
 		// Older UIs stored the currency label, e.g. "Euros (EUR)", instead of the code.
@@ -51,15 +47,17 @@ var migrations = []localMigration{
 
 func RunMigrations() {
 	for _, mig := range migrations {
-		ExecuteAndSaveMigration(mig.Name, mig.Query)
+		if err := ExecuteAndSaveMigration(mig.Name, mig.Query); err != nil {
+			log.Printf("migration %s failed: %v", mig.Name, err)
+		}
 	}
 }
 func ExecuteAndSaveMigration(name string, query string) error {
 	var migration Migration
 	result := DB.Where("name=?", name).First(&migration)
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-		fmt.Println(query)
-		result = DB.Debug().Exec(query)
+		log.Printf("Running migration %s", name)
+		result = DB.Exec(query)
 		if result.Error == nil {
 			DB.Save(&Migration{
 				Date: time.Now(),

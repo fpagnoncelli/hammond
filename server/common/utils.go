@@ -67,7 +67,6 @@ func NewValidatorError(err error) CommonError {
 	}
 	for _, v := range errs {
 		// can translate each error one at a time.
-		//fmt.Println("gg",v.NameNamespace)
 		if v.Param() != "" {
 			res.Errors[v.Field()] = fmt.Sprintf("{%v: %v}", v.Tag(), v.Param())
 		} else {

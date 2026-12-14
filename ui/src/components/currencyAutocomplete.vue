@@ -1,6 +1,7 @@
 <script>
 import { mapState } from 'pinia'
 import { useVehiclesStore } from '@state/vehicles'
+import { currencyName } from '@utils/currency'
 import TextAutocomplete from './textAutocomplete.vue'
 
 // Currency picker: suggests "euros (EUR)" etc. and stores the ISO code (v-model),
@@ -25,7 +26,7 @@ export default {
   computed: {
     ...mapState(useVehiclesStore, ['currencyMasters']),
     options() {
-      return this.currencyMasters.map((c) => ({ value: c.code, label: `${c.namePlural} (${c.code})` }))
+      return this.currencyMasters.map((c) => ({ value: c.code, label: currencyName(c.code) }))
     },
   },
 }

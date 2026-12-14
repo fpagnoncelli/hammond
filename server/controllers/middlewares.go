@@ -62,13 +62,12 @@ func AuthMiddleware(auto401 bool) gin.HandlerFunc {
 		})
 		if err != nil {
 			if auto401 {
-				c.AbortWithError(http.StatusUnauthorized, err)
+				c.AbortWithStatus(http.StatusUnauthorized)
 			}
 			return
 		}
 		if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
 			my_user_id, _ := claims["id"].(string)
-			//fmt.Println(my_user_id,claims["id"])
 			UpdateContextUserModel(c, my_user_id)
 			// A token outlives the account it was issued for: deleted and
 			// disabled users must not keep their access until it expires.

@@ -50,12 +50,6 @@ export default {
   head() {
     return {
       title: this.vehicle.nickname,
-      meta: [
-        {
-          name: 'description',
-          content: `The vehicle profile for ${this.vehicle.nickname}.`,
-        },
-      ],
     }
   },
   computed: {
@@ -153,7 +147,7 @@ export default {
           axios
             .delete(`/api/vehicles/${this.vehicle.id}/attachments/${attachment.id}`)
             .then(() => this.fetchAttachments())
-            .catch((ex) => toastError(ex.message)),
+            .catch((ex) => toastError(ex)),
       })
     },
     fuelPrices(currency) {
@@ -242,7 +236,7 @@ export default {
         .catch((err) => console.log(err))
     },
     deleteFillup(fillupId) {
-      const sure = confirm('This will delete this fillup. This step cannot be reversed. Are you sure?')
+      const sure = confirm(this.$t('deletefillupconfirm'))
       if (sure) {
         useVehiclesStore()
           .deleteFillupById({ vehicleId: this.vehicle.id, fillupId })
@@ -255,7 +249,7 @@ export default {
       }
     },
     deleteExpense(expenseId) {
-      const sure = confirm('This will delete this expense. This step cannot be reversed. Are you sure?')
+      const sure = confirm(this.$t('deleteexpenseconfirm'))
       if (sure) {
         useVehiclesStore()
           .deleteExpenseById({ vehicleId: this.vehicle.id, expenseId })
@@ -267,18 +261,16 @@ export default {
       }
     },
     deleteVehicle() {
-      const sure = confirm(
-        'This will delete all the expenses and fillups related with this vehicle as well. This step cannot be reversed. Are you sure?'
-      )
+      const sure = confirm(this.$t('deletevehicleconfirm'))
       if (sure) {
         axios
           .delete(`/api/vehicles/${this.vehicle.id}`)
           .then(() => {
-            toastSuccess('Vehicle Deleted Successfully')
+            toastSuccess(this.$t('vehicledeleted'))
             this.$router.push('/')
           })
           .catch((ex) => {
-            toastError(ex.message)
+            toastError(ex)
           })
       }
     },
@@ -291,21 +283,16 @@ export default {
       const formData = new FormData()
       formData.append('file', this.file, this.file.name)
       formData.append('title', this.title)
-      fetch(`/api/vehicles/${this.vehicle.id}/attachments`, {
-        method: 'POST',
-        body: formData,
-        headers: {
-          Authorization: this.currentUser.token,
-        },
-      })
+      axios
+        .post(`/api/vehicles/${this.vehicle.id}/attachments`, formData)
         .then(() => {
-          toastSuccess('File uploaded Successfully')
+          toastSuccess(this.$t('fileuploaded'))
           this.file = null
           this.title = ''
           this.fetchAttachments()
         })
         .catch((ex) => {
-          toastError(ex.message)
+          toastError(ex)
         })
         .finally(() => {
           this.tryingToUpload = false
@@ -549,12 +536,12 @@ export default {
                 </o-field>
 
                 <o-field class="buttons">
-                  <o-button type="submit" :disabled="tryingToUpload" variant="primary" label="Upload File" />
+                  <o-button type="submit" :disabled="tryingToUpload" variant="primary" :label="$t('uploadfile')" />
                   <o-button
                     type="button"
                     :disabled="tryingToUpload"
                     variant="danger"
-                    label="Cancel"
+                    :label="$t('cancel')"
                     @click="showAttachmentForm = false"
                   />
                 </o-field>

@@ -1,0 +1,31 @@
+name: Vulnerabilities
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  push:
+    branches: [master]
+    paths: [server/go.mod, server/go.sum, ui/package-lock.json, .github/workflows/vulnerabilities.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          check-latest: true
+          cache-dependency-path: server/go.sum
+      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+        working-directory: server
+
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm audit
+        working-directory: ui

@@ -3,9 +3,8 @@ import Layout from '@layouts/main.vue'
 
 export default {
   components: { Layout },
-  head: {
-    title: 'Loading page...',
-    meta: [{ name: 'description', content: 'Loading page...' }],
+  head() {
+    return { title: this.$t('loading') }
   },
 }
 </script>

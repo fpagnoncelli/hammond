@@ -19,8 +19,8 @@ export default {
       showUnprocessedOnly: false,
     }
   },
-  head: {
-    title: 'Quick Entries',
+  head() {
+    return { title: this.$t('menu.quickentries') }
   },
   computed: {
     ...mapState(useVehiclesStore, ['vehicles', 'quickEntries', 'unprocessedQuickEntries']),
@@ -82,7 +82,7 @@ export default {
               }}</span>
             </div>
             <div class="card-image">
-              <img class="is-clickable" :src="imageUrl(entry)" alt="Placeholder image" @click="imageModal(imageUrl(entry))" />
+              <img class="is-clickable" :src="imageUrl(entry)" :alt="$t('quickentry', 1)" @click="imageModal(imageUrl(entry))" />
             </div>
             <div class="card-content is-flex">
               <p>{{ entry.comments }}</p>

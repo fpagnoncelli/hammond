@@ -84,23 +84,23 @@ func userLogin(c *gin.Context) {
 		return
 	}
 	if !service.GetOIDCConfig().PasswordLogin {
-		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("password login is disabled, use single sign-on")))
+		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("password login is disabled")))
 		return
 	}
 	user, err := db.FindOneUser(&db.User{Email: strings.ToLower(loginRequest.Email)})
 
 	if err != nil {
-		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("not Registered email or invalid password")))
+		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("wrong email or password")))
 		return
 	}
 
 	if user.CheckPassword(loginRequest.Password) != nil {
-		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("not Registered email or invalid password")))
+		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("wrong email or password")))
 		return
 	}
 
 	if user.IsDisabled {
-		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("your user has been disabled by the admin. Please contact them to get it re-enabled")))
+		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("this user is disabled")))
 		return
 	}
 	UpdateContextUserModel(c, user.ID)
@@ -171,7 +171,7 @@ func changePassword(c *gin.Context) {
 	user, err := service.GetUserById(c.GetString("userId"))
 
 	if err != nil {
-		c.JSON(http.StatusForbidden, common.NewError("changePassword", errors.New("not Registered email or invalid password")))
+		c.JSON(http.StatusForbidden, common.NewError("changePassword", errors.New("wrong email or password")))
 		return
 	}
 

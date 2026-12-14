@@ -36,7 +36,7 @@ export default {
         await request()
         await this.load()
       } catch (ex) {
-        toastError(ex.message)
+        toastError(ex)
       } finally {
         this.uploading = false
       }

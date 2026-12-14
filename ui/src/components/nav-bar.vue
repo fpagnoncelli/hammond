@@ -56,7 +56,7 @@ export default {
 
 <template>
   <div class="container">
-    <nav class="navbar is-spaced" role="navigation" aria-label="main navigation">
+    <nav class="navbar is-spaced" role="navigation" :aria-label="$t('navigation')">
       <div class="navbar-brand">
         <RouterLink class="navbar-item" :to="{ path: '/' }">
           <h1 class="title" style="font-family: Arial Black">Hammond</h1>
@@ -65,7 +65,7 @@ export default {
           role="button"
           class="navbar-burger"
           :class="{ 'is-active': menuOpen }"
-          aria-label="menu"
+          :aria-label="$t('navigation')"
           :aria-expanded="menuOpen"
           @click="menuOpen = !menuOpen"
         >

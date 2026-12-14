@@ -43,8 +43,8 @@ export default {
       dateFormatMasters: ['dd/MM/yyyy', 'MM/dd/yyyy', 'yyyy/MM/dd'],
     }
   },
-  head: {
-    title: 'Settings',
+  head() {
+    return { title: this.$t('menu.settings') }
   },
   computed: {
     ...mapState(useVehiclesStore, ['distanceUnitMasters']),
@@ -72,15 +72,11 @@ export default {
           newPassword: this.changePassModel.new,
         })
         .then(() => {
-          toastSuccess('Password changed successfully. You will be logged out now.')
+          toastSuccess(this.$t('passwordchanged'))
           this.$router.push({ name: 'logout' }).catch((err) => console.log('error:', err))
         })
         .catch((ex) => {
-          let errorMessage = ex.message
-          if (ex.response && ex.response.data?.errors?.changePassword) {
-            errorMessage = ex.response.data.errors.changePassword
-          }
-          toastError(errorMessage)
+          toastError(ex)
         })
         .finally(() => {
           this.tryingToSavePass = false
@@ -117,14 +113,14 @@ export default {
             <CurrencyAutocomplete v-model="settingsModel.currency" :placeholder="$t('currency')" required />
           </o-field>
           <o-field :label="$t('distanceunit')">
-            <o-select v-model.number="settingsModel.distanceUnit" placeholder="Distance Unit" required expanded>
+            <o-select v-model.number="settingsModel.distanceUnit" :placeholder="$t('distanceunit')" required expanded>
               <option v-for="(option, key) in distanceUnitMasters" :key="key" :value="Number(key)">
                 {{ `${$t('unit.long.' + option.key)} (${$t('unit.short.' + option.key)})` }}
               </option>
             </o-select>
           </o-field>
           <o-field :label="$t('dateformat')">
-            <o-select v-model="settingsModel.dateFormat" placeholder="Date Format" required expanded>
+            <o-select v-model="settingsModel.dateFormat" :placeholder="$t('dateformat')" required expanded>
               <option v-for="option in dateFormatMasters" :key="option" :value="option">
                 {{ `${option}` }}
               </option>
@@ -181,7 +177,7 @@ export default {
               <td>{{ appVersion }}</td>
             </tr>
             <tr>
-              <td>Website</td>
+              <td>{{ $t('website') }}</td>
               <td><a href="https://github.com/fpagnoncelli/hammond" target="_blank">https://github.com/fpagnoncelli/hammond</a></td>
             </tr>
             <tr>
@@ -191,7 +187,7 @@ export default {
                   href="https://github.com/fpagnoncelli/hammond/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc"
                   target="_blank"
                   rel="noopener noreferrer"
-                  >Report here</a
+                  >{{ $t('reporthere') }}</a
                 >
               </td>
             </tr>
@@ -202,7 +198,7 @@ export default {
                   href="https://github.com/fpagnoncelli/hammond/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc"
                   target="_blank"
                   rel="noopener noreferrer"
-                  >Request here</a
+                  >{{ $t('requesthere') }}</a
                 >
               </td>
             </tr>

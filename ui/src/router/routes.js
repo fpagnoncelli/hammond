@@ -9,7 +9,6 @@ import NotFoundView from '@views/_404.vue'
 import UnreachableView from '@views/_unreachable.vue'
 import { clearReload } from '@utils/reload-guard'
 
-const notFound = { name: '404', query: { resource: 'User' } }
 // Where to go when a page's data cannot be loaded.
 const loadError = (error) => ({ name: error.response?.status < 500 ? '404' : 'unreachable' })
 const currentUserProps = () => ({ user: useAuthStore().currentUser || {} })
@@ -94,16 +93,6 @@ export default [
     component: lazyLoadView(() => import('@views/oidcCallback.vue')),
   },
   {
-    path: '/profile',
-    name: 'profile',
-    component: lazyLoadView(() => import('@views/profile.vue')),
-    meta: {
-      authRequired: true,
-      roles: ['ADMIN'],
-    },
-    props: currentUserProps,
-  },
-  {
     path: '/admin/settings',
     name: 'site-settings',
     component: lazyLoadView(() => import('@views/siteSettings.vue')),
@@ -150,26 +139,6 @@ export default [
       user: useAuthStore().currentUser || {},
       me: useUsersStore().me || {},
     }),
-  },
-  {
-    path: '/profile/:username',
-    name: 'username-profile',
-    component: lazyLoadView(() => import('@views/profile.vue')),
-    meta: {
-      authRequired: true,
-      // HACK: In order to share data between the `beforeResolve` hook
-      // and the `props` function, we must create an object for temporary
-      // data only used during route resolution.
-      tmp: {},
-      async beforeResolve(routeTo) {
-        try {
-          routeTo.meta.tmp.user = await useUsersStore().fetchUser({ username: routeTo.params.username })
-        } catch (e) {
-          return notFound
-        }
-      },
-    },
-    props: (route) => ({ user: route.meta.tmp.user }),
   },
   {
     path: '/vehicles/create',
@@ -321,8 +290,6 @@ export default [
     path: '/404',
     name: '404',
     component: NotFoundView,
-    // `resource` tells the 404 page what wasn't found.
-    props: (route) => ({ resource: route.query.resource || '' }),
   },
   {
     path: '/unreachable',

@@ -40,7 +40,7 @@ export default {
           useVehiclesStore().fetchQuickEntries({ force: true })
         })
         .catch((ex) => {
-          toastError(ex.message)
+          toastError(ex)
         })
         .finally(() => {
           this.tryingToCreate = false
