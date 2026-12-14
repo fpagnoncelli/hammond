@@ -123,12 +123,4 @@ describe('vehicles store', () => {
     expect(vehicles.unprocessedQuickEntries.map((x) => x.id)).toEqual([1])
     expect(vehicles.processedQuickEntries.map((x) => x.id)).toEqual([2])
   })
-
-  it('caches vehicle stats', async () => {
-    axios.get.mockResolvedValueOnce({ data: [{ currency: 'EUR' }] })
-    const vehicles = useVehiclesStore()
-    await vehicles.fetchStatsByVehicleId({ vehicleId: 'v1' })
-    await vehicles.fetchStatsByVehicleId({ vehicleId: 'v1' })
-    expect(axios.get).toHaveBeenCalledTimes(1)
-  })
 })

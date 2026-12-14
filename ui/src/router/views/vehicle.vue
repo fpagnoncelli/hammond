@@ -2,6 +2,7 @@
 import axios from 'axios'
 import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
+import ReminderList from '@components/reminderList.vue'
 import ShareVehicle from '@components/shareVehicle.vue'
 import MileageChart from '@components/mileageChart.vue'
 import { useAuthStore } from '@state/auth'
@@ -18,7 +19,7 @@ const hiddenMobile = { class: 'is-hidden-mobile' }
 const hiddenDesktop = { class: 'is-hidden-desktop' }
 
 export default {
-  components: { Layout, MileageChart },
+  components: { Layout, MileageChart, ReminderList },
   props: {
     vehicle: {
       type: Object,
@@ -146,6 +147,10 @@ export default {
             .then(() => this.fetchAttachments())
             .catch((ex) => toastError(ex.message)),
       })
+    },
+    refreshExpenses() {
+      this.fetchExpenses()
+      this.fetchVehicleStats()
     },
     fetchAttachments() {
       useVehiclesStore()
@@ -323,6 +328,7 @@ export default {
         </div>
       </div>
     </div>
+    <ReminderList :vehicle="vehicle" @done="refreshExpenses" />
     <div class="box">
       <h1 class="title is-4">{{ $t('pastfillups') }}</h1>
 

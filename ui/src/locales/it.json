@@ -255,6 +255,41 @@
     "userdeleted": "Utente eliminato",
     "userupdated": "Utente salvato",
     "keeppassword": "Lascia vuoto per mantenere quella attuale",
+    "reminders": {
+        "title": "Scadenze",
+        "add": "Aggiungi scadenza",
+        "edit": "Modifica scadenza",
+        "delete": "Elimina scadenza",
+        "deleteconfirm": "\"{title}\" verrà eliminata. L'operazione non si può annullare.",
+        "none": "Nessuna scadenza: aggiungi bollo, assicurazione, tagliando...",
+        "duedate": "Entro il",
+        "dueodo": "Entro i ({0})",
+        "repeatmonths": "Ripeti ogni (mesi)",
+        "repeatdistance": "Ripeti ogni ({0})",
+        "hint": "Indica la data, i chilometri o entrambi: vale quello che arriva prima.",
+        "needsdue": "Inserisci una data o i chilometri",
+        "months": "{count} mese | {count} mesi",
+        "every": "ogni {0}",
+        "saved": "Scadenza salvata",
+        "deleted": "Scadenza eliminata",
+        "markdone": "Fatto",
+        "doneon": "Fatto il",
+        "amounthint": "Crea anche la spesa. Lascia vuoto per non crearla.",
+        "done": "Fatto!",
+        "donewithexpense": "Fatto, spesa creata",
+        "status": {
+            "overdue": "Scaduta",
+            "soon": "In scadenza",
+            "later": "OK"
+        },
+        "examples": {
+            "tax": "Bollo",
+            "insurance": "Assicurazione",
+            "inspection": "Revisione",
+            "service": "Tagliando",
+            "tyres": "Cambio gomme"
+        }
+    },
     "offline": {
         "title": "Sei offline.",
         "desc": "Vedi gli ultimi dati caricati. Puoi comunque aggiungere rifornimenti e spese.",

@@ -67,6 +67,7 @@ The project is written using Go for the backend and Vuejs for the front end.
 - Add/Manage multiple vehicles
 - Add/Manage multiple users
 - Track fuel and other expenses
+- Reminders by date or distance (road tax, insurance, servicing)
 - Share vehicles across multiple users
 - Save attachment against vehicles
 - Quick Entries (take a photo of a receipt or pump screen to make entry later)
@@ -281,7 +282,7 @@ Distributed under the AGPL-3.0 License. See `LICENSE` for more information.
 ## Roadmap
 
 - [ ] More reports
-- [ ] Vehicle specific reminders (servicing etc)
+- [x] Vehicle specific reminders (servicing etc)
 - [ ] Full Progressive Web App
   - [x] Installable on phone and desktop
   - [x] Opens and shows the last data without a connection

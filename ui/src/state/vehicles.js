@@ -12,7 +12,6 @@ export const useVehiclesStore = defineStore('vehicles', {
     currencyMasters: [],
     fuelTypeMasters: [],
     quickEntries: [],
-    vehicleStats: new Map(),
   }),
   getters: {
     unprocessedQuickEntries: (state) => state.quickEntries.filter((o) => o.processDate == null),
@@ -91,16 +90,8 @@ export const useVehiclesStore = defineStore('vehicles', {
     fetchFuelSubtypesByVehicleId({ vehicleId }) {
       return axios.get(`/api/vehicles/${vehicleId}/fuelSubTypes`).then((response) => response.data)
     },
-    fetchStatsByVehicleId({ vehicleId, force }) {
-      if (this.vehicleStats.has(vehicleId) && !force) {
-        return Promise.resolve(this.vehicleStats.get(vehicleId))
-      }
-      return axios.get(`/api/vehicles/${vehicleId}/stats`).then((response) => {
-        const data = response.data
-        data.vehicleId = vehicleId
-        this.vehicleStats.set(vehicleId, data)
-        return data
-      })
+    fetchStatsByVehicleId({ vehicleId }) {
+      return axios.get(`/api/vehicles/${vehicleId}/stats`).then((response) => response.data)
     },
     setQuickEntryAsProcessed({ id }) {
       return axios.post(`/api/quickEntries/${id}/process`, {}).then((response) => {
