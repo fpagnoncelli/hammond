@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or help
+    url: https://github.com/fpagnoncelli/hammond/discussions/categories/q-a
+    about: Ask about installation, configuration or usage.
+  - name: Idea or suggestion
+    url: https://github.com/fpagnoncelli/hammond/discussions/categories/ideas
+    about: Discuss an idea before it becomes a feature request.
