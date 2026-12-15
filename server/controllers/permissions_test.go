@@ -42,6 +42,7 @@ func newTestApp(t *testing.T) *testApp {
 	r := gin.New()
 	router := r.Group("/api")
 	RegisterAnonController(router)
+	RegisterCalendarController(router)
 	router.Use(AuthMiddleware(true))
 	RegisterUserController(router)
 	RegisterMastersController(router)
@@ -52,6 +53,7 @@ func newTestApp(t *testing.T) *testApp {
 	RegisterReportsController(router)
 	RegisterBackupController(router)
 	RegisterReminderController(router)
+	RegisterApiKeyController(router)
 	return &testApp{t: t, r: r}
 }
 

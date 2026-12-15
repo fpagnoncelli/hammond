@@ -419,5 +419,23 @@
         "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Wydatek automatyczny wymaga daty od dzisiaj i kwoty, bez dystansu.",
         "invalid_ntfy_topic": "Tylko litery, cyfry, - i _.",
         "the_notification_was_not_sent": "Powiadomienie nie zostało wysłane. Przyczyna jest w dzienniku serwera."
+    },
+    "apikeys": {
+        "title": "Klucze API",
+        "intro": "Pozwalają innym programom, takim jak Home Assistant czy kalendarz, korzystać z twoich danych. Klucz działa w twoim imieniu, na pojazdach, które widzisz.",
+        "docs": "Dokumentacja API",
+        "created": "Skopiuj klucz teraz: nie zostanie pokazany ponownie.",
+        "copy": "Kopiuj",
+        "copied": "Skopiowano",
+        "calendar": "Adres kalendarza",
+        "calendarhint": "Dodaj go do aplikacji kalendarza, aby widzieć przypomnienia. Każdy, kto zna adres, może je zobaczyć.",
+        "readonly": "Tylko odczyt",
+        "readwrite": "Odczyt i zapis",
+        "lastused": "Ostatnio użyty {0}",
+        "never": "Nigdy nie użyty",
+        "deleteconfirm": "Usunąć klucz „{0}”? Programy, które go używają, przestaną działać.",
+        "canwrite": "Może też dodawać i zmieniać wpisy",
+        "writehint": "Tankowania, wydatki, przypomnienia i szybkie wpisy. Nigdy użytkownicy, kopie zapasowe ani ustawienia.",
+        "create": "Utwórz klucz"
     }
 }

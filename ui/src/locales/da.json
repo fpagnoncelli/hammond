@@ -419,5 +419,23 @@
         "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "En automatisk udgift kræver en dato fra i dag og frem og et beløb, uden afstand.",
         "invalid_ntfy_topic": "Kun bogstaver, cifre, - og _.",
         "the_notification_was_not_sent": "Notifikationen blev ikke sendt. Årsagen står i serverens log."
+    },
+    "apikeys": {
+        "title": "API-nøgler",
+        "intro": "Lader andre programmer, som Home Assistant eller en kalender, bruge dine data. En nøgle handler som dig, på de køretøjer du kan se.",
+        "docs": "API-dokumentation",
+        "created": "Kopiér nøglen nu: den vises ikke igen.",
+        "copy": "Kopiér",
+        "copied": "Kopieret",
+        "calendar": "Kalenderadresse",
+        "calendarhint": "Tilføj den i din kalender-app for at se påmindelserne. Alle, der kender adressen, kan se dem.",
+        "readonly": "Kun læsning",
+        "readwrite": "Læsning og skrivning",
+        "lastused": "Sidst brugt {0}",
+        "never": "Aldrig brugt",
+        "deleteconfirm": "Slet nøglen \"{0}\"? Programmer, der bruger den, holder op med at virke.",
+        "canwrite": "Kan også tilføje og ændre poster",
+        "writehint": "Tankninger, udgifter, påmindelser og hurtige poster. Aldrig brugere, sikkerhedskopier eller indstillinger.",
+        "create": "Opret nøgle"
     }
 }

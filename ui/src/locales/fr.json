@@ -419,5 +419,23 @@
         "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Une dépense automatique demande une date à partir d'aujourd'hui et un montant, sans distance.",
         "invalid_ntfy_topic": "Lettres, chiffres, - et _ uniquement.",
         "the_notification_was_not_sent": "La notification n'a pas été envoyée. La raison est dans le journal du serveur."
+    },
+    "apikeys": {
+        "title": "Clés d'API",
+        "intro": "Permettent à d'autres programmes, comme Home Assistant ou un agenda, d'utiliser vos données. Une clé agit en votre nom, sur les véhicules que vous voyez.",
+        "docs": "Documentation de l'API",
+        "created": "Copiez la clé maintenant : elle ne sera plus affichée.",
+        "copy": "Copier",
+        "copied": "Copié",
+        "calendar": "Adresse de l'agenda",
+        "calendarhint": "Ajoutez-la à votre application d'agenda pour voir les rappels. Toute personne qui connaît l'adresse peut les voir.",
+        "readonly": "Lecture seule",
+        "readwrite": "Lecture et écriture",
+        "lastused": "Utilisée le {0}",
+        "never": "Jamais utilisée",
+        "deleteconfirm": "Supprimer la clé « {0} » ? Les programmes qui l'utilisent cesseront de fonctionner.",
+        "canwrite": "Peut aussi ajouter et modifier des saisies",
+        "writehint": "Pleins, dépenses, rappels et saisies rapides. Jamais les utilisateurs, les sauvegardes ou les réglages.",
+        "create": "Créer une clé"
     }
 }

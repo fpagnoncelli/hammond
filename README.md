@@ -213,6 +213,36 @@ Hammond can tell you when a reminder is due soon and when it is overdue. Each us
 
 Notifications are sent from 8 in the morning, in the time zone of `TZ`. What cannot be sent is tried again every hour.
 
+### API keys and calendar
+
+Under *Settings → API keys* every user can create keys for other programs. A key acts as its
+user, on the vehicles that user can see:
+
+- **read only**: for dashboards, scripts and calendars;
+- **read and write**: also adds and changes fillups, expenses, reminders and quick entries.
+
+A key can never manage users, backups or settings, delete vehicles or change its user's login.
+Send it as `Authorization: Bearer hmd_...`. The calls are described in `/api/openapi.yaml`, and
+changes to them are announced in the release notes. Keys work for users who log in with single
+sign-on too.
+
+When a key is created, Hammond also shows a **calendar address** with the dated reminders of
+your vehicles, to add to any calendar app. Anyone with the address can see them: delete the key
+to stop it.
+
+For example, the number of reminders to deal with in Home Assistant:
+
+```yaml
+rest:
+  - resource: https://hammond.example.com/api/me/reminders
+    headers:
+      Authorization: Bearer hmd_...
+    scan_interval: 3600
+    sensor:
+      - name: Hammond reminders
+        value_template: "{{ value_json | selectattr('status', 'in', ['soon', 'overdue']) | list | count }}"
+```
+
 ### Backups
 
 Hammond regularly saves the database and the attachments in a `.tar.gz` file. Admins can make, download, upload, restore and delete backups in **Admin → Backups**.

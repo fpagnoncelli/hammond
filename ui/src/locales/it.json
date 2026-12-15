@@ -419,5 +419,23 @@
         "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Una spesa automatica richiede una data da oggi in poi e un importo, senza chilometri.",
         "invalid_ntfy_topic": "Solo lettere, cifre, - e _.",
         "the_notification_was_not_sent": "L'avviso non è stato inviato. Il motivo è nel log del server."
+    },
+    "apikeys": {
+        "title": "Chiavi API",
+        "intro": "Permettono ad altri programmi, come Home Assistant o un calendario, di usare i tuoi dati. Una chiave agisce come te, sui veicoli che vedi.",
+        "docs": "Documentazione dell'API",
+        "created": "Copia la chiave adesso: non verrà più mostrata.",
+        "copy": "Copia",
+        "copied": "Copiato",
+        "calendar": "Indirizzo del calendario",
+        "calendarhint": "Aggiungilo all'app del calendario per vedere le scadenze. Chi conosce l'indirizzo può vederle.",
+        "readonly": "Sola lettura",
+        "readwrite": "Lettura e scrittura",
+        "lastused": "Usata il {0}",
+        "never": "Mai usata",
+        "deleteconfirm": "Eliminare la chiave \"{0}\"? I programmi che la usano smetteranno di funzionare.",
+        "canwrite": "Può anche aggiungere e modificare voci",
+        "writehint": "Rifornimenti, spese, scadenze e registrazioni rapide. Mai utenti, backup o impostazioni.",
+        "create": "Crea chiave"
     }
 }

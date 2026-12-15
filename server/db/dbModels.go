@@ -240,6 +240,17 @@ type Reminder struct {
 	UserID      string  `json:"userId"`      // who pays, and whose currency it is
 }
 
+// ApiKey lets a program use the API as its user. Only a hash of the key is kept.
+type ApiKey struct {
+	Base
+	UserID     string     `gorm:"index" json:"-"`
+	Name       string     `json:"name"`
+	Hash       string     `gorm:"uniqueIndex" json:"-"`
+	Hint       string     `json:"hint"` // the last characters, to tell keys apart
+	CanWrite   bool       `json:"canWrite"`
+	LastUsedAt *time.Time `json:"lastUsedAt"`
+}
+
 // PushDevice is a browser where a user turned notifications on.
 type PushDevice struct {
 	Base

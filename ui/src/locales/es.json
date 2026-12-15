@@ -419,5 +419,23 @@
         "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Un gasto automático necesita una fecha a partir de hoy y un importe, sin distancia.",
         "invalid_ntfy_topic": "Solo letras, números, - y _.",
         "the_notification_was_not_sent": "El aviso no se ha enviado. El motivo está en el registro del servidor."
+    },
+    "apikeys": {
+        "title": "Claves de API",
+        "intro": "Permiten que otros programas, como Home Assistant o un calendario, usen tus datos. Una clave actúa como tú, en los vehículos que ves.",
+        "docs": "Documentación de la API",
+        "created": "Copia la clave ahora: no se volverá a mostrar.",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "calendar": "Dirección del calendario",
+        "calendarhint": "Añádela a tu aplicación de calendario para ver los recordatorios. Quien conozca la dirección puede verlos.",
+        "readonly": "Solo lectura",
+        "readwrite": "Lectura y escritura",
+        "lastused": "Usada el {0}",
+        "never": "Nunca usada",
+        "deleteconfirm": "¿Eliminar la clave «{0}»? Los programas que la usan dejarán de funcionar.",
+        "canwrite": "También puede añadir y cambiar registros",
+        "writehint": "Repostajes, gastos, recordatorios y registros rápidos. Nunca usuarios, copias de seguridad ni ajustes.",
+        "create": "Crear clave"
     }
 }
