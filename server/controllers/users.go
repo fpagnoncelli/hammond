@@ -79,12 +79,7 @@ func userError(c *gin.Context, err error) {
 func enableUser(c *gin.Context) {
 	var searchByIdQuery models.SearchByIdQuery
 	if err := c.ShouldBindUri(&searchByIdQuery); err == nil {
-		err := service.SetDisabledStatusForUser(searchByIdQuery.Id, false)
-		if err != nil {
-			c.JSON(http.StatusBadRequest, err)
-			return
-		}
-		c.JSON(http.StatusOK, gin.H{})
+		userError(c, service.SetDisabledStatusForUser(searchByIdQuery.Id, false))
 	} else {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 	}
@@ -93,12 +88,7 @@ func enableUser(c *gin.Context) {
 func disableUser(c *gin.Context) {
 	var searchByIdQuery models.SearchByIdQuery
 	if err := c.ShouldBindUri(&searchByIdQuery); err == nil {
-		err := service.SetDisabledStatusForUser(searchByIdQuery.Id, true)
-		if err != nil {
-			c.JSON(http.StatusBadRequest, err)
-			return
-		}
-		c.JSON(http.StatusOK, gin.H{})
+		userError(c, service.SetDisabledStatusForUser(searchByIdQuery.Id, true))
 	} else {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 	}

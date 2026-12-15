@@ -111,7 +111,7 @@ func sendPush(device db.PushDevice, title, text string) error {
 	switch {
 	case response.StatusCode == http.StatusNotFound, response.StatusCode == http.StatusGone:
 		// Turned off in the browser, or the app was removed.
-		return errors.Join(fmt.Errorf("the device no longer accepts notifications"), db.DeletePushDevice(device.Endpoint))
+		return errors.Join(fmt.Errorf("the device no longer accepts notifications"), db.DeletePushDevice(device.UserID, device.Endpoint))
 	case response.StatusCode >= 300:
 		return fmt.Errorf("the push service answered %s", response.Status)
 	}

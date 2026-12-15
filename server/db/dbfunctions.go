@@ -177,25 +177,30 @@ func GetUserById(id string) (*User, error) {
 	result := DB.Preload(clause.Associations).First(&data, "id=?", id)
 	return &data, result.Error
 }
+// onlyName loads what other users of a vehicle may see of a user.
+func onlyName(tx *gorm.DB) *gorm.DB {
+	return tx.Select("id", "name")
+}
+
 func GetVehicleById(id string) (*Vehicle, error) {
 	var vehicle Vehicle
-	result := DB.Preload(clause.Associations).First(&vehicle, "id=?", id)
+	result := DB.Preload("Users", onlyName).Preload("Fillups").Preload("Expenses").Preload("Attachments").First(&vehicle, "id=?", id)
 	return &vehicle, result.Error
 }
 func GetFillupById(id string) (*Fillup, error) {
 	var obj Fillup
-	result := DB.Preload(clause.Associations).First(&obj, "id=?", id)
+	result := DB.Preload("User", onlyName).First(&obj, "id=?", id)
 	return &obj, result.Error
 }
 
 func GetFillupsByVehicleId(id string) (*[]Fillup, error) {
 	var obj []Fillup
-	result := DB.Preload(clause.Associations).Order("date desc, odo_reading desc").Find(&obj, &Fillup{VehicleID: id})
+	result := DB.Preload("User", onlyName).Order("date desc, odo_reading desc").Find(&obj, &Fillup{VehicleID: id})
 	return &obj, result.Error
 }
 func GetFillupsByVehicleIdSince(id string, since time.Time) (*[]Fillup, error) {
 	var obj []Fillup
-	result := DB.Where("date >= ? AND vehicle_id = ?", since, id).Preload(clause.Associations).Order("date desc, odo_reading desc").Find(&obj)
+	result := DB.Where("date >= ? AND vehicle_id = ?", since, id).Preload("User", onlyName).Order("date desc, odo_reading desc").Find(&obj)
 	return &obj, result.Error
 }
 func FindFillups(condition interface{}) (*[]Fillup, error) {
@@ -220,12 +225,12 @@ func FindExpensesForDateRange(vehicleIds []string, start, end time.Time) (*[]Exp
 
 func GetExpensesByVehicleId(id string) (*[]Expense, error) {
 	var obj []Expense
-	result := DB.Preload(clause.Associations).Order("date desc").Find(&obj, &Expense{VehicleID: id})
+	result := DB.Preload("User", onlyName).Order("date desc").Find(&obj, &Expense{VehicleID: id})
 	return &obj, result.Error
 }
 func GetExpenseById(id string) (*Expense, error) {
 	var obj Expense
-	result := DB.Preload(clause.Associations).First(&obj, "id=?", id)
+	result := DB.Preload("User", onlyName).First(&obj, "id=?", id)
 	return &obj, result.Error
 }
 
@@ -299,7 +304,7 @@ func SetQuickEntryAsProcessed(id string, processDate time.Time) error {
 
 func GetAttachmentById(id string) (*Attachment, error) {
 	var entry Attachment
-	result := DB.Preload(clause.Associations).First(&entry, "id=?", id)
+	result := DB.Preload("User", onlyName).First(&entry, "id=?", id)
 	return &entry, result.Error
 }
 func GetVehicleAttachments(vehicleId string) (*[]Attachment, error) {
@@ -308,7 +313,7 @@ func GetVehicleAttachments(vehicleId string) (*[]Attachment, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = DB.Model(vehicle).Select("attachments.*,vehicle_attachments.title,vehicle_attachments.entry_id").Preload("User").Association("Attachments").Find(&attachments)
+	err = DB.Model(vehicle).Select("attachments.*,vehicle_attachments.title,vehicle_attachments.entry_id").Preload("User", onlyName).Association("Attachments").Find(&attachments)
 	if err != nil {
 		return nil, err
 	}
@@ -416,8 +421,8 @@ func SavePushDevice(device PushDevice) error {
 	}).Create(&device).Error
 }
 
-func DeletePushDevice(endpoint string) error {
-	return DB.Where("endpoint = ?", endpoint).Delete(&PushDevice{}).Error
+func DeletePushDevice(userId, endpoint string) error {
+	return DB.Where("user_id = ? AND endpoint = ?", userId, endpoint).Delete(&PushDevice{}).Error
 }
 
 func GetReminderNotice(reminderId, target string) (string, error) {
