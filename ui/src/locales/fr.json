@@ -72,6 +72,7 @@
     "uploadphoto": "Téléverser une photo",
     "details": "Détails",
     "odometer": "Odomètre",
+    "odometerunknown": "Laissez vide si vous ne l'avez pas noté : ce plein n'entre alors pas dans la consommation.",
     "languageauto": "Automatique (langue du navigateur)",
     "language": "Langue",
     "theme": "Thème",

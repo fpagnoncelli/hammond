@@ -23,13 +23,13 @@ components:
   schemas:
     Fillup:
       type: object
-      required: [vehicleId, userId, fuelUnit, fuelQuantity, odoReading, isTankFull, date]
+      required: [vehicleId, userId, fuelUnit, fuelQuantity, isTankFull, date]
       properties:
         id: {type: string, format: uuid, description: Optional. Sending the same id twice creates the entry once.}
         vehicleId: {type: string}
         userId: {type: string, description: Who filled up; a user of the vehicle.}
         date: {type: string, format: date-time}
-        odoReading: {type: integer}
+        odoReading: {type: integer, description: "0 when not noted: the fillup is left out of the consumption"}
         fuelUnit: {type: integer, description: "0 litre, 1 gallon, 2 US gallon, 3 kg, 4 kWh, 5 minute"}
         fuelQuantity: {type: number}
         perUnitPrice: {type: number}

@@ -72,6 +72,7 @@
     "uploadphoto": "Upload Photo",
     "details": "Details",
     "odometer": "Odometer",
+    "odometerunknown": "Leave empty if you didn't note it: this fillup is then left out of the consumption.",
     "languageauto": "Automatic (browser language)",
     "language": "Language",
     "theme": "Theme",

@@ -56,7 +56,7 @@ type CreateFillupRequest struct {
 	PerUnitPrice    float32      `form:"perUnitPrice" json:"perUnitPrice" binding:"min=0"`
 	TotalAmount     float32      `form:"totalAmount" json:"totalAmount" binding:"min=0"`
 	Discount        float32      `form:"discount" json:"discount" binding:"min=0"`
-	OdoReading      int          `form:"odoReading" json:"odoReading" binding:"required"`
+	OdoReading      int          `form:"odoReading" json:"odoReading" binding:"min=0"` // 0: not recorded
 	IsTankFull      *bool        `form:"isTankFull" json:"isTankFull" binding:"required"`
 	HasMissedFillup *bool        `form:"hasMissedFillup" json:"HasMissedFillup"`
 	Comments        string       `form:"comments" json:"comments" `

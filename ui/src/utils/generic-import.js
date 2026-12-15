@@ -44,6 +44,9 @@ export function csvToFillups(
         }
       } else if (k === 'hasMissedFillup') {
         item[k] = Boolean(row[column])
+      } else if (k === 'odoReading') {
+        // A blank cell is a reading that was not noted.
+        item[k] = row[column] === '' || row[column] == null ? 0 : row[column]
       } else if (k === 'date') {
         // Without a time, JavaScript would read the date as UTC.
         const day = /^\d{4}-\d{2}-\d{2}$/.test(row[column])

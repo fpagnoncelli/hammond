@@ -72,6 +72,7 @@
     "uploadphoto": "Prześlij zdjęcie",
     "details": "Szczegóły",
     "odometer": "Licznik kilometrów",
+    "odometerunknown": "Zostaw puste, jeśli nie zapisałeś: to tankowanie nie wejdzie do zużycia.",
     "languageauto": "Automatyczny (język przeglądarki)",
     "language": "Język",
     "theme": "Motyw",

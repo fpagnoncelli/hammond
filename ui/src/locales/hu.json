@@ -72,6 +72,7 @@
     "uploadphoto": "Fotó feltöltése",
     "details": "Részletek",
     "odometer": "Kilóméter óra",
+    "odometerunknown": "Hagyd üresen, ha nem jegyezted fel: ez a tankolás nem számít bele a fogyasztásba.",
     "languageauto": "Automatikus (a böngésző nyelve)",
     "language": "Nyelv",
     "theme": "Téma",

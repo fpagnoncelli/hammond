@@ -72,6 +72,7 @@
     "uploadphoto": "Naloži fotografijo",
     "details": "Podrobnosti",
     "odometer": "Odometer",
+    "odometerunknown": "Pusti prazno, če ga nisi zapisal: to točenje se ne upošteva pri porabi.",
     "languageauto": "Samodejno (jezik brskalnika)",
     "language": "Jezik",
     "theme": "Tema",

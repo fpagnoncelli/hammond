@@ -24,7 +24,7 @@ const columns = [
 export function entriesToCsv(fillups, expenses, locale) {
   const comma = (1.5).toLocaleString(locale).includes(',')
   const number = (value) => (comma && typeof value === 'number' ? String(value).replace('.', ',') : value)
-  const common = (entry) => ({ ...entry, date: entry.date.slice(0, 10), user: entry.user.name })
+  const common = (entry) => ({ ...entry, date: entry.date.slice(0, 10), user: entry.user.name, odoReading: entry.odoReading || '' })
   const rows = [
     ...fillups.map((entry) => ({ ...common(entry), type: 'fillup', fuelUnit: entry.fuelUnitDetail.key })),
     ...expenses.map((entry) => ({ ...common(entry), type: 'expense', totalAmount: entry.amount })),

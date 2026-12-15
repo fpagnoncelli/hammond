@@ -72,6 +72,7 @@
     "uploadphoto": "Upload foto",
     "details": "Detaljer",
     "odometer": "Kilometertæller",
+    "odometerunknown": "Lad feltet stå tomt, hvis du ikke noterede det: tankningen tæller så ikke med i forbruget.",
     "languageauto": "Automatisk (browserens sprog)",
     "language": "Sprog",
     "theme": "Tema",

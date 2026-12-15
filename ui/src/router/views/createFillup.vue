@@ -176,6 +176,7 @@ export default {
       this.tryingToCreate = true
       this.fillupModel.vehicleId = this.selectedVehicle.id
       this.fillupModel.discount ||= 0
+      this.fillupModel.odoReading ||= 0
       const request = this.fillup.id
         ? axios.put(`/api/vehicles/${this.selectedVehicle.id}/fillups/${this.fillup.id}`, this.fillupModel)
         : useOfflineStore().save(`/api/vehicles/${this.selectedVehicle.id}/fillups`, this.fillupModel)
@@ -301,11 +302,11 @@ export default {
           @update:model-value="calculate(true)"
         ></o-input>
       </o-field>
-      <o-field :label="$t('odometer')" addons>
+      <o-field :label="$t('odometer')" :message="$t('odometerunknown')" addons>
         <p class="control">
           <span class="button is-static">{{ $t('unit.short.' + me.distanceUnitDetail.key) }}</span>
         </p>
-        <o-input v-model.number="fillupModel.odoReading" type="number" inputmode="numeric" min="0" expanded required></o-input>
+        <o-input v-model.number="fillupModel.odoReading" type="number" inputmode="numeric" min="0" expanded></o-input>
       </o-field>
       <o-field>
         <o-checkbox v-model="fillupModel.isTankFull">{{ $t('getafulltank') }}</o-checkbox>
