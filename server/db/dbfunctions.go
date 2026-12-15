@@ -377,6 +377,7 @@ func DeleteUser(id string) (files []string, err error) {
 			tx.Where("user_id = ?", id).Delete(&QuickEntry{}).Error,
 			tx.Where("user_id = ?", id).Delete(&UserVehicle{}).Error,
 			tx.Where("user_id = ?", id).Delete(&PushDevice{}).Error,
+			tx.Where("user_id = ?", id).Delete(&ApiKey{}).Error,
 			tx.Where("id = ?", id).Delete(&User{}).Error,
 		} {
 			if err != nil {
@@ -527,4 +528,32 @@ func UnlockMissedJobs() {
 			Unlock(job.Name)
 		}
 	}
+}
+
+func CreateApiKey(key *ApiKey) error {
+	return DB.Create(key).Error
+}
+
+func GetApiKeys(userId string) (keys []ApiKey, err error) {
+	err = DB.Where("user_id = ?", userId).Order("created_at").Find(&keys).Error
+	return keys, err
+}
+
+func GetApiKeyByHash(hash string) (*ApiKey, error) {
+	var key ApiKey
+	err := DB.Where("hash = ?", hash).First(&key).Error
+	return &key, err
+}
+
+// DeleteApiKey reports gorm.ErrRecordNotFound for a key of another user.
+func DeleteApiKey(userId, id string) error {
+	tx := DB.Where("user_id = ? AND id = ?", userId, id).Delete(&ApiKey{})
+	if tx.Error == nil && tx.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return tx.Error
+}
+
+func TouchApiKey(id string, at time.Time) {
+	DB.Model(&ApiKey{}).Where("id = ?", id).Update("last_used_at", at)
 }

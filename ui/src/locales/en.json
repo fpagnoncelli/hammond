@@ -419,5 +419,23 @@
         "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "An automatic expense needs a date from today on and an amount, without a distance.",
         "invalid_ntfy_topic": "Letters, digits, - and _ only.",
         "the_notification_was_not_sent": "The notification was not sent. The log of the server says why."
+    },
+    "apikeys": {
+        "title": "API keys",
+        "intro": "Let other programs, like Home Assistant or a calendar, use your data. A key acts as you, on the vehicles you can see.",
+        "docs": "API reference",
+        "created": "Copy the key now: it will not be shown again.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "calendar": "Calendar address",
+        "calendarhint": "Add it to your calendar app to see the reminders. Anyone with the address can see them.",
+        "readonly": "Read only",
+        "readwrite": "Read and write",
+        "lastused": "Last used on {0}",
+        "never": "Never used",
+        "deleteconfirm": "Delete the key \"{0}\"? Programs using it will stop working.",
+        "canwrite": "Can also add and change entries",
+        "writehint": "Fillups, expenses, reminders and quick entries. Never users, backups or settings.",
+        "create": "Create key"
     }
 }

@@ -419,5 +419,23 @@
         "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "自动支出需要今天或之后的日期和金额，且不能设置里程。",
         "invalid_ntfy_topic": "只能使用字母、数字、- 和 _。",
         "the_notification_was_not_sent": "通知未发送。原因请查看服务器日志。"
+    },
+    "apikeys": {
+        "title": "API 密钥",
+        "intro": "让 Home Assistant 或日历等其他程序使用你的数据。密钥以你的身份访问你能看到的车辆。",
+        "docs": "API 文档",
+        "created": "现在复制密钥：之后将不再显示。",
+        "copy": "复制",
+        "copied": "已复制",
+        "calendar": "日历地址",
+        "calendarhint": "将其添加到日历应用中即可查看提醒。知道该地址的任何人都能看到它们。",
+        "readonly": "只读",
+        "readwrite": "读写",
+        "lastused": "上次使用于 {0}",
+        "never": "从未使用",
+        "deleteconfirm": "删除密钥“{0}”？使用它的程序将无法继续工作。",
+        "canwrite": "也可以添加和修改记录",
+        "writehint": "加油、支出、提醒和快速记录。绝不包括用户、备份或设置。",
+        "create": "创建密钥"
     }
 }

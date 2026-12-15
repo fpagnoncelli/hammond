@@ -1,0 +1,167 @@
+openapi: 3.1.0
+info:
+  title: Hammond API
+  version: "1"
+  description: |
+    The part of the Hammond API that API keys can use. Create a key in Hammond,
+    under Settings → API keys, and send it as `Authorization: Bearer hmd_...`.
+    A read-only key can call the GET operations, a read and write key all of them.
+    Calls not listed here are refused with an API key. Changes to this API are
+    announced in the release notes.
+servers:
+  - url: /api
+security:
+  - apiKey: []
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+  parameters:
+    vehicle: {name: id, in: path, required: true, schema: {type: string}}
+    entry: {name: subId, in: path, required: true, schema: {type: string}}
+  schemas:
+    Fillup:
+      type: object
+      required: [vehicleId, userId, fuelUnit, fuelQuantity, odoReading, isTankFull, date]
+      properties:
+        id: {type: string, format: uuid, description: Optional. Sending the same id twice creates the entry once.}
+        vehicleId: {type: string}
+        userId: {type: string, description: Who filled up; a user of the vehicle.}
+        date: {type: string, format: date-time}
+        odoReading: {type: integer}
+        fuelUnit: {type: integer, description: "0 litre, 1 gallon, 2 US gallon, 3 kg, 4 kWh, 5 minute"}
+        fuelQuantity: {type: number}
+        perUnitPrice: {type: number}
+        totalAmount: {type: number}
+        discount: {type: number}
+        isTankFull: {type: boolean}
+        HasMissedFillup: {type: boolean}
+        fuelSubType: {type: string, description: "For example LPG on a car with separate tanks."}
+        fillingStation: {type: string}
+        comments: {type: string}
+    Expense:
+      type: object
+      required: [vehicleId, userId, date]
+      properties:
+        id: {type: string, format: uuid}
+        vehicleId: {type: string}
+        userId: {type: string}
+        date: {type: string, format: date-time}
+        amount: {type: number}
+        odoReading: {type: integer}
+        expenseType: {type: string}
+        comments: {type: string}
+    Reminder:
+      type: object
+      required: [title]
+      properties:
+        title: {type: string}
+        comments: {type: string}
+        dueDate: {type: string, format: date, description: Required without dueOdo.}
+        dueOdo: {type: integer}
+        repeatMonths: {type: integer}
+        repeatDistance: {type: integer}
+        repeatUntil: {type: string, format: date}
+        amount: {type: number}
+        autoExpense: {type: boolean}
+    Done:
+      type: object
+      required: [date]
+      properties:
+        date: {type: string, format: date}
+        odoReading: {type: integer}
+        amount: {type: number, description: Records an expense when given.}
+  responses:
+    ok: {description: OK, content: {application/json: {schema: {type: object}}}}
+paths:
+  /me: {get: {summary: The key's user, responses: {"200": {$ref: "#/components/responses/ok"}}}}
+  /me/vehicles: {get: {summary: Vehicles of the user, responses: {"200": {$ref: "#/components/responses/ok"}}}}
+  /me/stats: {get: {summary: Totals of the user, responses: {"200": {$ref: "#/components/responses/ok"}}}}
+  /me/reminders: {get: {summary: Reminders of all active vehicles, with their status, responses: {"200": {$ref: "#/components/responses/ok"}}}}
+  /me/quickEntries: {get: {summary: Quick entries of the user, responses: {"200": {$ref: "#/components/responses/ok"}}}}
+  /vehicles/{id}:
+    get: {summary: A vehicle, parameters: [{$ref: "#/components/parameters/vehicle"}], responses: {"200": {$ref: "#/components/responses/ok"}}}
+  /vehicles/{id}/stats:
+    get: {summary: Totals of a vehicle, parameters: [{$ref: "#/components/parameters/vehicle"}], responses: {"200": {$ref: "#/components/responses/ok"}}}
+  /vehicles/{id}/mileage:
+    get: {summary: Consumption over time, parameters: [{$ref: "#/components/parameters/vehicle"}], responses: {"200": {$ref: "#/components/responses/ok"}}}
+  /vehicles/{id}/fuelSubTypes:
+    get: {summary: Fuel subtypes used, parameters: [{$ref: "#/components/parameters/vehicle"}], responses: {"200": {$ref: "#/components/responses/ok"}}}
+  /vehicles/{id}/attachments:
+    get: {summary: Attachments of a vehicle, parameters: [{$ref: "#/components/parameters/vehicle"}], responses: {"200": {$ref: "#/components/responses/ok"}}}
+  /vehicles/{id}/fillups:
+    parameters: [{$ref: "#/components/parameters/vehicle"}]
+    get: {summary: Fillups, newest first, responses: {"200": {$ref: "#/components/responses/ok"}}}
+    post:
+      summary: Add a fillup (read and write key)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Fillup"}}}}
+      responses: {"201": {$ref: "#/components/responses/ok"}}
+  /vehicles/{id}/fillups/{subId}:
+    parameters: [{$ref: "#/components/parameters/vehicle"}, {$ref: "#/components/parameters/entry"}]
+    get: {summary: A fillup, responses: {"200": {$ref: "#/components/responses/ok"}}}
+    put:
+      summary: Change a fillup (read and write key)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Fillup"}}}}
+      responses: {"200": {$ref: "#/components/responses/ok"}}
+    delete: {summary: Delete a fillup (read and write key), responses: {"200": {$ref: "#/components/responses/ok"}}}
+  /vehicles/{id}/expenses:
+    parameters: [{$ref: "#/components/parameters/vehicle"}]
+    get: {summary: Expenses, newest first, responses: {"200": {$ref: "#/components/responses/ok"}}}
+    post:
+      summary: Add an expense (read and write key)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Expense"}}}}
+      responses: {"201": {$ref: "#/components/responses/ok"}}
+  /vehicles/{id}/expenses/{subId}:
+    parameters: [{$ref: "#/components/parameters/vehicle"}, {$ref: "#/components/parameters/entry"}]
+    get: {summary: An expense, responses: {"200": {$ref: "#/components/responses/ok"}}}
+    put:
+      summary: Change an expense (read and write key)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Expense"}}}}
+      responses: {"200": {$ref: "#/components/responses/ok"}}
+    delete: {summary: Delete an expense (read and write key), responses: {"200": {$ref: "#/components/responses/ok"}}}
+  /vehicles/{id}/reminders:
+    parameters: [{$ref: "#/components/parameters/vehicle"}]
+    get: {summary: Reminders of a vehicle, responses: {"200": {$ref: "#/components/responses/ok"}}}
+    post:
+      summary: Add a reminder (read and write key)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Reminder"}}}}
+      responses: {"200": {$ref: "#/components/responses/ok"}}
+  /vehicles/{id}/reminders/{subId}:
+    parameters: [{$ref: "#/components/parameters/vehicle"}, {$ref: "#/components/parameters/entry"}]
+    put:
+      summary: Change a reminder (read and write key)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Reminder"}}}}
+      responses: {"200": {$ref: "#/components/responses/ok"}}
+    delete: {summary: Delete a reminder (read and write key), responses: {"200": {$ref: "#/components/responses/ok"}}}
+  /vehicles/{id}/reminders/{subId}/done:
+    parameters: [{$ref: "#/components/parameters/vehicle"}, {$ref: "#/components/parameters/entry"}]
+    post:
+      summary: Mark a reminder as done (read and write key)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Done"}}}}
+      responses: {"200": {$ref: "#/components/responses/ok"}}
+  /quickEntries:
+    post:
+      summary: Add a quick entry with a photo (read and write key)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+                comments: {type: string}
+      responses: {"201": {$ref: "#/components/responses/ok"}}
+  /quickEntries/{id}:
+    get: {summary: A quick entry, parameters: [{name: id, in: path, required: true, schema: {type: string}}], responses: {"200": {$ref: "#/components/responses/ok"}}}
+  /attachments/{id}/file:
+    get: {summary: Download an attachment, parameters: [{name: id, in: path, required: true, schema: {type: string}}], responses: {"200": {description: The file}}}
+  /calendar/{key}.ics:
+    get:
+      summary: Dated reminders as an iCalendar feed
+      description: The key goes in the address, because calendar apps cannot send it otherwise. Any key works.
+      security: []
+      parameters: [{name: key, in: path, required: true, schema: {type: string}}]
+      responses: {"200": {description: iCalendar, content: {text/calendar: {}}}}

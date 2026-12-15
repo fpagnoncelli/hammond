@@ -419,5 +419,23 @@
         "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Az automatikus kiadáshoz mai vagy későbbi dátum és összeg kell, távolság nélkül.",
         "invalid_ntfy_topic": "Csak betűk, számok, - és _.",
         "the_notification_was_not_sent": "Az értesítés nem lett elküldve. Az ok a kiszolgáló naplójában található."
+    },
+    "apikeys": {
+        "title": "API-kulcsok",
+        "intro": "Más programok, például a Home Assistant vagy egy naptár, használhatják az adataidat. A kulcs a nevedben jár el, a látható járműveken.",
+        "docs": "API-dokumentáció",
+        "created": "Másold ki most a kulcsot: többé nem jelenik meg.",
+        "copy": "Másolás",
+        "copied": "Másolva",
+        "calendar": "Naptár címe",
+        "calendarhint": "Add hozzá a naptáralkalmazásodhoz az emlékeztetők megtekintéséhez. Aki ismeri a címet, láthatja őket.",
+        "readonly": "Csak olvasás",
+        "readwrite": "Olvasás és írás",
+        "lastused": "Utoljára használva: {0}",
+        "never": "Még nem használt",
+        "deleteconfirm": "Törlöd a(z) „{0}” kulcsot? Az ezt használó programok leállnak.",
+        "canwrite": "Bejegyzéseket is hozzáadhat és módosíthat",
+        "writehint": "Tankolások, kiadások, emlékeztetők és gyors bejegyzések. Soha felhasználók, mentések vagy beállítások.",
+        "create": "Kulcs létrehozása"
     }
 }

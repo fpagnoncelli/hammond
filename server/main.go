@@ -44,6 +44,7 @@ func main() {
 	controllers.RegisterAnonMasterConroller(router)
 	controllers.RegisterSetupController(router)
 	controllers.RegisterOIDCController(router)
+	controllers.RegisterCalendarController(router)
 
 	router.Use(controllers.AuthMiddleware(true))
 	controllers.RegisterUserController(router)
@@ -55,6 +56,7 @@ func main() {
 	controllers.RegisterReportsController(router)
 	controllers.RegisterBackupController(router)
 	controllers.RegisterReminderController(router)
+	controllers.RegisterApiKeyController(router)
 
 	go assetEnv()
 	scheduler := initCron()

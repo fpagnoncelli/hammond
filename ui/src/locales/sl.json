@@ -419,5 +419,23 @@
         "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Samodejni strošek potrebuje datum od danes naprej in znesek, brez razdalje.",
         "invalid_ntfy_topic": "Samo črke, številke, - in _.",
         "the_notification_was_not_sent": "Obvestilo ni bilo poslano. Razlog je v dnevniku strežnika."
+    },
+    "apikeys": {
+        "title": "Ključi API",
+        "intro": "Drugim programom, kot sta Home Assistant ali koledar, omogočijo uporabo tvojih podatkov. Ključ deluje v tvojem imenu, na vozilih, ki jih vidiš.",
+        "docs": "Dokumentacija API",
+        "created": "Kopiraj ključ zdaj: ne bo več prikazan.",
+        "copy": "Kopiraj",
+        "copied": "Kopirano",
+        "calendar": "Naslov koledarja",
+        "calendarhint": "Dodaj ga v aplikacijo za koledar, da vidiš opomnike. Kdor pozna naslov, jih lahko vidi.",
+        "readonly": "Samo branje",
+        "readwrite": "Branje in pisanje",
+        "lastused": "Nazadnje uporabljen {0}",
+        "never": "Še ni bil uporabljen",
+        "deleteconfirm": "Izbrišem ključ »{0}«? Programi, ki ga uporabljajo, ne bodo več delovali.",
+        "canwrite": "Lahko tudi dodaja in spreminja vnose",
+        "writehint": "Točenja, stroški, opomniki in hitri vnosi. Nikoli uporabniki, varnostne kopije ali nastavitve.",
+        "create": "Ustvari ključ"
     }
 }

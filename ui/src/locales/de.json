@@ -419,5 +419,23 @@
         "an_automatic_expense_needs_a_date_from_today_on_and_an_amount_without_distance": "Eine automatische Ausgabe braucht ein Datum ab heute und einen Betrag, ohne Strecke.",
         "invalid_ntfy_topic": "Nur Buchstaben, Ziffern, - und _.",
         "the_notification_was_not_sent": "Die Benachrichtigung wurde nicht gesendet. Der Grund steht im Protokoll des Servers."
+    },
+    "apikeys": {
+        "title": "API-Schlüssel",
+        "intro": "Erlaubt anderen Programmen wie Home Assistant oder einem Kalender, deine Daten zu nutzen. Ein Schlüssel handelt in deinem Namen, bei den Fahrzeugen, die du siehst.",
+        "docs": "API-Dokumentation",
+        "created": "Kopiere den Schlüssel jetzt: Er wird nicht noch einmal angezeigt.",
+        "copy": "Kopieren",
+        "copied": "Kopiert",
+        "calendar": "Kalenderadresse",
+        "calendarhint": "Füge sie deiner Kalender-App hinzu, um die Erinnerungen zu sehen. Wer die Adresse kennt, kann sie sehen.",
+        "readonly": "Nur lesen",
+        "readwrite": "Lesen und schreiben",
+        "lastused": "Zuletzt verwendet am {0}",
+        "never": "Nie verwendet",
+        "deleteconfirm": "Schlüssel \"{0}\" löschen? Programme, die ihn nutzen, funktionieren dann nicht mehr.",
+        "canwrite": "Darf auch Einträge hinzufügen und ändern",
+        "writehint": "Tankvorgänge, Ausgaben, Erinnerungen und Schnelleinträge. Nie Benutzer, Backups oder Einstellungen.",
+        "create": "Schlüssel erstellen"
     }
 }

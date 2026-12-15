@@ -4,6 +4,7 @@ import { mapState } from 'pinia'
 import Layout from '@layouts/main.vue'
 import CurrencyAutocomplete from '@components/currencyAutocomplete.vue'
 import NotificationSettings from '@components/notificationSettings.vue'
+import ApiKeys from '@components/apiKeys.vue'
 import { availableLanguages } from '@src/i18n'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
@@ -11,7 +12,7 @@ import { toastError, toastSuccess } from '@utils/notify'
 import { setTheme, theme, themes } from '@utils/theme'
 
 export default {
-  components: { Layout, CurrencyAutocomplete, NotificationSettings },
+  components: { Layout, CurrencyAutocomplete, NotificationSettings, ApiKeys },
   props: {
     user: {
       type: Object,
@@ -167,6 +168,7 @@ export default {
           </o-field>
         </form>
         <NotificationSettings :me="me" />
+        <ApiKeys />
       </div>
     </div>
     <hr />

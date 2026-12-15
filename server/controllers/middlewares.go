@@ -7,6 +7,7 @@ import (
 
 	"hammond/common"
 	"hammond/db"
+	"hammond/service"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/golang-jwt/jwt/v5/request"
@@ -54,6 +55,10 @@ func UpdateContextUserModel(c *gin.Context, my_user_id string) {
 func AuthMiddleware(auto401 bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		UpdateContextUserModel(c, "")
+		if key, _ := stripBearerPrefixFromTokenString(c.GetHeader("Authorization")); strings.HasPrefix(key, service.ApiKeyPrefix) {
+			authenticateApiKey(c, key)
+			return
+		}
 		token, err := request.ParseFromRequest(c.Request, MyAuth2Extractor, func(token *jwt.Token) (interface{}, error) {
 			if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 				return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
