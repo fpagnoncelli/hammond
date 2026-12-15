@@ -54,6 +54,7 @@ func newTestApp(t *testing.T) *testApp {
 	RegisterBackupController(router)
 	RegisterReminderController(router)
 	RegisterApiKeyController(router)
+	RegisterOdoReadingController(router)
 	return &testApp{t: t, r: r}
 }
 

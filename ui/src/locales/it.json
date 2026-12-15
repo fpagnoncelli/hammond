@@ -441,5 +441,10 @@
     "tankcapacity": "Capacità del serbatoio",
     "range": "Autonomia",
     "tankcapacitylater": "Imposta le capacità dopo i primi rifornimenti, quando i serbatoi sono noti.",
-    "overcapacity": "Più di quanto contiene il serbatoio ({0}): controlla la quantità."
+    "overcapacity": "Più di quanto contiene il serbatoio ({0}): controlla la quantità.",
+    "odoreadings": {
+        "title": "Letture del contachilometri",
+        "hint": "Senza rifornimento: tengono aggiornati le scadenze a chilometri e il costo al chilometro.",
+        "add": "Aggiungi"
+    }
 }

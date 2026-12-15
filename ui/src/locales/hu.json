@@ -441,5 +441,10 @@
     "tankcapacity": "Tankméret",
     "range": "Hatótáv",
     "tankcapacitylater": "Az első tankolások után add meg a méreteket, amikor már ismertek a tankok.",
-    "overcapacity": "Több, mint amennyi a tankba fér ({0}): ellenőrizd a mennyiséget."
+    "overcapacity": "Több, mint amennyi a tankba fér ({0}): ellenőrizd a mennyiséget.",
+    "odoreadings": {
+        "title": "Kilométeróra-állások",
+        "hint": "Tankolás nélkül: naprakészen tartják a távolság szerinti emlékeztetőket és a kilométerenkénti költséget.",
+        "add": "Hozzáadás"
+    }
 }

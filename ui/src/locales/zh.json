@@ -441,5 +441,10 @@
     "tankcapacity": "油箱容量",
     "range": "续航里程",
     "tankcapacitylater": "在首次加油后、油箱已知时再设置容量。",
-    "overcapacity": "超过了油箱容量（{0}）：请检查数量。"
+    "overcapacity": "超过了油箱容量（{0}）：请检查数量。",
+    "odoreadings": {
+        "title": "里程表读数",
+        "hint": "无需加油：用于更新按里程的提醒和每公里成本。",
+        "add": "添加"
+    }
 }

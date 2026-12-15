@@ -43,7 +43,7 @@ func Init() (*gorm.DB, error) {
 
 //Migrate Database
 func Migrate() {
-	err := DB.AutoMigrate(&Attachment{}, &QuickEntry{}, &User{}, &Vehicle{}, &UserVehicle{}, &VehicleAttachment{}, &Fillup{}, &Expense{}, &Reminder{}, &ReminderNotice{}, &PushDevice{}, &ApiKey{}, &Setting{}, &JobLock{}, &Migration{})
+	err := DB.AutoMigrate(&Attachment{}, &QuickEntry{}, &User{}, &Vehicle{}, &UserVehicle{}, &VehicleAttachment{}, &Fillup{}, &Expense{}, &Reminder{}, &OdoReading{}, &ReminderNotice{}, &PushDevice{}, &ApiKey{}, &Setting{}, &JobLock{}, &Migration{})
 	if err != nil {
 		log.Printf("cannot update the tables: %v", err)
 	}

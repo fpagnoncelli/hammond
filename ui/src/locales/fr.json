@@ -441,5 +441,10 @@
     "tankcapacity": "Capacité du réservoir",
     "range": "Autonomie",
     "tankcapacitylater": "Indiquez les capacités après les premiers pleins, quand les réservoirs sont connus.",
-    "overcapacity": "Plus que la contenance du réservoir ({0}) : vérifiez la quantité."
+    "overcapacity": "Plus que la contenance du réservoir ({0}) : vérifiez la quantité.",
+    "odoreadings": {
+        "title": "Relevés du compteur",
+        "hint": "Sans plein : ils tiennent à jour les rappels au kilométrage et le coût au km.",
+        "add": "Ajouter"
+    }
 }

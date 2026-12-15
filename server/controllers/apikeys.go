@@ -32,6 +32,7 @@ var apiKeyReads = map[string]bool{
 	"/api/vehicles/:id/expenses":        true,
 	"/api/vehicles/:id/expenses/:subId": true,
 	"/api/vehicles/:id/reminders":       true,
+	"/api/vehicles/:id/odoReadings":     true,
 	"/api/vehicles/:id/attachments":     true,
 	"/api/attachments/:id/file":         true,
 	"/api/quickEntries/:id":             true,
@@ -49,6 +50,8 @@ var apiKeyWrites = map[string]bool{
 	"POST /api/vehicles/:id/reminders/:subId/done": true,
 	"DELETE /api/vehicles/:id/reminders/:subId":    true,
 	"POST /api/quickEntries":                       true,
+	"POST /api/vehicles/:id/odoReadings":           true,
+	"DELETE /api/vehicles/:id/odoReadings/:subId":  true,
 }
 
 func apiKeyAllows(method, route string, canWrite bool) bool {

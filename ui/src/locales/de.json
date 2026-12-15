@@ -441,5 +441,10 @@
     "tankcapacity": "Tankinhalt",
     "range": "Reichweite",
     "tankcapacitylater": "Lege den Tankinhalt nach den ersten Tankvorgängen fest, wenn die Tanks bekannt sind.",
-    "overcapacity": "Mehr, als der Tank fasst ({0}): prüfe die Menge."
+    "overcapacity": "Mehr, als der Tank fasst ({0}): prüfe die Menge.",
+    "odoreadings": {
+        "title": "Kilometerstände",
+        "hint": "Ohne Tankvorgang: Sie halten Erinnerungen nach Kilometern und die Kosten pro km aktuell.",
+        "add": "Hinzufügen"
+    }
 }

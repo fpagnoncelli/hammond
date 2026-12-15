@@ -70,3 +70,11 @@ describe('yearlyCosts', () => {
     expect(yearlyCosts([], [], KM)).toEqual([])
   })
 })
+
+describe('yearlyCosts with odometer readings', () => {
+  it('counts readings for the distance only', () => {
+    const fillups = [fillup('2026-01-10', 10000, 50), fillup('2026-06-10', 12000, 50)]
+    const readings = [{ date: '2026-12-20', odoReading: 13000, distanceUnit: KM }]
+    expect(summary(yearlyCosts(fillups, [], KM, readings))).toEqual([[2026, 100, 3000, 100 / 3000]])
+  })
+})

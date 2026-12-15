@@ -140,6 +140,26 @@ paths:
       summary: Mark a reminder as done (read and write key)
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Done"}}}}
       responses: {"200": {$ref: "#/components/responses/ok"}}
+  /vehicles/{id}/odoReadings:
+    parameters: [{$ref: "#/components/parameters/vehicle"}]
+    get: {summary: Odometer readings taken without a fillup or an expense, responses: {"200": {$ref: "#/components/responses/ok"}}}
+    post:
+      summary: Add an odometer reading (read and write key)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [date, odoReading]
+              properties:
+                date: {type: string, format: date}
+                odoReading: {type: integer}
+                comments: {type: string}
+      responses: {"201": {$ref: "#/components/responses/ok"}}
+  /vehicles/{id}/odoReadings/{subId}:
+    parameters: [{$ref: "#/components/parameters/vehicle"}, {$ref: "#/components/parameters/entry"}]
+    delete: {summary: Delete an odometer reading (read and write key), responses: {"200": {$ref: "#/components/responses/ok"}}}
   /quickEntries:
     post:
       summary: Add a quick entry with a photo (read and write key)

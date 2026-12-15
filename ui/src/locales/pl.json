@@ -441,5 +441,10 @@
     "tankcapacity": "Pojemność zbiornika",
     "range": "Zasięg",
     "tankcapacitylater": "Podaj pojemności po pierwszych tankowaniach, gdy zbiorniki będą znane.",
-    "overcapacity": "Więcej, niż mieści zbiornik ({0}): sprawdź ilość."
+    "overcapacity": "Więcej, niż mieści zbiornik ({0}): sprawdź ilość.",
+    "odoreadings": {
+        "title": "Odczyty licznika",
+        "hint": "Bez tankowania: aktualizują przypomnienia według przebiegu i koszt na km.",
+        "add": "Dodaj"
+    }
 }

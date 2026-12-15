@@ -264,6 +264,28 @@ func DeleteFillupByVehicleId(id string) error {
 func DeleteRemindersByVehicleId(id string) error {
 	return DB.Where("vehicle_id = ?", id).Delete(&Reminder{}).Error
 }
+
+func DeleteOdoReadingsByVehicleId(id string) error {
+	return DB.Where("vehicle_id = ?", id).Delete(&OdoReading{}).Error
+}
+
+func GetOdoReadings(vehicleId string) (readings []OdoReading, err error) {
+	err = DB.Where("vehicle_id = ?", vehicleId).Order("date desc, odo_reading desc").Find(&readings).Error
+	return readings, err
+}
+
+func CreateOdoReading(reading *OdoReading) error {
+	return DB.Create(reading).Error
+}
+
+// DeleteOdoReading reports gorm.ErrRecordNotFound for a reading of another vehicle.
+func DeleteOdoReading(vehicleId, id string) error {
+	tx := DB.Where("vehicle_id = ? AND id = ?", vehicleId, id).Delete(&OdoReading{})
+	if tx.Error == nil && tx.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return tx.Error
+}
 func DeleteExpenseByVehicleId(id string) error {
 	result := DB.Where("vehicle_id=?", id).Delete(&Expense{})
 	return result.Error
@@ -453,11 +475,13 @@ func DeleteReminder(id string) error {
 	return DB.Where("id = ?", id).Delete(&Reminder{}).Error
 }
 
-// GetLatestOdoReading returns the highest reading of fillups and expenses, or 0.
+// GetLatestOdoReading returns the highest reading of fillups, expenses and
+// odometer readings, or 0.
 func GetLatestOdoReading(vehicleId string) (odo int, err error) {
 	err = DB.Raw(`SELECT COALESCE(MAX(odo_reading), 0) FROM (
 		SELECT odo_reading FROM fillups WHERE vehicle_id = ?
-		UNION ALL SELECT odo_reading FROM expenses WHERE vehicle_id = ?)`, vehicleId, vehicleId).Scan(&odo).Error
+		UNION ALL SELECT odo_reading FROM expenses WHERE vehicle_id = ?
+		UNION ALL SELECT odo_reading FROM odo_readings WHERE vehicle_id = ?)`, vehicleId, vehicleId, vehicleId).Scan(&odo).Error
 	return odo, err
 }
 
