@@ -447,5 +447,12 @@
         "hint": "Without a fillup: they keep reminders by distance and the costs per km up to date.",
         "add": "Add"
     },
-    "takephoto": "Take photo"
+    "takephoto": "Take photo",
+    "charts": {
+        "monthly": "Spending per month ({0})",
+        "fuel": "Fuel",
+        "other": "Other expenses",
+        "prices": "Price paid per unit",
+        "price": "Price"
+    }
 }

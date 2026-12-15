@@ -9,6 +9,7 @@ import ShareVehicle from '@components/shareVehicle.vue'
 import YearlyCosts from '@components/yearlyCosts.vue'
 import OdoReadings from '@components/odoReadings.vue'
 import MileageChart from '@components/mileageChart.vue'
+import SpendCharts from '@components/spendCharts.vue'
 import { useAuthStore } from '@state/auth'
 import { useUsersStore } from '@state/users'
 import { useUtilsStore } from '@state/utils'
@@ -24,7 +25,7 @@ const hiddenMobile = { class: 'is-hidden-mobile' }
 const hiddenDesktop = { class: 'is-hidden-desktop' }
 
 export default {
-  components: { CropButton, Layout, MileageChart, OdoReadings, ReminderList, YearlyCosts },
+  components: { CropButton, Layout, MileageChart, OdoReadings, ReminderList, SpendCharts, YearlyCosts },
   props: {
     vehicle: {
       type: Object,
@@ -623,6 +624,7 @@ export default {
         </div>
       </div>
       <MileageChart :vehicle="vehicle" :since="startDate" :user="me" :height="300" :mileage-option="mileageOption" />
+      <SpendCharts class="mt-5" :vehicle="vehicle" :fillups="fillups" :expenses="expenses" :since="startDate" />
     </div>
   </Layout>
 </template>

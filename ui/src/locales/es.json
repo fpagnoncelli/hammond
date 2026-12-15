@@ -447,5 +447,12 @@
         "hint": "Sin repostaje: mantienen al día los recordatorios por distancia y el coste por km.",
         "add": "Añadir"
     },
-    "takephoto": "Hacer foto"
+    "takephoto": "Hacer foto",
+    "charts": {
+        "monthly": "Gasto por mes ({0})",
+        "fuel": "Combustible",
+        "other": "Otros gastos",
+        "prices": "Precio pagado por unidad",
+        "price": "Precio"
+    }
 }

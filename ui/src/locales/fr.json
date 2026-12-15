@@ -447,5 +447,12 @@
         "hint": "Sans plein : ils tiennent à jour les rappels au kilométrage et le coût au km.",
         "add": "Ajouter"
     },
-    "takephoto": "Prendre une photo"
+    "takephoto": "Prendre une photo",
+    "charts": {
+        "monthly": "Dépenses par mois ({0})",
+        "fuel": "Carburant",
+        "other": "Autres dépenses",
+        "prices": "Prix payé par unité",
+        "price": "Prix"
+    }
 }
