@@ -318,6 +318,8 @@ Go through the settings page once and change relevant settings before you start 
 
 ## Contributing
 
+Pull requests are limited to collaborators. For bugs and ideas, please [open an issue](https://github.com/fpagnoncelli/hammond/issues).
+
 ### Dev Setup
 
 If you want to contribute to the project you need to set it up
