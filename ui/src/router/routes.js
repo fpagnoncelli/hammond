@@ -129,6 +129,14 @@ export default [
     props: currentUserProps,
   },
   {
+    path: '/api-docs',
+    name: 'api-docs',
+    component: lazyLoadView(() => import('@views/apiDocs.vue')),
+    meta: {
+      authRequired: true,
+    },
+  },
+  {
     path: '/settings',
     name: 'settings',
     component: lazyLoadView(() => import('@views/settings.vue')),
