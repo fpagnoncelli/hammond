@@ -38,6 +38,8 @@ func main() {
 	r.Use(setupSettings())
 	r.Use(location.Default())
 	registerFrontend(r, "./dist")
+	// Shares are taken by the service worker; without it, just open the app.
+	r.POST("/share-target", func(c *gin.Context) { c.Redirect(http.StatusSeeOther, "/") })
 	router := r.Group("/api")
 
 	controllers.RegisterAnonController(router)

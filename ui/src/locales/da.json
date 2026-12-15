@@ -446,5 +446,6 @@
         "title": "Kilometerstande",
         "hint": "Uden tankning: de holder påmindelser efter afstand og prisen pr. km opdateret.",
         "add": "Tilføj"
-    }
+    },
+    "takephoto": "Tag foto"
 }

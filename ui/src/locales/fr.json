@@ -446,5 +446,6 @@
         "title": "Relevés du compteur",
         "hint": "Sans plein : ils tiennent à jour les rappels au kilométrage et le coût au km.",
         "add": "Ajouter"
-    }
+    },
+    "takephoto": "Prendre une photo"
 }
