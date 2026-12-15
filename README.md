@@ -129,6 +129,14 @@ services:
    docker-compose up -d
 ```
 
+### Switching from akhilrex/hammond or AlfHou/hammond
+
+Your data works as it is. Back up the `/config` and `/assets` folders, then replace the image
+(`akhilrex/hammond` or `alfhou/hammond`) with `ghcr.io/fpagnoncelli/hammond` and keep the same
+volumes. The database is updated on first start. Going back to the old image is not supported.
+
+If `JWT_SECRET` was left at an old example value, Hammond replaces it, so everyone has to log in again.
+
 ### Build from Source / Ubuntu Installation
 
 Although personally I feel that using the docker container is the best way of using 
