@@ -26,7 +26,6 @@
 - [Installation](#installation)
 - [Contributing](#contributing)
 - [License](#license)
-- [Roadmap](#roadmap)
 - [Contact](#contact)
 
 <!-- ABOUT THE PROJECT -->
@@ -378,18 +377,6 @@ Now, simply follow the instructions in order to set up your fresh install.
 ## License
 
 Distributed under the AGPL-3.0 License. See `LICENSE` for more information.
-
-## Roadmap
-
-- [x] More reports
-- [x] Vehicle specific reminders (servicing etc)
-- [x] Full Progressive Web App
-  - [x] Installable on phone and desktop
-  - [x] Opens and shows the last data without a connection
-  - [x] Offline fillups and expenses, sent when back online
-  - [x] Quick entries from the phone camera, and share target support (share a receipt photo to Hammond)
-  - [x] Notifications for vehicle reminders (native, email, ntfy, webhook)
-  - [x] Mobile layout for the most used screens
 
 <!-- CONTACT -->
 
