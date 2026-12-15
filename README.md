@@ -26,6 +26,7 @@
 - [Installation](#installation)
 - [Contributing](#contributing)
 - [License](#license)
+- [Roadmap](#roadmap)
 - [Contact](#contact)
 
 <!-- ABOUT THE PROJECT -->
@@ -377,6 +378,10 @@ Now, simply follow the instructions in order to set up your fresh install.
 ## License
 
 Distributed under the AGPL-3.0 License. See `LICENSE` for more information.
+
+## Roadmap
+
+The plans for the next versions are in the [roadmap issue](https://github.com/fpagnoncelli/hammond/issues/46): comments and ideas are welcome.
 
 <!-- CONTACT -->
 
