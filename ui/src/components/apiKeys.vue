@@ -73,7 +73,7 @@ export default {
     <h1 class="subtitle">{{ $t('apikeys.title') }}</h1>
     <p class="help mb-4">
       {{ $t('apikeys.intro') }}
-      <a href="/api/openapi.yaml" target="_blank">{{ $t('apikeys.docs') }}</a>
+      <router-link to="/api-docs">{{ $t('apikeys.docs') }}</router-link>
     </p>
     <div v-if="created" class="mb-5">
       <p class="has-text-weight-semibold mb-2">{{ $t('apikeys.created') }}</p>

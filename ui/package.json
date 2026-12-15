@@ -24,6 +24,7 @@
     "date-fns": "^4.4.0",
     "papaparse": "^5.7.1",
     "pinia": "^4.1.0",
+    "swagger-ui-dist": "^5.36.0",
     "vue": "^3.5.47",
     "vue-chartjs": "^5.3.7",
     "vue-i18n": "^11.4.29",

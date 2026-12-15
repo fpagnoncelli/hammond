@@ -7,12 +7,13 @@ import vue from '@vitejs/plugin-vue'
 const src = (path) => fileURLToPath(new URL(`./src/${path}`, import.meta.url))
 
 // Emits src/sw.js as /sw.js, with the list of built files to keep for offline use.
+// The API reference is large and not needed offline.
 const serviceWorker = {
   name: 'service-worker',
   apply: 'build',
   enforce: 'post',
   generateBundle(_, bundle) {
-    const files = ['/', ...Object.keys(bundle).filter((name) => name.startsWith('assets/')).map((name) => `/${name}`)]
+    const files = ['/', ...Object.keys(bundle).filter((name) => name.startsWith('assets/') && !name.includes('swagger-ui')).map((name) => `/${name}`)]
     const version = createHash('sha256').update(files.join()).update(bundle['index.html'].source).digest('hex')
     const source = readFileSync(src('sw.js'), 'utf8')
       .replace('__FILES__)', `${JSON.stringify(files)})`)
