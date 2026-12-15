@@ -59,8 +59,7 @@ func deletePushDevice(c *gin.Context) {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 		return
 	}
-	// Knowing the endpoint is enough: only the browser and the server do.
-	pushResult(c, db.DeletePushDevice(request.Endpoint))
+	pushResult(c, db.DeletePushDevice(currentUserID(c), request.Endpoint))
 }
 
 func pushResult(c *gin.Context, err error) {

@@ -135,15 +135,20 @@ func getAttachmentFile(c *gin.Context) {
 		if !allowed(c, "attachment", ok, err) {
 			return
 		}
-		if _, err = os.Stat(attachment.Path); err != nil {
+		file, ok := service.AttachmentFile(attachment.Path)
+		if !ok {
+			abortNotFound(c, "attachment")
+			return
+		}
+		if _, err = os.Stat(file); err != nil {
 			abortNotFound(c, "attachment")
 			return
 		}
 		c.Header("X-Content-Type-Options", "nosniff")
-		if opensInBrowser(attachment.Path) {
-			c.File(attachment.Path)
+		if opensInBrowser(file) {
+			c.File(file)
 		} else {
-			c.FileAttachment(attachment.Path, attachment.OriginalName)
+			c.FileAttachment(file, attachment.OriginalName)
 		}
 	} else {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})

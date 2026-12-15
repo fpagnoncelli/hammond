@@ -78,6 +78,7 @@ var (
 	ErrPasswordRequired = errors.New("a password is required")
 	ErrManagedUser      = errors.New("this user is managed by the identity provider")
 	ErrOwnsVehicles     = errors.New("this user still owns vehicles: transfer or delete them first")
+	ErrDisableAdmin     = errors.New("admins cannot be disabled")
 )
 
 func UpdateUser(id string, model models.UpdateUserRequest) error {
@@ -128,5 +129,12 @@ func DeleteUser(id string) error {
 }
 
 func SetDisabledStatusForUser(userId string, isDisabled bool) error {
+	user, err := db.GetUserById(userId)
+	if err != nil {
+		return err
+	}
+	if isDisabled && user.Role == db.ADMIN {
+		return ErrDisableAdmin
+	}
 	return db.SetDisabledStatusForUser(userId, isDisabled)
 }

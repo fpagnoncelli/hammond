@@ -5,6 +5,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"hammond/db"
@@ -85,12 +86,26 @@ func DeleteAttachment(attachment *db.Attachment) error {
 	return nil
 }
 
-// removeFile deletes a file nothing refers to any more. Failing only leaves it
-// behind.
-func removeFile(path string) {
-	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
-		log.Printf("cannot delete %s: %v", path, err)
+// removeFile deletes an uploaded file nothing refers to any more. Failing only
+// leaves it behind.
+func removeFile(stored string) {
+	file, ok := AttachmentFile(stored)
+	if !ok {
+		return
 	}
+	if err := os.Remove(file); err != nil && !os.IsNotExist(err) {
+		log.Printf("cannot delete %s: %v", file, err)
+	}
+}
+
+// AttachmentFile maps a stored attachment path to its file in DATA. Only the
+// file name is used, so a path from a restored database cannot point elsewhere.
+func AttachmentFile(stored string) (string, bool) {
+	name := path.Base(filepath.ToSlash(stored))
+	if name == "." || name == "/" || name == ".." || strings.HasPrefix(name, ".") {
+		return "", false
+	}
+	return filepath.Join(os.Getenv("DATA"), name), true
 }
 
 func GetFilePath(originalName string) string {
