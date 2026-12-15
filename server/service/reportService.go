@@ -42,7 +42,7 @@ func computeMileageByTank(data []db.Fillup, mileageOption string) []models.Milea
 	for _, fillups := range tanks {
 		mileages = append(mileages, computeMileage(fillups, mileageOption)...)
 	}
-	sort.Slice(mileages, func(i, j int) bool { return mileages[i].OdoReading > mileages[j].OdoReading })
+	sort.SliceStable(mileages, func(i, j int) bool { return newer(mileages[i].Date, mileages[i].OdoReading, mileages[j].Date, mileages[j].OdoReading) })
 	return mileages
 }
 
@@ -51,12 +51,13 @@ func computeMileageByTank(data []db.Fillup, mileageOption string) []models.Milea
 // Mileage is measured from one full tank to the next: the fuel of every
 // fillup after the previous full tank (partial fillups included) divided by
 // the distance driven since then. Fillups that are not a full tank, or whose
-// range contains a missed fillup, get a mileage of 0.
+// range contains a missed fillup, get a mileage of 0. A fillup without an
+// odometer reading (0) cannot end or start a measured range.
 func computeMileage(data []db.Fillup, mileageOption string) []models.MileageModel {
 	fillups := make([]db.Fillup, len(data))
 	copy(fillups, data)
 	sort.SliceStable(fillups, func(i, j int) bool {
-		return fillups[i].OdoReading < fillups[j].OdoReading
+		return newer(fillups[j].Date, fillups[j].OdoReading, fillups[i].Date, fillups[i].OdoReading)
 	})
 
 	mileages := make([]models.MileageModel, 0, len(fillups))
@@ -85,7 +86,7 @@ func computeMileage(data []db.Fillup, mileageOption string) []models.MileageMode
 		}
 
 		if isTrue(f.IsTankFull) {
-			if lastFull >= 0 && !brokenSinceFull {
+			if lastFull >= 0 && !brokenSinceFull && f.OdoReading > 0 {
 				distance := odoReading(f, mileageOption) - odoReading(fillups[lastFull], mileageOption)
 				if distance > 0 && fuelSinceFull > 0 {
 					if mileageOption == "litre_100km" {
@@ -99,7 +100,7 @@ func computeMileage(data []db.Fillup, mileageOption string) []models.MileageMode
 			}
 			lastFull = i
 			fuelSinceFull, costSinceFull = 0, 0
-			brokenSinceFull = false
+			brokenSinceFull = f.OdoReading <= 0
 		}
 
 		if i > 0 {
@@ -112,6 +113,14 @@ func computeMileage(data []db.Fillup, mileageOption string) []models.MileageMode
 		mileages[l], mileages[r] = mileages[r], mileages[l]
 	}
 	return mileages
+}
+
+// newer orders by date, then by odometer within the same day.
+func newer(dateA time.Time, odoA int, dateB time.Time, odoB int) bool {
+	if !dateA.Equal(dateB) {
+		return dateA.After(dateB)
+	}
+	return odoA > odoB
 }
 
 func isTrue(b *bool) bool { return b != nil && *b }

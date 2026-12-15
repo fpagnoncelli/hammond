@@ -72,6 +72,7 @@
     "uploadphoto": "Subir foto",
     "details": "Detalles",
     "odometer": "Cuentakilómetros",
+    "odometerunknown": "Déjalo vacío si no lo anotaste: este repostaje no contará en el consumo.",
     "languageauto": "Automático (idioma del navegador)",
     "language": "Idioma",
     "theme": "Tema",

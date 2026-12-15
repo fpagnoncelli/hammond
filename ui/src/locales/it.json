@@ -72,6 +72,7 @@
     "uploadphoto": "Carica foto",
     "details": "Dettagli",
     "odometer": "Contachilometri",
+    "odometerunknown": "Lascia vuoto se non l'hai segnato: il rifornimento non entra nel calcolo dei consumi.",
     "languageauto": "Automatica (lingua del browser)",
     "language": "Lingua",
     "theme": "Tema",

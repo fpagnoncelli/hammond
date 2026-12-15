@@ -442,7 +442,7 @@ export default {
           <o-icon pack="fas" :icon="props.row.isTankFull ? 'check' : 'times'" variant="info"></o-icon>
         </o-table-column>
         <o-table-column v-slot="props" field="odoReading" :label="$t('odometer')" :td-attrs="hiddenMobile" numeric>
-          {{ `${props.row.odoReading} ${$t('unit.short.' + me.distanceUnitDetail.key)}` }}
+          {{ props.row.odoReading ? `${props.row.odoReading} ${$t('unit.short.' + me.distanceUnitDetail.key)}` : '' }}
         </o-table-column>
         <o-table-column v-slot="props" field="fillingStation" :label="$t('gasstation')" :td-attrs="hiddenMobile">
           {{ `${props.row.fillingStation}` }}

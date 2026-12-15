@@ -136,3 +136,28 @@ func TestComputeMileageByTank(t *testing.T) {
 		t.Errorf("LPG: %v at %d", got[2].Mileage, got[2].OdoReading)
 	}
 }
+
+func TestComputeMileageUnknownOdometer(t *testing.T) {
+	unknownFull := fill(0, 30, true, false)
+	unknownFull.Date = time.Date(2026, 1, 1, 0, 0, 1700, 0, time.UTC)
+	unknownPartial := fill(0, 10, false, false)
+	unknownPartial.Date = time.Date(2026, 1, 1, 0, 0, 2500, 0, time.UTC)
+	data := []db.Fillup{
+		fill(1000, 40, true, false),
+		fill(1500, 25, true, false), // 25 L over 500 km
+		unknownFull,                 // no reading: ends nothing, starts nothing
+		fill(2000, 20, true, false), // range starts at an unknown reading
+		unknownPartial,              // partial without reading: fuel still counts
+		fill(3000, 50, true, false), // 10 + 50 L over 1000 km
+	}
+	got := computeMileage(data, "litre_100km")
+	if len(got) != 5 {
+		t.Fatalf("expected 5 entries, got %d", len(got))
+	}
+	want := []float32{6, 0, 0, 0, 5} // newest first
+	for i, w := range want {
+		if !near(got[i].Mileage, w) {
+			t.Errorf("entry %d: want %v, got %v", i, w, got[i].Mileage)
+		}
+	}
+}

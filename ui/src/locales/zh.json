@@ -72,6 +72,7 @@
     "uploadphoto": "上传照片",
     "details": "详情",
     "odometer": "里程表",
+    "odometerunknown": "如果没有记录可留空：此次加油将不计入油耗。",
     "languageauto": "自动（浏览器语言）",
     "language": "语言",
     "theme": "主题",
