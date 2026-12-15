@@ -76,14 +76,16 @@ The maintainer decides what goes in and approves every release. Every change goe
 
 - Fillups and expenses for all your vehicles, shared between users
 - Fuel consumption of each fillup and on average, also with two fuels (petrol and LPG, plug-in hybrids)
-- Costs by year and by category, and the cost per kilometre or mile
+- Costs by year and by category, the cost per kilometre or mile, and charts of spending and fuel prices
+- Tank capacity and the range of a full tank; odometer readings without a fillup
 - Reminders by date or distance (road tax, insurance, servicing), with [notifications](#notifications) on your devices, by email, ntfy or webhook
 - Recurring expenses, recorded by themselves on the due date (loan, insurance)
 - Installable on phones, with [offline use](#mobile-app-and-offline-use)
-- Quick entries: take a photo of a receipt or pump screen, fill in the details later
+- Quick entries: take a photo of a receipt or pump screen, or share it to the app, and fill in the details later
 - Filling stations with the last price paid, and discounts
 - Attachments on vehicles, fillups and expenses
 - [Single sign-on](#single-sign-on-openid-connect) with any OpenID Connect provider
+- [API keys](#api-keys-and-calendar) for Home Assistant and other programs, and a calendar feed of the reminders
 - Scheduled [backups](#backups), with download and restore from the UI
 - Import from Clarkson, Fuelly, Drivvo and generic CSV files, export to CSV
 - Light and dark theme, ten languages
@@ -379,13 +381,13 @@ Distributed under the AGPL-3.0 License. See `LICENSE` for more information.
 
 ## Roadmap
 
-- [ ] More reports
+- [x] More reports
 - [x] Vehicle specific reminders (servicing etc)
-- [ ] Full Progressive Web App
+- [x] Full Progressive Web App
   - [x] Installable on phone and desktop
   - [x] Opens and shows the last data without a connection
   - [x] Offline fillups and expenses, sent when back online
-  - [ ] Quick entries from the phone camera, and share target support (share a receipt photo to Hammond)
+  - [x] Quick entries from the phone camera, and share target support (share a receipt photo to Hammond)
   - [x] Notifications for vehicle reminders (native, email, ntfy, webhook)
   - [x] Mobile layout for the most used screens
 
