@@ -16,7 +16,7 @@ import { formatCurrency } from '@utils/currency'
 import { downloadCsv, entriesToCsv } from '@utils/csv-export'
 import { dateRangeStart } from '@utils/date-range'
 import { formatDate } from '@utils/format-date'
-import { averageMileage, byTank, mileageUnit, mileageUnits } from '@utils/mileage'
+import { averageMileage, byTank, mileageUnit, mileageUnits, tankRange } from '@utils/mileage'
 import { confirmDialog, openModal, toastError, toastSuccess } from '@utils/notify'
 
 const hiddenMobile = { class: 'is-hidden-mobile' }
@@ -76,12 +76,16 @@ export default {
       return this.$t('unit.short.' + this.vehicle.fuelUnitDetail.key)
     },
     averages() {
-      return byTank(this.vehicle, this.mileages)
-        .map(({ name, entries }) => ({
-          label: `${this.$t('avgconsumption')} ${name}`,
-          value: this.formatMileage(averageMileage(entries, this.mileageOption), entries[0]),
-        }))
-        .filter(({ value }, i) => i === 0 || value !== '-')
+      return byTank(this.vehicle, this.mileages).flatMap(({ name, entries }, i) => {
+        const value = this.formatMileage(averageMileage(entries, this.mileageOption), entries[0])
+        if (i > 0 && value === '-') return []
+        const range = tankRange(this.vehicle, name, entries)
+        const unit = this.$t('unit.short.' + this.me.distanceUnitDetail.key)
+        return [
+          { label: `${this.$t('avgconsumption')} ${name}`, value },
+          ...(range ? [{ label: `${this.$t('range')} ${name}`, value: `~${this.formatNumber(Math.round(range))} ${unit}` }] : []),
+        ]
+      })
     },
     summaryObject() {
       if (this.stats == null) {

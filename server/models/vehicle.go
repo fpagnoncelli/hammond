@@ -30,6 +30,8 @@ type CreateVehicleRequest struct {
 	SeparateTanks bool   `form:"separateTanks" json:"separateTanks"`
 	Notes         string `form:"notes" json:"notes"`
 	IsArchived    bool   `form:"isArchived" json:"isArchived"`
+	// Unchanged when missing, like Photo.
+	TankCapacities map[string]float32 `json:"tankCapacities" binding:"omitempty,max=10,dive,keys,max=50,endkeys,min=0,max=10000"`
 	// Unchanged when missing.
 	Photo *string `form:"photo" json:"photo" binding:"omitnil,max=400000,eq=|startswith=data:image/jpeg;base64"`
 }

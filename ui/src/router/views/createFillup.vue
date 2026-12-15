@@ -55,6 +55,12 @@ export default {
     myVehicles() {
       return this.vehicles.filter((vehicle) => !vehicle.isArchived || vehicle.id === this.vehicle.id)
     },
+    // More than the tank holds is most likely a typo.
+    overCapacity() {
+      const { separateTanks, tankCapacities } = this.selectedVehicle
+      const capacity = (tankCapacities || {})[separateTanks ? tankOf(this.fillupModel) : '']
+      return capacity && this.fillupModel.fuelQuantity > capacity ? capacity : null
+    },
     // Earlier fillups of the same tank, newest first.
     sameTank() {
       const { separateTanks, fillups } = this.selectedVehicle
@@ -242,7 +248,12 @@ export default {
           clearable
         />
       </o-field>
-      <o-field :label="$t('quantity') + `*`" addons>
+      <o-field
+        :label="$t('quantity') + `*`"
+        addons
+        :variant="overCapacity ? 'warning' : ''"
+        :message="overCapacity ? $t('overcapacity', [overCapacity]) : ''"
+      >
         <o-input
           v-model.number="fillupModel.fuelQuantity"
           type="number"

@@ -437,5 +437,9 @@
         "canwrite": "Może też dodawać i zmieniać wpisy",
         "writehint": "Tankowania, wydatki, przypomnienia i szybkie wpisy. Nigdy użytkownicy, kopie zapasowe ani ustawienia.",
         "create": "Utwórz klucz"
-    }
+    },
+    "tankcapacity": "Pojemność zbiornika",
+    "range": "Zasięg",
+    "tankcapacitylater": "Podaj pojemności po pierwszych tankowaniach, gdy zbiorniki będą znane.",
+    "overcapacity": "Więcej, niż mieści zbiornik ({0}): sprawdź ilość."
 }

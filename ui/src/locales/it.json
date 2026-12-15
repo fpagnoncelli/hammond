@@ -437,5 +437,9 @@
         "canwrite": "Può anche aggiungere e modificare voci",
         "writehint": "Rifornimenti, spese, scadenze e registrazioni rapide. Mai utenti, backup o impostazioni.",
         "create": "Crea chiave"
-    }
+    },
+    "tankcapacity": "Capacità del serbatoio",
+    "range": "Autonomia",
+    "tankcapacitylater": "Imposta le capacità dopo i primi rifornimenti, quando i serbatoi sono noti.",
+    "overcapacity": "Più di quanto contiene il serbatoio ({0}): controlla la quantità."
 }
