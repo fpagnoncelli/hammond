@@ -447,5 +447,12 @@
         "hint": "Tankolás nélkül: naprakészen tartják a távolság szerinti emlékeztetőket és a kilométerenkénti költséget.",
         "add": "Hozzáadás"
     },
-    "takephoto": "Fénykép készítése"
+    "takephoto": "Fénykép készítése",
+    "charts": {
+        "monthly": "Havi kiadások ({0})",
+        "fuel": "Üzemanyag",
+        "other": "Egyéb kiadások",
+        "prices": "Fizetett egységár",
+        "price": "Ár"
+    }
 }

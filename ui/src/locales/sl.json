@@ -447,5 +447,12 @@
         "hint": "Brez točenja: posodabljajo opomnike po prevoženi razdalji in strošek na km.",
         "add": "Dodaj"
     },
-    "takephoto": "Fotografiraj"
+    "takephoto": "Fotografiraj",
+    "charts": {
+        "monthly": "Stroški po mesecih ({0})",
+        "fuel": "Gorivo",
+        "other": "Drugi stroški",
+        "prices": "Plačana cena na enoto",
+        "price": "Cena"
+    }
 }

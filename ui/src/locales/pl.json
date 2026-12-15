@@ -447,5 +447,12 @@
         "hint": "Bez tankowania: aktualizują przypomnienia według przebiegu i koszt na km.",
         "add": "Dodaj"
     },
-    "takephoto": "Zrób zdjęcie"
+    "takephoto": "Zrób zdjęcie",
+    "charts": {
+        "monthly": "Wydatki miesięcznie ({0})",
+        "fuel": "Paliwo",
+        "other": "Inne wydatki",
+        "prices": "Cena za jednostkę",
+        "price": "Cena"
+    }
 }

@@ -447,5 +447,12 @@
         "hint": "Ohne Tankvorgang: Sie halten Erinnerungen nach Kilometern und die Kosten pro km aktuell.",
         "add": "Hinzufügen"
     },
-    "takephoto": "Foto aufnehmen"
+    "takephoto": "Foto aufnehmen",
+    "charts": {
+        "monthly": "Ausgaben pro Monat ({0})",
+        "fuel": "Kraftstoff",
+        "other": "Andere Ausgaben",
+        "prices": "Bezahlter Preis pro Einheit",
+        "price": "Preis"
+    }
 }

@@ -447,5 +447,12 @@
         "hint": "Senza rifornimento: tengono aggiornati le scadenze a chilometri e il costo al chilometro.",
         "add": "Aggiungi"
     },
-    "takephoto": "Scatta foto"
+    "takephoto": "Scatta foto",
+    "charts": {
+        "monthly": "Spesa mese per mese ({0})",
+        "fuel": "Carburante",
+        "other": "Altre spese",
+        "prices": "Prezzo pagato per unità",
+        "price": "Prezzo"
+    }
 }
