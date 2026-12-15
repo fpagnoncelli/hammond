@@ -446,5 +446,6 @@
         "title": "Kilométeróra-állások",
         "hint": "Tankolás nélkül: naprakészen tartják a távolság szerinti emlékeztetőket és a kilométerenkénti költséget.",
         "add": "Hozzáadás"
-    }
+    },
+    "takephoto": "Fénykép készítése"
 }

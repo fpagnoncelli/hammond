@@ -5,6 +5,7 @@ import CropButton from '@components/cropButton.vue'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
 import { toastError, toastSuccess } from '@utils/notify'
+import { takeSharedFile } from '@utils/share'
 
 export default {
   components: { CropButton },
@@ -24,7 +25,16 @@ export default {
       return this.$t('uploadphoto')
     },
   },
+  async mounted() {
+    if (!this.$route.query.shared) return
+    this.$router.replace({ query: {} })
+    this.file = (await takeSharedFile()) || this.file
+  },
   methods: {
+    takePhoto({ target }) {
+      if (target.files[0]) this.file = target.files[0]
+      target.value = ''
+    },
     createQuickEntry() {
       if (this.file == null) {
         return
@@ -77,6 +87,13 @@ export default {
                   </span>
                 </o-upload>
               </o-field>
+            </div>
+            <div v-if="isMobile && !file" class="column">
+              <label class="button is-primary is-outlined">
+                <input type="file" accept="image/*" capture="environment" class="is-hidden" @change="takePhoto" />
+                <o-icon icon="camera"></o-icon>
+                <span>{{ $t('takephoto') }}</span>
+              </label>
             </div>
             <div v-if="file" class="column">
               <CropButton v-model="file" />

@@ -25,6 +25,7 @@ import {
 import { bulmaConfig } from '@oruga-ui/theme-bulma'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import {
+  faCamera,
   faCheck,
   faTimes,
   faArrowUp,
@@ -66,6 +67,7 @@ import './design/main.scss'
 initTheme()
 
 library.add(
+  faCamera,
   faCheck,
   faTimes,
   faArrowUp,

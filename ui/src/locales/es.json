@@ -446,5 +446,6 @@
         "title": "Lecturas del cuentakilómetros",
         "hint": "Sin repostaje: mantienen al día los recordatorios por distancia y el coste por km.",
         "add": "Añadir"
-    }
+    },
+    "takephoto": "Hacer foto"
 }

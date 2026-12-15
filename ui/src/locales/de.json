@@ -446,5 +446,6 @@
         "title": "Kilometerstände",
         "hint": "Ohne Tankvorgang: Sie halten Erinnerungen nach Kilometern und die Kosten pro km aktuell.",
         "add": "Hinzufügen"
-    }
+    },
+    "takephoto": "Foto aufnehmen"
 }

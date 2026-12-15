@@ -446,5 +446,6 @@
         "title": "Odometer readings",
         "hint": "Without a fillup: they keep reminders by distance and the costs per km up to date.",
         "add": "Add"
-    }
+    },
+    "takephoto": "Take photo"
 }
