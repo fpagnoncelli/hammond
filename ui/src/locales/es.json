@@ -437,5 +437,9 @@
         "canwrite": "También puede añadir y cambiar registros",
         "writehint": "Repostajes, gastos, recordatorios y registros rápidos. Nunca usuarios, copias de seguridad ni ajustes.",
         "create": "Crear clave"
-    }
+    },
+    "tankcapacity": "Capacidad del depósito",
+    "range": "Autonomía",
+    "tankcapacitylater": "Indica las capacidades tras los primeros repostajes, cuando se conozcan los depósitos.",
+    "overcapacity": "Más de lo que cabe en el depósito ({0}): revisa la cantidad."
 }

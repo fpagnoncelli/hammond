@@ -437,5 +437,9 @@
         "canwrite": "Darf auch Einträge hinzufügen und ändern",
         "writehint": "Tankvorgänge, Ausgaben, Erinnerungen und Schnelleinträge. Nie Benutzer, Backups oder Einstellungen.",
         "create": "Schlüssel erstellen"
-    }
+    },
+    "tankcapacity": "Tankinhalt",
+    "range": "Reichweite",
+    "tankcapacitylater": "Lege den Tankinhalt nach den ersten Tankvorgängen fest, wenn die Tanks bekannt sind.",
+    "overcapacity": "Mehr, als der Tank fasst ({0}): prüfe die Menge."
 }

@@ -150,3 +150,25 @@ func TestVehiclePhotoAndDiscount(t *testing.T) {
 	}
 	a.want(422, ann, "POST", url, with(fillupBody(car, ann.ID), "discount", -1))
 }
+
+func TestTankCapacities(t *testing.T) {
+	a := newTestApp(t)
+	anna := a.user("anna", db.USER)
+	body := vehicleBody("panda")
+	body["tankCapacities"] = map[string]float32{" GPL ": 38, "": 40, "empty": 0}
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", body))
+
+	var got db.Vehicle
+	json.Unmarshal(a.want(200, anna, "GET", "/vehicles/"+vehicle, nil).Body.Bytes(), &got)
+	if len(got.TankCapacities) != 2 || got.TankCapacities["gpl"] != 38 || got.TankCapacities[""] != 40 {
+		t.Fatalf("capacities = %v", got.TankCapacities)
+	}
+	// Clients that do not know about capacities leave them alone.
+	a.want(200, anna, "PUT", "/vehicles/"+vehicle, vehicleBody("panda"))
+	json.Unmarshal(a.want(200, anna, "GET", "/vehicles/"+vehicle, nil).Body.Bytes(), &got)
+	if got.TankCapacities["gpl"] != 38 {
+		t.Fatal("an update without capacities removed them")
+	}
+	body["tankCapacities"] = map[string]float32{"": -1}
+	a.want(422, anna, "PUT", "/vehicles/"+vehicle, body)
+}

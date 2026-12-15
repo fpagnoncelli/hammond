@@ -3,6 +3,7 @@ package service
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	"hammond/db"
 	"hammond/models"
@@ -30,6 +31,7 @@ func CreateVehicle(model models.CreateVehicleRequest, userId string) (*db.Vehicl
 	if model.Photo != nil {
 		vehicle.Photo = *model.Photo
 	}
+	vehicle.TankCapacities = tankCapacities(model.TankCapacities)
 
 	tx := db.DB.Create(&vehicle)
 	if tx.Error != nil {
@@ -136,6 +138,9 @@ func UpdateVehicle(vehicleID string, model models.UpdateVehicleRequest) error {
 	toUpdate.IsArchived = model.IsArchived
 	if model.Photo != nil {
 		toUpdate.Photo = *model.Photo
+	}
+	if model.TankCapacities != nil {
+		toUpdate.TankCapacities = tankCapacities(model.TankCapacities)
 	}
 	//}).Error
 
@@ -337,4 +342,16 @@ func GetUserStats(userId string, model models.UserStatsQueryModel) ([]models.Veh
 	stats := toReturn.SetStats(fillups, expenses)
 
 	return stats, nil
+}
+
+// tankCapacities keys the capacities like the fuel subtypes are compared, and
+// drops the empty ones.
+func tankCapacities(in map[string]float32) map[string]float32 {
+	out := map[string]float32{}
+	for tank, capacity := range in {
+		if capacity > 0 {
+			out[strings.ToLower(strings.TrimSpace(tank))] = capacity
+		}
+	}
+	return out
 }

@@ -437,5 +437,9 @@
         "canwrite": "Bejegyzéseket is hozzáadhat és módosíthat",
         "writehint": "Tankolások, kiadások, emlékeztetők és gyors bejegyzések. Soha felhasználók, mentések vagy beállítások.",
         "create": "Kulcs létrehozása"
-    }
+    },
+    "tankcapacity": "Tankméret",
+    "range": "Hatótáv",
+    "tankcapacitylater": "Az első tankolások után add meg a méreteket, amikor már ismertek a tankok.",
+    "overcapacity": "Több, mint amennyi a tankba fér ({0}): ellenőrizd a mennyiséget."
 }

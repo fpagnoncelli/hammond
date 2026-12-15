@@ -437,5 +437,9 @@
         "canwrite": "Kan også tilføje og ændre poster",
         "writehint": "Tankninger, udgifter, påmindelser og hurtige poster. Aldrig brugere, sikkerhedskopier eller indstillinger.",
         "create": "Opret nøgle"
-    }
+    },
+    "tankcapacity": "Tankkapacitet",
+    "range": "Rækkevidde",
+    "tankcapacitylater": "Angiv kapaciteterne efter de første tankninger, når tankene er kendt.",
+    "overcapacity": "Mere end tanken kan rumme ({0}): tjek mængden."
 }

@@ -437,5 +437,9 @@
         "canwrite": "也可以添加和修改记录",
         "writehint": "加油、支出、提醒和快速记录。绝不包括用户、备份或设置。",
         "create": "创建密钥"
-    }
+    },
+    "tankcapacity": "油箱容量",
+    "range": "续航里程",
+    "tankcapacitylater": "在首次加油后、油箱已知时再设置容量。",
+    "overcapacity": "超过了油箱容量（{0}）：请检查数量。"
 }

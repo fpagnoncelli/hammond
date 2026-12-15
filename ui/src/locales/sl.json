@@ -437,5 +437,9 @@
         "canwrite": "Lahko tudi dodaja in spreminja vnose",
         "writehint": "Točenja, stroški, opomniki in hitri vnosi. Nikoli uporabniki, varnostne kopije ali nastavitve.",
         "create": "Ustvari ključ"
-    }
+    },
+    "tankcapacity": "Prostornina rezervoarja",
+    "range": "Doseg",
+    "tankcapacitylater": "Prostornine nastavi po prvih točenjih, ko bodo rezervoarji znani.",
+    "overcapacity": "Več, kot drži rezervoar ({0}): preveri količino."
 }

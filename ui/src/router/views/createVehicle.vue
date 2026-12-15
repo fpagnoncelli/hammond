@@ -6,6 +6,7 @@ import CropButton from '@components/cropButton.vue'
 import { useUsersStore } from '@state/users'
 import { useVehiclesStore } from '@state/vehicles'
 import { toastError, toastSuccess } from '@utils/notify'
+import { tankOf } from '@utils/mileage'
 import { smallPhoto } from '@utils/photo'
 
 export default {
@@ -35,6 +36,18 @@ export default {
     pageTitle() {
       return this.$t(this.vehicle.id ? 'editvehicle' : 'createvehicle')
     },
+    // The tanks to give a capacity to: one, or one per fuel subtype already used.
+    tanks() {
+      if (!this.vehicleModel.separateTanks) return [{ key: '', name: '' }]
+      const tanks = new Map()
+      for (const fillup of this.vehicle.fillups || []) {
+        if (tankOf(fillup)) tanks.set(tankOf(fillup), fillup.fuelSubType.trim())
+      }
+      for (const key of Object.keys(this.vehicleModel.tankCapacities)) {
+        if (key && !tanks.has(key)) tanks.set(key, key)
+      }
+      return [...tanks].map(([key, name]) => ({ key, name }))
+    },
     ...mapState(useUsersStore, ['me']),
     ...mapState(useVehiclesStore, ['fuelUnitMasters', 'fuelTypeMasters', 'vehicles']),
   },
@@ -60,6 +73,7 @@ export default {
           notes: '',
           isArchived: false,
           photo: '',
+          tankCapacities: {},
         }
       }
       return {
@@ -76,6 +90,7 @@ export default {
         notes: veh.notes,
         isArchived: veh.isArchived,
         photo: veh.photo,
+        tankCapacities: { ...veh.tankCapacities },
       }
     },
     async choosePhoto({ target }) {
@@ -95,9 +110,11 @@ export default {
       this.tryingToCreate = true
       this.vehicleModel.userId = this.me.id
       const isEdit = !!this.vehicle.id
-      const request = isEdit
-        ? axios.put(`/api/vehicles/${this.vehicle.id}`, this.vehicleModel)
-        : axios.post(`/api/vehicles`, this.vehicleModel)
+      const tankCapacities = Object.fromEntries(
+        Object.entries(this.vehicleModel.tankCapacities).filter(([, capacity]) => capacity > 0)
+      )
+      const body = { ...this.vehicleModel, tankCapacities }
+      const request = isEdit ? axios.put(`/api/vehicles/${this.vehicle.id}`, body) : axios.post(`/api/vehicles`, body)
       request
         .then(() => {
           toastSuccess(this.$t('vehiclesavedsuccessfully'))
@@ -171,6 +188,10 @@ export default {
       <o-field :message="$t('separatetankshint')">
         <o-checkbox v-model="vehicleModel.separateTanks">{{ $t('separatetanks') }}</o-checkbox>
       </o-field>
+      <o-field v-for="tank in tanks" :key="tank.key" :label="`${$t('tankcapacity')} ${tank.name}`">
+        <o-input v-model.number="vehicleModel.tankCapacities[tank.key]" type="number" min="0" step="any" expanded></o-input>
+      </o-field>
+      <p v-if="!tanks.length" class="help mb-4">{{ $t('tankcapacitylater') }}</p>
       <o-field :label="$t('comments')">
         <o-input v-model="vehicleModel.notes" type="textarea" :placeholder="$t('vehiclenoteshint')" expanded></o-input>
       </o-field>

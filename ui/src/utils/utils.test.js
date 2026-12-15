@@ -6,7 +6,7 @@ import { useUsersStore } from '@state/users'
 import Papa from 'papaparse'
 import { entriesToCsv } from './csv-export'
 import { formatDate, formatDateTime } from './format-date'
-import { averageMileage, byTank, looksMissed, mileageUnit } from './mileage'
+import { averageMileage, byTank, looksMissed, mileageUnit, tankRange } from './mileage'
 import { csvToFillups } from './generic-import'
 
 describe('formatCurrency', () => {
@@ -164,5 +164,18 @@ describe('csvToFillups', () => {
     expect(csvToFillups(data, baseMap, opts)[0].isTankFull).toBe(true)
     data[1][5] = 'maybe'
     expect(() => csvToFillups(data, baseMap, opts)).toThrow(/maybe/)
+  })
+})
+
+describe('tankRange', () => {
+  const entries = [
+    { distance: 500, fuel: 25 },
+    { distance: 300, fuel: 15 },
+  ]
+  it('uses the capacity of the right tank', () => {
+    expect(tankRange({ tankCapacities: { '': 40 } }, '', entries)).toBe(800)
+    expect(tankRange({ separateTanks: true, tankCapacities: { gpl: 30 } }, ' GPL', entries)).toBe(600)
+    expect(tankRange({ separateTanks: true, tankCapacities: { gpl: 30 } }, 'Petrol', entries)).toBeNull()
+    expect(tankRange({}, '', entries)).toBeNull()
   })
 })

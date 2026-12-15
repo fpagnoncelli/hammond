@@ -437,5 +437,9 @@
         "canwrite": "Peut aussi ajouter et modifier des saisies",
         "writehint": "Pleins, dépenses, rappels et saisies rapides. Jamais les utilisateurs, les sauvegardes ou les réglages.",
         "create": "Créer une clé"
-    }
+    },
+    "tankcapacity": "Capacité du réservoir",
+    "range": "Autonomie",
+    "tankcapacitylater": "Indiquez les capacités après les premiers pleins, quand les réservoirs sont connus.",
+    "overcapacity": "Plus que la contenance du réservoir ({0}) : vérifiez la quantité."
 }
