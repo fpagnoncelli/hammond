@@ -71,6 +71,7 @@ func DeleteVehicle(vehicleId string) error {
 	db.DeleteExpenseByVehicleId(vehicleId)
 	db.DeleteFillupByVehicleId(vehicleId)
 	db.DeleteRemindersByVehicleId(vehicleId)
+	db.DeleteOdoReadingsByVehicleId(vehicleId)
 	return db.DeleteVehicleById(vehicleId)
 }
 

@@ -57,6 +57,7 @@ func main() {
 	controllers.RegisterBackupController(router)
 	controllers.RegisterReminderController(router)
 	controllers.RegisterApiKeyController(router)
+	controllers.RegisterOdoReadingController(router)
 
 	go assetEnv()
 	scheduler := initCron()

@@ -172,3 +172,25 @@ func TestTankCapacities(t *testing.T) {
 	body["tankCapacities"] = map[string]float32{"": -1}
 	a.want(422, anna, "PUT", "/vehicles/"+vehicle, body)
 }
+
+func TestOdoReadings(t *testing.T) {
+	a := newTestApp(t)
+	anna, bob := a.user("anna", db.USER), a.user("bob", db.USER)
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("panda")))
+	other := idOf(t, a.want(201, bob, "POST", "/vehicles", vehicleBody("golf")))
+	a.want(200, anna, "POST", "/vehicles/"+vehicle+"/reminders", map[string]any{"title": "Service", "dueOdo": 15000})
+
+	reading := idOf(t, a.want(201, anna, "POST", "/vehicles/"+vehicle+"/odoReadings", map[string]any{"date": "2026-12-01", "odoReading": 15200}))
+	a.want(422, anna, "POST", "/vehicles/"+vehicle+"/odoReadings", map[string]any{"date": "yesterday", "odoReading": 1})
+	a.want(404, bob, "GET", "/vehicles/"+vehicle+"/odoReadings", nil)
+	a.want(404, bob, "DELETE", "/vehicles/"+other+"/odoReadings/"+reading, nil)
+
+	// A reading is enough to make a reminder by distance overdue.
+	if w := a.want(200, anna, "GET", "/me/reminders", nil); !strings.Contains(w.Body.String(), `"status":"overdue"`) {
+		t.Errorf("reminder not overdue: %s", w.Body)
+	}
+	a.want(200, anna, "DELETE", "/vehicles/"+vehicle+"/odoReadings/"+reading, nil)
+	if count(t, &db.OdoReading{}) != 0 {
+		t.Fatal("reading not deleted")
+	}
+}

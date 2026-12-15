@@ -441,5 +441,10 @@
     "tankcapacity": "Capacidad del depósito",
     "range": "Autonomía",
     "tankcapacitylater": "Indica las capacidades tras los primeros repostajes, cuando se conozcan los depósitos.",
-    "overcapacity": "Más de lo que cabe en el depósito ({0}): revisa la cantidad."
+    "overcapacity": "Más de lo que cabe en el depósito ({0}): revisa la cantidad.",
+    "odoreadings": {
+        "title": "Lecturas del cuentakilómetros",
+        "hint": "Sin repostaje: mantienen al día los recordatorios por distancia y el coste por km.",
+        "add": "Añadir"
+    }
 }

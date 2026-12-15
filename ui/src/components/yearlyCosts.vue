@@ -16,13 +16,17 @@ export default {
       type: Object,
       required: true,
     },
+    readings: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return { selected: 0 }
   },
   computed: {
     rows() {
-      return yearlyCosts(this.fillups, this.expenses, this.me.distanceUnit)
+      return yearlyCosts(this.fillups, this.expenses, this.me.distanceUnit, this.readings)
     },
     detail() {
       return this.rows[this.selected] || this.rows[0]

@@ -242,6 +242,17 @@ type Reminder struct {
 	UserID      string  `json:"userId"`      // who pays, and whose currency it is
 }
 
+// OdoReading is an odometer reading taken without a fillup or an expense.
+type OdoReading struct {
+	Base
+	VehicleID    string       `gorm:"index" json:"vehicleId"`
+	UserID       string       `json:"userId"`
+	Date         string       `json:"date"` // YYYY-MM-DD
+	OdoReading   int          `json:"odoReading"`
+	DistanceUnit DistanceUnit `json:"distanceUnit"`
+	Comments     string       `json:"comments"`
+}
+
 // ApiKey lets a program use the API as its user. Only a hash of the key is kept.
 type ApiKey struct {
 	Base

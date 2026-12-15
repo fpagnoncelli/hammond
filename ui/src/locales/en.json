@@ -441,5 +441,10 @@
     "tankcapacity": "Tank capacity",
     "range": "Range",
     "tankcapacitylater": "Set the capacities after the first fillups, when the tanks are known.",
-    "overcapacity": "More than the tank holds ({0}): check the quantity."
+    "overcapacity": "More than the tank holds ({0}): check the quantity.",
+    "odoreadings": {
+        "title": "Odometer readings",
+        "hint": "Without a fillup: they keep reminders by distance and the costs per km up to date.",
+        "add": "Add"
+    }
 }

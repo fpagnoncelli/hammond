@@ -7,6 +7,7 @@ import EntryAttachments from '@components/entryAttachments.vue'
 import ReminderList from '@components/reminderList.vue'
 import ShareVehicle from '@components/shareVehicle.vue'
 import YearlyCosts from '@components/yearlyCosts.vue'
+import OdoReadings from '@components/odoReadings.vue'
 import MileageChart from '@components/mileageChart.vue'
 import { useAuthStore } from '@state/auth'
 import { useUsersStore } from '@state/users'
@@ -23,7 +24,7 @@ const hiddenMobile = { class: 'is-hidden-mobile' }
 const hiddenDesktop = { class: 'is-hidden-desktop' }
 
 export default {
-  components: { CropButton, Layout, MileageChart, ReminderList, YearlyCosts },
+  components: { CropButton, Layout, MileageChart, OdoReadings, ReminderList, YearlyCosts },
   props: {
     vehicle: {
       type: Object,
@@ -45,6 +46,7 @@ export default {
       mileageUnits,
       mileageOption: window.localStorage.getItem('mileageOption') || 'litre_100km',
       mileages: [],
+      readings: [],
       hiddenMobile,
       hiddenDesktop,
     }
@@ -593,7 +595,8 @@ export default {
         <template #empty>{{ $t('noattachments') }}</template>
       </o-table>
     </div>
-    <YearlyCosts :fillups="fillups" :expenses="expenses" :me="me" />
+    <OdoReadings :vehicle-id="vehicle.id" :me="me" @changed="readings = $event" />
+    <YearlyCosts :fillups="fillups" :expenses="expenses" :me="me" :readings="readings" />
     <div class="box">
       <div class="columns">
         <div class="column" :class="isMobile ? 'has-text-centered' : ''">

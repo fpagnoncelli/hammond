@@ -441,5 +441,10 @@
     "tankcapacity": "Prostornina rezervoarja",
     "range": "Doseg",
     "tankcapacitylater": "Prostornine nastavi po prvih točenjih, ko bodo rezervoarji znani.",
-    "overcapacity": "Več, kot drži rezervoar ({0}): preveri količino."
+    "overcapacity": "Več, kot drži rezervoar ({0}): preveri količino.",
+    "odoreadings": {
+        "title": "Stanja števca",
+        "hint": "Brez točenja: posodabljajo opomnike po prevoženi razdalji in strošek na km.",
+        "add": "Dodaj"
+    }
 }
