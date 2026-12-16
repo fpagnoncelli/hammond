@@ -8,6 +8,7 @@ import ReminderList from '@components/reminderList.vue'
 import ShareVehicle from '@components/shareVehicle.vue'
 import YearlyCosts from '@components/yearlyCosts.vue'
 import OdoReadings from '@components/odoReadings.vue'
+import MaintenanceHistory from '@components/maintenanceHistory.vue'
 import MileageChart from '@components/mileageChart.vue'
 import SpendCharts from '@components/spendCharts.vue'
 import { useAuthStore } from '@state/auth'
@@ -25,7 +26,7 @@ const hiddenMobile = { class: 'is-hidden-mobile' }
 const hiddenDesktop = { class: 'is-hidden-desktop' }
 
 export default {
-  components: { CropButton, Layout, MileageChart, OdoReadings, ReminderList, SpendCharts, YearlyCosts },
+  components: { CropButton, Layout, MaintenanceHistory, MileageChart, OdoReadings, ReminderList, SpendCharts, YearlyCosts },
   props: {
     vehicle: {
       type: Object,
@@ -488,7 +489,8 @@ export default {
           {{ formatDate(props.row.date) }}
         </o-table-column>
         <o-table-column v-slot="props" field="expenseType" :label="$t('expensetype')">
-          {{ `${props.row.expenseType}` }}
+          <span v-if="props.row.category" class="tag mr-1">{{ $t('categories.' + props.row.category) }}</span>
+          {{ props.row.expenseType }}
         </o-table-column>
         <o-table-column v-slot="props" field="amount" :label="$t('total')" :td-attrs="hiddenMobile" sortable numeric>
           {{ formatCurrency(props.row.amount, props.row.currency) }}
@@ -598,6 +600,7 @@ export default {
     </div>
     <OdoReadings :vehicle-id="vehicle.id" :me="me" @changed="readings = $event" />
     <YearlyCosts :fillups="fillups" :expenses="expenses" :me="me" :readings="readings" />
+    <MaintenanceHistory :expenses="expenses" :me="me" />
     <div class="box">
       <div class="columns">
         <div class="column" :class="isMobile ? 'has-text-centered' : ''">

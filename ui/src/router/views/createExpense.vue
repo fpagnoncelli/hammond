@@ -10,6 +10,7 @@ import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
 import { formatDate } from '@utils/format-date'
 import { toastError, toastSuccess } from '@utils/notify'
+import { expenseCategories } from '@utils/categories'
 
 export default {
   components: { Layout, QuickEntryDisplay },
@@ -35,6 +36,9 @@ export default {
       selectedVehicle: this.vehicle,
       expenseModel: this.expense,
       processQuickEntry: false,
+      reminders: [],
+      expenseCategories,
+      reminderChosen: false,
     }
   },
   head() {
@@ -50,6 +54,12 @@ export default {
     },
   },
   watch: {
+    // Suggest the reminder named like the expense, until the user picks one.
+    'expenseModel.expenseType'(type) {
+      if (this.reminderChosen || this.expense.id) return
+      const name = (type || '').trim().toLowerCase()
+      this.expenseModel.reminderId = this.reminders.find((r) => name && r.title.trim().toLowerCase() === name)?.id || ''
+    },
     quickEntry(newOne, old) {
       if (old == null && newOne !== null) {
         this.processQuickEntry = true
@@ -64,8 +74,22 @@ export default {
   },
   mounted() {
     this.fetchVehicleUsers()
+    if (!this.expense.id) {
+      axios
+        .get(`/api/vehicles/${this.selectedVehicle.id}/reminders`)
+        .then(({ data }) => {
+          this.reminders = data || []
+        })
+        .catch(() => {}) // offline: the expense can still be saved
+    }
   },
   methods: {
+    // An empty type takes the name of the category.
+    categoryChanged(category) {
+      if (category && !this.expenseModel.expenseType) {
+        this.expenseModel.expenseType = this.$t('categories.' + category)
+      }
+    },
     formatDate,
     getEmptyExpense() {
       return {
@@ -76,6 +100,8 @@ export default {
         date: new Date(),
         comments: '',
         userId: '',
+        reminderId: '',
+        category: '',
       }
     },
     fetchVehicleUsers() {
@@ -163,8 +189,22 @@ export default {
         >
         </o-datepicker>
       </o-field>
+      <o-field :label="$t('category')">
+        <o-select v-model="expenseModel.category" expanded @update:model-value="categoryChanged">
+          <option value="">{{ $t('none') }}</option>
+          <option v-for="option in expenseCategories" :key="option" :value="option">
+            {{ $t('categories.' + option) }}
+          </option>
+        </o-select>
+      </o-field>
       <o-field :label="$t('expensetype') + `*`">
         <o-input v-model="expenseModel.expenseType" expanded required></o-input>
+      </o-field>
+      <o-field v-if="reminders.length && !expense.id" :label="$t('completesreminder')" :message="$t('completesreminderhint')">
+        <o-select v-model="expenseModel.reminderId" expanded @update:model-value="reminderChosen = true">
+          <option value="">{{ $t('none') }}</option>
+          <option v-for="option in reminders" :key="option.id" :value="option.id">{{ option.title }}</option>
+        </o-select>
       </o-field>
 
       <o-field :label="$t('totalamountpaid')" addons>

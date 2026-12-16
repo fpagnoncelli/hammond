@@ -73,6 +73,27 @@
     "details": "Detaljer",
     "odometer": "Kilometertæller",
     "odometerunknown": "Lad feltet stå tomt, hvis du ikke noterede det: tankningen tæller så ikke med i forbruget.",
+    "defaultvehicle": "Standardkøretøj",
+    "category": "Kategori",
+    "categories": {
+        "service": "Service",
+        "repair": "Reparation",
+        "tyres": "Dæk",
+        "inspection": "Syn",
+        "insurance": "Forsikring",
+        "tax": "Afgift",
+        "parking": "Parkering",
+        "toll": "Bompenge",
+        "cleaning": "Vask",
+        "other": "Andet"
+    },
+    "maintenance": {
+        "title": "Vedligeholdelseshistorik"
+    },
+    "completesreminder": "Afslutter påmindelsen",
+    "completesreminderhint": "Påmindelsen går videre til næste forfald, som hvis du markerede den udført.",
+    "defaultvehiclehint": "Vises først på forsiden.",
+    "none": "Intet",
     "languageauto": "Automatisk (browserens sprog)",
     "language": "Sprog",
     "theme": "Tema",

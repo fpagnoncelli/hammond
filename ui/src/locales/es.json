@@ -73,6 +73,27 @@
     "details": "Detalles",
     "odometer": "Cuentakilómetros",
     "odometerunknown": "Déjalo vacío si no lo anotaste: este repostaje no contará en el consumo.",
+    "defaultvehicle": "Vehículo predeterminado",
+    "category": "Categoría",
+    "categories": {
+        "service": "Mantenimiento",
+        "repair": "Reparación",
+        "tyres": "Neumáticos",
+        "inspection": "ITV",
+        "insurance": "Seguro",
+        "tax": "Impuesto",
+        "parking": "Aparcamiento",
+        "toll": "Peaje",
+        "cleaning": "Limpieza",
+        "other": "Otro"
+    },
+    "maintenance": {
+        "title": "Historial de mantenimiento"
+    },
+    "completesreminder": "Completa el recordatorio",
+    "completesreminderhint": "El recordatorio pasa a su próximo vencimiento, como si lo marcaras hecho.",
+    "defaultvehiclehint": "Aparece primero en la página de inicio.",
+    "none": "Ninguno",
     "languageauto": "Automático (idioma del navegador)",
     "language": "Idioma",
     "theme": "Tema",

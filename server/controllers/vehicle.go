@@ -9,6 +9,7 @@ import (
 	"hammond/service"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 func RegisterVehicleController(router *gin.RouterGroup) {
@@ -192,6 +193,12 @@ func createExpense(c *gin.Context) {
 		}
 		if !canSaveEntry(c, request.VehicleID, request.UserID) {
 			return
+		}
+		if request.ReminderID != "" {
+			if _, err := db.GetReminder(request.VehicleID, request.ReminderID); err != nil {
+				c.JSON(http.StatusNotFound, common.NewError("createExpense", gorm.ErrRecordNotFound))
+				return
+			}
 		}
 		expense, err := service.CreateExpense(request)
 		if err != nil {

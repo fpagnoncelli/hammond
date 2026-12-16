@@ -73,6 +73,27 @@
     "details": "Szczegóły",
     "odometer": "Licznik kilometrów",
     "odometerunknown": "Zostaw puste, jeśli nie zapisałeś: to tankowanie nie wejdzie do zużycia.",
+    "defaultvehicle": "Domyślny pojazd",
+    "category": "Kategoria",
+    "categories": {
+        "service": "Serwis",
+        "repair": "Naprawa",
+        "tyres": "Opony",
+        "inspection": "Przegląd",
+        "insurance": "Ubezpieczenie",
+        "tax": "Podatek",
+        "parking": "Parking",
+        "toll": "Opłata drogowa",
+        "cleaning": "Mycie",
+        "other": "Inne"
+    },
+    "maintenance": {
+        "title": "Historia serwisowa"
+    },
+    "completesreminder": "Zamyka przypomnienie",
+    "completesreminderhint": "Przypomnienie przechodzi do następnego terminu, jakbyś oznaczył je jako zrobione.",
+    "defaultvehiclehint": "Wyświetlany jako pierwszy na stronie głównej.",
+    "none": "Brak",
     "languageauto": "Automatyczny (język przeglądarki)",
     "language": "Język",
     "theme": "Motyw",

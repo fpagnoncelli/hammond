@@ -32,6 +32,7 @@ export default {
         distanceUnit: this.me.distanceUnit,
         dateFormat: this.me.dateFormat,
         language: this.me.language || '',
+        defaultVehicleId: this.me.defaultVehicleId || '',
       },
       availableLanguages,
       themes,
@@ -49,7 +50,7 @@ export default {
     return { title: this.$t('menu.settings') }
   },
   computed: {
-    ...mapState(useVehiclesStore, ['distanceUnitMasters']),
+    ...mapState(useVehiclesStore, ['distanceUnitMasters', 'activeVehicles']),
     theme: {
       get: () => theme.value,
       set: setTheme,
@@ -125,6 +126,14 @@ export default {
             <o-select v-model="settingsModel.dateFormat" :placeholder="$t('dateformat')" required expanded>
               <option v-for="option in dateFormatMasters" :key="option" :value="option">
                 {{ `${option}` }}
+              </option>
+            </o-select>
+          </o-field>
+          <o-field :label="$t('defaultvehicle')" :message="$t('defaultvehiclehint')">
+            <o-select v-model="settingsModel.defaultVehicleId" expanded>
+              <option value="">{{ $t('none') }}</option>
+              <option v-for="option in activeVehicles" :key="option.id" :value="option.id">
+                {{ option.nickname }}
               </option>
             </o-select>
           </o-field>

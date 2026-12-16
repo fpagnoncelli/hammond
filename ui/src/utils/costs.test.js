@@ -78,3 +78,22 @@ describe('yearlyCosts with odometer readings', () => {
     expect(summary(yearlyCosts(fillups, [], KM, readings))).toEqual([[2026, 100, 3000, 100 / 3000]])
   })
 })
+
+describe('yearlyCosts categories', () => {
+  it('groups expenses with a category under it', () => {
+    const e = (category, expenseType, amount) => ({
+      date: '2026-03-01',
+      odoReading: 0,
+      distanceUnit: 1,
+      currency: 'EUR',
+      category,
+      expenseType,
+      amount,
+    })
+    const [row] = yearlyCosts([], [e('service', 'Tagliando', 100), e('service', 'Oil', 50), e('', 'Wash', 10)], 1)
+    expect(row.items.map((i) => [i.name, i.amount])).toEqual([
+      ['#service', 150],
+      ['Wash', 10],
+    ])
+  })
+})

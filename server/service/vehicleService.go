@@ -214,6 +214,7 @@ func CreateExpense(model models.CreateExpenseRequest) (*db.Expense, error) {
 		Amount:       model.Amount,
 		OdoReading:   model.OdoReading,
 		ExpenseType:  model.ExpenseType,
+		Category:     model.Category,
 		Comments:     model.Comments,
 		UserID:       model.UserID,
 		Date:         model.Date,
@@ -235,6 +236,12 @@ func CreateExpense(model models.CreateExpenseRequest) (*db.Expense, error) {
 			return nil, errIDInUse
 		}
 		return existing, nil
+	}
+	// Only for a new expense: sending it again must not move the reminder twice.
+	if model.ReminderID != "" {
+		if err := CompleteReminderWithExpense(model.ReminderID, &expense, model.UserID); err != nil {
+			return nil, err
+		}
 	}
 
 	return &expense, nil
@@ -282,11 +289,12 @@ func UpdateExpense(fillupId string, model models.UpdateExpenseRequest) error {
 			return err
 		}
 	}
-	return db.DB.Model(&toUpdate).Select("VehicleID", "Amount", "OdoReading", "ExpenseType", "Comments", "UserID", "Date").Updates(db.Expense{
+	return db.DB.Model(&toUpdate).Select("VehicleID", "Amount", "OdoReading", "ExpenseType", "Category", "Comments", "UserID", "Date").Updates(db.Expense{
 		VehicleID:   model.VehicleID,
 		Amount:      model.Amount,
 		OdoReading:  model.OdoReading,
 		ExpenseType: model.ExpenseType,
+		Category:    model.Category,
 		Comments:    model.Comments,
 		UserID:      model.UserID,
 		Date:        model.Date,

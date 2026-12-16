@@ -73,6 +73,27 @@
     "details": "Részletek",
     "odometer": "Kilóméter óra",
     "odometerunknown": "Hagyd üresen, ha nem jegyezted fel: ez a tankolás nem számít bele a fogyasztásba.",
+    "defaultvehicle": "Alapértelmezett jármű",
+    "category": "Kategória",
+    "categories": {
+        "service": "Szerviz",
+        "repair": "Javítás",
+        "tyres": "Gumik",
+        "inspection": "Műszaki vizsga",
+        "insurance": "Biztosítás",
+        "tax": "Adó",
+        "parking": "Parkolás",
+        "toll": "Útdíj",
+        "cleaning": "Mosás",
+        "other": "Egyéb"
+    },
+    "maintenance": {
+        "title": "Karbantartási előzmények"
+    },
+    "completesreminder": "Lezárja az emlékeztetőt",
+    "completesreminderhint": "Az emlékeztető a következő esedékességre lép, mintha késznek jelölted volna.",
+    "defaultvehiclehint": "Elsőként jelenik meg a kezdőlapon.",
+    "none": "Nincs",
     "languageauto": "Automatikus (a böngésző nyelve)",
     "language": "Nyelv",
     "theme": "Téma",

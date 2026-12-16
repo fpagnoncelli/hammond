@@ -194,3 +194,47 @@ func TestOdoReadings(t *testing.T) {
 		t.Fatal("reading not deleted")
 	}
 }
+
+func TestDefaultVehicle(t *testing.T) {
+	a := newTestApp(t)
+	anna, bob := a.user("anna", db.USER), a.user("bob", db.USER)
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("panda")))
+	settings := func(id string) map[string]any {
+		return map[string]any{"currency": "EUR", "distanceUnit": 1, "dateFormat": "dd/MM/yyyy", "defaultVehicleId": id}
+	}
+	a.want(422, bob, "POST", "/me/settings", settings(vehicle)) // not bob's vehicle
+	a.want(200, anna, "POST", "/me/settings", settings(vehicle))
+	if w := a.want(200, anna, "GET", "/me", nil); !strings.Contains(w.Body.String(), `"defaultVehicleId":"`+vehicle+`"`) {
+		t.Errorf("default vehicle not saved: %s", w.Body)
+	}
+	a.want(200, anna, "POST", "/me/settings", settings(""))
+	if w := a.want(200, anna, "GET", "/me", nil); !strings.Contains(w.Body.String(), `"defaultVehicleId":""`) {
+		t.Errorf("default vehicle not cleared: %s", w.Body)
+	}
+}
+
+func TestExpenseCompletesReminder(t *testing.T) {
+	a := newTestApp(t)
+	anna, bob := a.user("anna", db.USER), a.user("bob", db.USER)
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("panda")))
+	other := idOf(t, a.want(201, bob, "POST", "/vehicles", vehicleBody("golf")))
+	reminder := idOf(t, a.want(200, anna, "POST", "/vehicles/"+vehicle+"/reminders",
+		map[string]any{"title": "Service", "dueDate": "2026-12-01", "repeatMonths": 12}))
+	expense := func(vehicleId, userId, id string) map[string]any {
+		return map[string]any{"id": id, "vehicleId": vehicleId, "userId": userId, "amount": 200,
+			"expenseType": "Service", "date": "2026-12-10T00:00:00Z", "reminderId": reminder}
+	}
+	a.want(404, bob, "POST", "/vehicles/"+other+"/expenses", expense(other, bob.ID, "")) // reminder of another vehicle
+
+	id := "7a1b0c3e-0000-4000-8000-000000000001"
+	a.want(201, anna, "POST", "/vehicles/"+vehicle+"/expenses", expense(vehicle, anna.ID, id))
+	a.want(201, anna, "POST", "/vehicles/"+vehicle+"/expenses", expense(vehicle, anna.ID, id)) // retry
+	var got db.Reminder
+	db.DB.First(&got, "id = ?", reminder)
+	if got.DueDate != "2027-12-01" {
+		t.Errorf("reminder should move once to 2027-12-01, got %q", got.DueDate)
+	}
+	if count(t, &db.Expense{}) != 1 {
+		t.Errorf("expected one expense")
+	}
+}

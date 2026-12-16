@@ -57,6 +57,12 @@ func udpateMySettings(c *gin.Context) {
 			c.JSON(http.StatusUnprocessableEntity, common.NewError("udpateMySettings", err))
 			return
 		}
+		if model.DefaultVehicleID != nil {
+			if err := service.SetDefaultVehicle(c.MustGet("userId").(string), *model.DefaultVehicleID); err != nil {
+				c.JSON(http.StatusUnprocessableEntity, common.NewError("udpateMySettings", err))
+				return
+			}
+		}
 		if model.Language != nil {
 			if err := service.UpdateUserLanguage(c.MustGet("userId").(string), *model.Language); err != nil {
 				c.JSON(http.StatusUnprocessableEntity, common.NewError("udpateMySettings", err))

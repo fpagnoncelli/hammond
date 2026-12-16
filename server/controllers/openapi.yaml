@@ -51,6 +51,7 @@ components:
         amount: {type: number}
         odoReading: {type: integer}
         expenseType: {type: string}
+        reminderId: {type: string, format: uuid, description: "Optional, on create: a reminder of the vehicle this expense completes."}
         comments: {type: string}
     Reminder:
       type: object

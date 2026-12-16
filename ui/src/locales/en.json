@@ -73,6 +73,27 @@
     "details": "Details",
     "odometer": "Odometer",
     "odometerunknown": "Leave empty if you didn't note it: this fillup is then left out of the consumption.",
+    "defaultvehicle": "Default vehicle",
+    "category": "Category",
+    "categories": {
+        "service": "Service",
+        "repair": "Repair",
+        "tyres": "Tyres",
+        "inspection": "Inspection",
+        "insurance": "Insurance",
+        "tax": "Tax",
+        "parking": "Parking",
+        "toll": "Toll",
+        "cleaning": "Cleaning",
+        "other": "Other"
+    },
+    "maintenance": {
+        "title": "Maintenance history"
+    },
+    "completesreminder": "Completes the reminder",
+    "completesreminderhint": "The reminder moves on to its next due date, as if you marked it done.",
+    "defaultvehiclehint": "Shown first on the home page.",
+    "none": "None",
     "languageauto": "Automatic (browser language)",
     "language": "Language",
     "theme": "Theme",

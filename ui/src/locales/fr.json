@@ -73,6 +73,27 @@
     "details": "Détails",
     "odometer": "Odomètre",
     "odometerunknown": "Laissez vide si vous ne l'avez pas noté : ce plein n'entre alors pas dans la consommation.",
+    "defaultvehicle": "Véhicule par défaut",
+    "category": "Catégorie",
+    "categories": {
+        "service": "Entretien",
+        "repair": "Réparation",
+        "tyres": "Pneus",
+        "inspection": "Contrôle technique",
+        "insurance": "Assurance",
+        "tax": "Taxe",
+        "parking": "Stationnement",
+        "toll": "Péage",
+        "cleaning": "Nettoyage",
+        "other": "Autre"
+    },
+    "maintenance": {
+        "title": "Historique d'entretien"
+    },
+    "completesreminder": "Termine le rappel",
+    "completesreminderhint": "Le rappel passe à sa prochaine échéance, comme si vous l'aviez marqué fait.",
+    "defaultvehiclehint": "Affiché en premier sur l'accueil.",
+    "none": "Aucun",
     "languageauto": "Automatique (langue du navigateur)",
     "language": "Langue",
     "theme": "Thème",

@@ -73,6 +73,27 @@
     "details": "Dettagli",
     "odometer": "Contachilometri",
     "odometerunknown": "Lascia vuoto se non l'hai segnato: il rifornimento non entra nel calcolo dei consumi.",
+    "defaultvehicle": "Veicolo predefinito",
+    "category": "Categoria",
+    "categories": {
+        "service": "Tagliando",
+        "repair": "Riparazione",
+        "tyres": "Gomme",
+        "inspection": "Revisione",
+        "insurance": "Assicurazione",
+        "tax": "Bollo",
+        "parking": "Parcheggio",
+        "toll": "Pedaggio",
+        "cleaning": "Lavaggio",
+        "other": "Altro"
+    },
+    "maintenance": {
+        "title": "Storico manutenzioni"
+    },
+    "completesreminder": "Chiude la scadenza",
+    "completesreminderhint": "La scadenza passa alla prossima, come se l'avessi segnata come fatta.",
+    "defaultvehiclehint": "Compare per primo nella home.",
+    "none": "Nessuno",
     "languageauto": "Automatica (lingua del browser)",
     "language": "Lingua",
     "theme": "Tema",

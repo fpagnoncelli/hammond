@@ -20,6 +20,8 @@ type User struct {
 	Name         string       `json:"name"`
 	Vehicles     []Vehicle    `gorm:"many2many:user_vehicles;" json:"vehicles"`
 	IsDisabled   bool         `json:"isDisabled"`
+	// Shown first on the home page; empty for none.
+	DefaultVehicleID string `json:"defaultVehicleId"`
 	// Set the first time the user logs in through OIDC; later logins match on these.
 	OidcIssuer  string `json:"-"`
 	OidcSubject string `json:"-" gorm:"index"`
@@ -163,6 +165,8 @@ type Expense struct {
 	OdoReading   int          `json:"odoReading"`
 	Comments     string       `json:"comments"`
 	ExpenseType  string       `json:"expenseType"`
+	// Optional fixed category next to the free text type (see CreateExpenseRequest).
+	Category     string       `json:"category"`
 	UserID       string       `json:"userId"`
 	User         User         `json:"user"`
 	Date         time.Time    `json:"date"`

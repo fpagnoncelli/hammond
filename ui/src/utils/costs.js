@@ -7,7 +7,7 @@ const KM_IN_MILE = 1.609344
 export function yearlyCosts(fillups, expenses, distanceUnit, readings = []) {
   const entries = [
     ...fillups.map((f) => ({ ...entry(f, distanceUnit), kind: 'fuel', name: f.fuelSubType, amount: f.totalAmount })),
-    ...expenses.map((e) => ({ ...entry(e, distanceUnit), kind: 'expense', name: e.expenseType, amount: e.amount })),
+    ...expenses.map((e) => ({ ...entry(e, distanceUnit), kind: 'expense', name: e.category ? `#${e.category}` : e.expenseType, amount: e.amount })),
   ]
   const distances = distanceByYear([...entries, ...readings.map((r) => entry(r, distanceUnit))])
   const years = [...distances.keys()].sort((a, b) => b - a)

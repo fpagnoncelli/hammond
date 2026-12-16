@@ -37,6 +37,12 @@ export default {
   },
   methods: {
     formatCurrency,
+    // Expenses with a category are grouped under its name ("#service").
+    itemName({ kind, name }) {
+      if (kind === 'fuel') return `${this.$t('costs.fuel')} ${name}`
+      if (name.startsWith('#')) return this.$t('categories.' + name.slice(1))
+      return name || this.$t('otherexpenses')
+    },
     name({ year, currency }) {
       const label = year ?? this.$t('alltime')
       return this.rows.filter((row) => row.year === year).length > 1 ? `${label} (${currency})` : label
@@ -102,7 +108,7 @@ export default {
       <table class="table is-fullwidth">
         <tbody>
           <tr v-for="item in detail.items" :key="`${item.kind} ${item.name}`">
-            <td>{{ item.kind === 'fuel' ? `${$t('costs.fuel')} ${item.name}` : item.name || $t('otherexpenses') }}</td>
+            <td>{{ itemName(item) }}</td>
             <td class="has-text-right">{{ formatCurrency(item.amount, detail.currency) }}</td>
             <td class="has-text-right">{{ share(item.amount) }}</td>
             <td class="has-text-right">

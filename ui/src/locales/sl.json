@@ -73,6 +73,27 @@
     "details": "Podrobnosti",
     "odometer": "Odometer",
     "odometerunknown": "Pusti prazno, če ga nisi zapisal: to točenje se ne upošteva pri porabi.",
+    "defaultvehicle": "Privzeto vozilo",
+    "category": "Kategorija",
+    "categories": {
+        "service": "Servis",
+        "repair": "Popravilo",
+        "tyres": "Pnevmatike",
+        "inspection": "Tehnični pregled",
+        "insurance": "Zavarovanje",
+        "tax": "Davek",
+        "parking": "Parkiranje",
+        "toll": "Cestnina",
+        "cleaning": "Pranje",
+        "other": "Drugo"
+    },
+    "maintenance": {
+        "title": "Zgodovina vzdrževanja"
+    },
+    "completesreminder": "Zaključi opomnik",
+    "completesreminderhint": "Opomnik se premakne na naslednji rok, kot da bi ga označil kot opravljenega.",
+    "defaultvehiclehint": "Prikazano prvo na domači strani.",
+    "none": "Brez",
     "languageauto": "Samodejno (jezik brskalnika)",
     "language": "Jezik",
     "theme": "Tema",

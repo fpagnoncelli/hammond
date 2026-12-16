@@ -146,6 +146,23 @@ func payer(reminder db.Reminder) (string, error) {
 
 // CompleteReminder records the expense, if any, and moves the reminder to its
 // next due date, or deletes it when there is none.
+// CompleteReminderWithExpense moves the reminder on from an expense that was
+// just recorded.
+func CompleteReminderWithExpense(reminderId string, expense *db.Expense, userId string) error {
+	reminder, err := db.GetReminder(expense.VehicleID, reminderId)
+	if err != nil {
+		return err
+	}
+	err = CompleteReminder(reminder, models.CompleteReminderRequest{
+		Date:       expense.Date.Format(models.DayLayout),
+		OdoReading: expense.OdoReading,
+	}, userId)
+	if errors.Is(err, errAlreadyDone) {
+		return nil
+	}
+	return err
+}
+
 func CompleteReminder(reminder *db.Reminder, model models.CompleteReminderRequest, userId string) error {
 	user, err := db.GetUserById(userId)
 	if err != nil {

@@ -73,6 +73,27 @@
     "details": "Details",
     "odometer": "Kilometerzähler",
     "odometerunknown": "Leer lassen, wenn nicht notiert: diese Tankung zählt dann nicht zum Verbrauch.",
+    "defaultvehicle": "Standardfahrzeug",
+    "category": "Kategorie",
+    "categories": {
+        "service": "Inspektion",
+        "repair": "Reparatur",
+        "tyres": "Reifen",
+        "inspection": "Hauptuntersuchung",
+        "insurance": "Versicherung",
+        "tax": "Steuer",
+        "parking": "Parken",
+        "toll": "Maut",
+        "cleaning": "Reinigung",
+        "other": "Sonstiges"
+    },
+    "maintenance": {
+        "title": "Wartungsverlauf"
+    },
+    "completesreminder": "Erledigt die Erinnerung",
+    "completesreminderhint": "Die Erinnerung springt zum nächsten Termin, als hättest du sie erledigt.",
+    "defaultvehiclehint": "Wird auf der Startseite zuerst angezeigt.",
+    "none": "Keines",
     "languageauto": "Automatisch (Browsersprache)",
     "language": "Sprache",
     "theme": "Design",

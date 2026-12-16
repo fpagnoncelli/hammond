@@ -73,6 +73,27 @@
     "details": "详情",
     "odometer": "里程表",
     "odometerunknown": "如果没有记录可留空：此次加油将不计入油耗。",
+    "defaultvehicle": "默认车辆",
+    "category": "类别",
+    "categories": {
+        "service": "保养",
+        "repair": "维修",
+        "tyres": "轮胎",
+        "inspection": "年检",
+        "insurance": "保险",
+        "tax": "税费",
+        "parking": "停车",
+        "toll": "通行费",
+        "cleaning": "清洗",
+        "other": "其他"
+    },
+    "maintenance": {
+        "title": "保养记录"
+    },
+    "completesreminder": "完成提醒",
+    "completesreminderhint": "提醒将进入下一个到期日，就像你已标记为完成一样。",
+    "defaultvehiclehint": "在首页上第一个显示。",
+    "none": "无",
     "languageauto": "自动（浏览器语言）",
     "language": "语言",
     "theme": "主题",

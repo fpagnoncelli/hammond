@@ -84,8 +84,11 @@ type CreateExpenseRequest struct {
 
 	Comments    string    `form:"comments" json:"comments" `
 	ExpenseType string    `form:"expenseType" json:"expenseType"`
+	Category    string    `form:"category" json:"category" binding:"omitempty,oneof=service repair tyres inspection insurance tax parking toll cleaning other"`
 	UserID      string    `form:"userId" json:"userId" binding:"required"`
 	Date        time.Time `form:"date" json:"date" binding:"required" time_format:"2006-01-02"`
+	// Optional, on create: a reminder of the vehicle this expense completes.
+	ReminderID string `form:"reminderId" json:"reminderId" binding:"omitempty,uuid"`
 }
 
 type CreateVehicleAttachmentModel struct {
