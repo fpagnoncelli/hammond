@@ -7,6 +7,7 @@ export default {
   props: {
     expenses: { type: Array, required: true },
     me: { type: Object, required: true },
+    vehicle: { type: Object, default: null },
   },
   computed: {
     rows() {
@@ -32,7 +33,7 @@ export default {
             </td>
             <td>{{ row.expenseType }}</td>
             <td class="has-text-right">
-              {{ row.odoReading ? `${row.odoReading} ${$t('unit.short.' + me.distanceUnitDetail.key)}` : '' }}
+              {{ row.odoReading ? `${row.odoReading} ${(vehicle?.usesHours ? $t('hourshort') : $t('unit.short.' + me.distanceUnitDetail.key))}` : '' }}
             </td>
             <td class="has-text-right">{{ formatCurrency(row.amount, row.currency) }}</td>
           </tr>

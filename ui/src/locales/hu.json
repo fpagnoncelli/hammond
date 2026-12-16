@@ -74,6 +74,24 @@
     "odometer": "Kilóméter óra",
     "odometerunknown": "Hagyd üresen, ha nem jegyezted fel: ez a tankolás nem számít bele a fogyasztásba.",
     "defaultvehicle": "Alapértelmezett jármű",
+    "importother": {
+        "title": "LubeLogger és May",
+        "hint": "Tankolások, töltések és kiadások LubeLogger vagy May exportból, az egyik járművedbe.",
+        "source": "Forrás",
+        "dateorder": "Dátumok a fájlokban",
+        "files": "Exportált fájlok",
+        "lubehint": "Válaszd a tankolási CSV-t és igény szerint a szerviz, javítás és adó fájlokat.",
+        "fromvehicle": "Jármű a fájlban",
+        "preview": "{fillups} tankolás és {expenses} kiadás importálandó."
+    },
+    "hourshort": "ó",
+    "useshours": "Üzemórát számol",
+    "useshourshint": "Hajókhoz, traktorokhoz és más gépekhez: a számláló órát mutat távolság helyett.",
+    "charge": {
+        "label": "Hol",
+        "home": "Otthon",
+        "public": "Nyilvános töltő"
+    },
     "search": {
         "placeholder": "Keresés: típus, kút, megjegyzés…",
         "allyears": "Minden év"

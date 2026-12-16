@@ -74,6 +74,24 @@
     "odometer": "Licznik kilometrów",
     "odometerunknown": "Zostaw puste, jeśli nie zapisałeś: to tankowanie nie wejdzie do zużycia.",
     "defaultvehicle": "Domyślny pojazd",
+    "importother": {
+        "title": "LubeLogger i May",
+        "hint": "Tankowania, ładowania i wydatki z eksportu LubeLogger lub May, do jednego z twoich pojazdów.",
+        "source": "Z",
+        "dateorder": "Daty w plikach",
+        "files": "Pliki eksportu",
+        "lubehint": "Wybierz CSV tankowań i opcjonalnie serwisu, napraw i podatków.",
+        "fromvehicle": "Pojazd w pliku",
+        "preview": "{fillups} tankowań i {expenses} wydatków do zaimportowania."
+    },
+    "hourshort": "h",
+    "useshours": "Liczy motogodziny",
+    "useshourshint": "Dla łodzi, ciągników i innych maszyn: licznik pokazuje godziny zamiast odległości.",
+    "charge": {
+        "label": "Gdzie",
+        "home": "Dom",
+        "public": "Ładowarka publiczna"
+    },
     "search": {
         "placeholder": "Szukaj: typ, stacja, notatki…",
         "allyears": "Wszystkie lata"

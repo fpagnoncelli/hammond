@@ -39,7 +39,7 @@ export default {
       return this.rows[this.selected] || this.rows[0]
     },
     distanceUnit() {
-      return this.$t('unit.short.' + this.me.distanceUnitDetail.key)
+      return this.vehicle?.usesHours ? this.$t('hourshort') : this.$t('unit.short.' + this.me.distanceUnitDetail.key)
     },
   },
   methods: {

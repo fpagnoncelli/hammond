@@ -158,6 +158,7 @@ export default {
         hasMissedFillup: false,
         date: new Date(),
         fillingStation: '',
+        chargeLocation: '',
         comments: '',
         userId: '',
         fuelSubType: '',
@@ -302,9 +303,13 @@ export default {
           @update:model-value="calculate(true)"
         ></o-input>
       </o-field>
+      <o-field v-if="fuelUnitKey === 'kilowatthour'" :label="$t('charge.label')">
+        <o-radio v-model="fillupModel.chargeLocation" native-value="home">{{ $t('charge.home') }}</o-radio>
+        <o-radio v-model="fillupModel.chargeLocation" native-value="public" class="ml-4">{{ $t('charge.public') }}</o-radio>
+      </o-field>
       <o-field :label="$t('odometer')" :message="$t('odometerunknown')" addons>
         <p class="control">
-          <span class="button is-static">{{ $t('unit.short.' + me.distanceUnitDetail.key) }}</span>
+          <span class="button is-static">{{ (selectedVehicle?.usesHours ? $t('hourshort') : $t('unit.short.' + me.distanceUnitDetail.key)) }}</span>
         </p>
         <o-input v-model.number="fillupModel.odoReading" type="number" inputmode="numeric" min="0" expanded></o-input>
       </o-field>

@@ -132,7 +132,7 @@ export default {
                   <div class="columns">
                     <div class="column is-one-third">{{ $t('odometer') }}</div>
                     <div class="column">
-                      {{ vehicle.fillups[0].odoReading }}&nbsp;{{ $t('unit.short.' + me.distanceUnitDetail.key) }}
+                      {{ vehicle.fillups[0].odoReading }}&nbsp;{{ (vehicle?.usesHours ? $t('hourshort') : $t('unit.short.' + me.distanceUnitDetail.key)) }}
                     </div>
                   </div>
                 </div>

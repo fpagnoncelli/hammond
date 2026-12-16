@@ -32,6 +32,7 @@ type CreateVehicleRequest struct {
 	IsArchived    bool   `form:"isArchived" json:"isArchived"`
 	// Unchanged when missing, like Photo.
 	TankCapacities map[string]float32 `json:"tankCapacities" binding:"omitempty,max=10,dive,keys,max=50,endkeys,min=0,max=10000"`
+	UsesHours bool `form:"usesHours" json:"usesHours"`
 	// Unchanged when missing.
 	PurchasePrice *float32 `json:"purchasePrice" binding:"omitnil,min=0"`
 	PurchaseOdo   *int     `json:"purchaseOdo" binding:"omitnil,min=0"`
@@ -70,6 +71,7 @@ type CreateFillupRequest struct {
 	HasMissedFillup *bool        `form:"hasMissedFillup" json:"HasMissedFillup"`
 	Comments        string       `form:"comments" json:"comments" `
 	FillingStation  string       `form:"fillingStation" json:"fillingStation"`
+	ChargeLocation  string       `form:"chargeLocation" json:"chargeLocation" binding:"omitempty,oneof=home public"`
 	UserID          string       `form:"userId" json:"userId" binding:"required"`
 	Date            time.Time    `form:"date" json:"date" binding:"required" time_format:"2006-01-02"`
 	FuelSubType     string       `form:"fuelSubType" json:"fuelSubType"`

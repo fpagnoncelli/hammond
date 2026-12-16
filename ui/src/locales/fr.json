@@ -74,6 +74,24 @@
     "odometer": "Odomètre",
     "odometerunknown": "Laissez vide si vous ne l'avez pas noté : ce plein n'entre alors pas dans la consommation.",
     "defaultvehicle": "Véhicule par défaut",
+    "importother": {
+        "title": "LubeLogger et May",
+        "hint": "Pleins, recharges et dépenses d'un export LubeLogger ou May, dans un de vos véhicules.",
+        "source": "Depuis",
+        "dateorder": "Dates dans les fichiers",
+        "files": "Fichiers exportés",
+        "lubehint": "Choisissez le CSV des pleins et, si vous voulez, ceux d'entretien, réparations et taxes.",
+        "fromvehicle": "Véhicule dans le fichier",
+        "preview": "{fillups} pleins et {expenses} dépenses à importer."
+    },
+    "hourshort": "h",
+    "useshours": "Compte les heures moteur",
+    "useshourshint": "Pour bateaux, tracteurs et autres machines : le compteur indique des heures au lieu de la distance.",
+    "charge": {
+        "label": "Où",
+        "home": "Domicile",
+        "public": "Borne publique"
+    },
     "search": {
         "placeholder": "Rechercher : type, station, notes…",
         "allyears": "Toutes les années"

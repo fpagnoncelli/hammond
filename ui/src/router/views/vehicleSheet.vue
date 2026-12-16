@@ -111,7 +111,7 @@ export default {
       :readings="periodReadings"
       :vehicle="since === 'all_time' ? vehicle : {}"
     />
-    <MaintenanceHistory :expenses="periodExpenses" :me="me" />
+    <MaintenanceHistory :expenses="periodExpenses" :me="me" :vehicle="vehicle" />
     <div v-if="periodExpenses.length" class="box">
       <h1 class="title is-4">{{ $t('expenses') }}</h1>
       <table class="table is-fullwidth is-striped">

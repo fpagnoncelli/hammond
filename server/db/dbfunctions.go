@@ -87,6 +87,16 @@ func IsVehicleUser(vehicleId, userId string) (bool, error) {
 	return count > 0, err
 }
 
+// EntryDistanceUnit is the unit stored with a new entry: engine hours are kept
+// as they are (no mile conversion), so the unit is kilometres for them.
+func EntryDistanceUnit(vehicleId string, userUnit DistanceUnit) DistanceUnit {
+	var vehicle Vehicle
+	if DB.Select("uses_hours").First(&vehicle, "id = ?", vehicleId).Error == nil && vehicle.UsesHours {
+		return KILOMETERS
+	}
+	return userUnit
+}
+
 // GetVehicleAccess returns what the user may change on the vehicle; the owner may change everything.
 func GetVehicleAccess(vehicleId, userId string) (string, error) {
 	var mapping UserVehicle

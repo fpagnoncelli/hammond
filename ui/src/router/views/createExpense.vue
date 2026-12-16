@@ -223,7 +223,7 @@ export default {
       </o-field>
       <o-field :label="$t('odometer')" addons>
         <p class="control">
-          <span class="button is-static">{{ $t('unit.short.' + me.distanceUnitDetail.key) }}</span>
+          <span class="button is-static">{{ (selectedVehicle?.usesHours ? $t('hourshort') : $t('unit.short.' + me.distanceUnitDetail.key)) }}</span>
         </p>
         <o-input v-model.number="expenseModel.odoReading" type="number" inputmode="numeric" min="0" expanded required></o-input>
       </o-field>

@@ -77,6 +77,7 @@ export default {
           purchasePrice: null,
           purchaseOdo: null,
           salePrice: null,
+          usesHours: false,
         }
       }
       return {
@@ -94,6 +95,7 @@ export default {
         isArchived: veh.isArchived,
         photo: veh.photo,
         tankCapacities: { ...veh.tankCapacities },
+        usesHours: !!veh.usesHours,
         purchasePrice: veh.purchasePrice || null,
         purchaseOdo: veh.purchaseOdo || null,
         salePrice: veh.salePrice || null,
@@ -191,6 +193,9 @@ export default {
       </o-field>
       <o-field :label="$t('enginesize')">
         <o-input v-model.number="vehicleModel.engineSize" type="number" expanded></o-input>
+      </o-field>
+      <o-field :message="$t('useshourshint')">
+        <o-checkbox v-model="vehicleModel.usesHours">{{ $t('useshours') }}</o-checkbox>
       </o-field>
       <o-field :message="$t('separatetankshint')">
         <o-checkbox v-model="vehicleModel.separateTanks">{{ $t('separatetanks') }}</o-checkbox>

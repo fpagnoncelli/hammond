@@ -74,6 +74,24 @@
     "odometer": "Odometer",
     "odometerunknown": "Leave empty if you didn't note it: this fillup is then left out of the consumption.",
     "defaultvehicle": "Default vehicle",
+    "importother": {
+        "title": "LubeLogger and May",
+        "hint": "Fillups, charges and expenses from a LubeLogger or May export, into one of your vehicles.",
+        "source": "From",
+        "dateorder": "Dates in the files",
+        "files": "Export files",
+        "lubehint": "Choose the fuel CSV and, if you want, the service, repair and tax ones.",
+        "fromvehicle": "Vehicle in the file",
+        "preview": "{fillups} fillups and {expenses} expenses to import."
+    },
+    "hourshort": "h",
+    "useshours": "Counts engine hours",
+    "useshourshint": "For boats, tractors and other machines: the meter shows hours instead of distance.",
+    "charge": {
+        "label": "Where",
+        "home": "Home",
+        "public": "Public charger"
+    },
     "search": {
         "placeholder": "Search: type, station, notes…",
         "allyears": "All years"

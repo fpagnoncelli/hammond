@@ -74,6 +74,24 @@
     "odometer": "Contachilometri",
     "odometerunknown": "Lascia vuoto se non l'hai segnato: il rifornimento non entra nel calcolo dei consumi.",
     "defaultvehicle": "Veicolo predefinito",
+    "importother": {
+        "title": "LubeLogger e May",
+        "hint": "Rifornimenti, ricariche e spese da un export di LubeLogger o May, in uno dei tuoi veicoli.",
+        "source": "Da",
+        "dateorder": "Date nei file",
+        "files": "File esportati",
+        "lubehint": "Scegli il CSV dei rifornimenti e, se vuoi, quelli di tagliandi, riparazioni e tasse.",
+        "fromvehicle": "Veicolo nel file",
+        "preview": "{fillups} rifornimenti e {expenses} spese da importare."
+    },
+    "hourshort": "h",
+    "useshours": "Conta le ore motore",
+    "useshourshint": "Per barche, trattori e altre macchine: il contatore segna ore invece dei chilometri.",
+    "charge": {
+        "label": "Dove",
+        "home": "Casa",
+        "public": "Colonnina"
+    },
     "search": {
         "placeholder": "Cerca: tipo, distributore, note…",
         "allyears": "Tutti gli anni"

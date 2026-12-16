@@ -74,6 +74,24 @@
     "odometer": "Cuentakilómetros",
     "odometerunknown": "Déjalo vacío si no lo anotaste: este repostaje no contará en el consumo.",
     "defaultvehicle": "Vehículo predeterminado",
+    "importother": {
+        "title": "LubeLogger y May",
+        "hint": "Repostajes, cargas y gastos de una exportación de LubeLogger o May, en uno de tus vehículos.",
+        "source": "Desde",
+        "dateorder": "Fechas en los archivos",
+        "files": "Archivos exportados",
+        "lubehint": "Elige el CSV de repostajes y, si quieres, los de mantenimiento, reparaciones e impuestos.",
+        "fromvehicle": "Vehículo en el archivo",
+        "preview": "{fillups} repostajes y {expenses} gastos para importar."
+    },
+    "hourshort": "h",
+    "useshours": "Cuenta horas de motor",
+    "useshourshint": "Para barcos, tractores y otras máquinas: el contador marca horas en lugar de distancia.",
+    "charge": {
+        "label": "Dónde",
+        "home": "Casa",
+        "public": "Cargador público"
+    },
     "search": {
         "placeholder": "Buscar: tipo, gasolinera, notas…",
         "allyears": "Todos los años"

@@ -74,6 +74,24 @@
     "odometer": "Kilometertæller",
     "odometerunknown": "Lad feltet stå tomt, hvis du ikke noterede det: tankningen tæller så ikke med i forbruget.",
     "defaultvehicle": "Standardkøretøj",
+    "importother": {
+        "title": "LubeLogger og May",
+        "hint": "Tankninger, opladninger og udgifter fra en LubeLogger- eller May-eksport til et af dine køretøjer.",
+        "source": "Fra",
+        "dateorder": "Datoer i filerne",
+        "files": "Eksportfiler",
+        "lubehint": "Vælg tanknings-CSV'en og eventuelt dem for service, reparationer og afgifter.",
+        "fromvehicle": "Køretøj i filen",
+        "preview": "{fillups} tankninger og {expenses} udgifter at importere."
+    },
+    "hourshort": "t",
+    "useshours": "Tæller motortimer",
+    "useshourshint": "Til både, traktorer og andre maskiner: måleren viser timer i stedet for afstand.",
+    "charge": {
+        "label": "Hvor",
+        "home": "Hjemme",
+        "public": "Offentlig lader"
+    },
     "search": {
         "placeholder": "Søg: type, tankstation, noter…",
         "allyears": "Alle år"

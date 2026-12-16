@@ -36,7 +36,7 @@ func createOdoReading(c *gin.Context) {
 	}
 	user := c.MustGet("userModel").(db.User)
 	reading := db.OdoReading{VehicleID: c.Param("id"), UserID: user.ID, Date: request.Date,
-		OdoReading: request.OdoReading, DistanceUnit: user.DistanceUnit, Comments: request.Comments}
+		OdoReading: request.OdoReading, DistanceUnit: db.EntryDistanceUnit(c.Param("id"), user.DistanceUnit), Comments: request.Comments}
 	if err := db.CreateOdoReading(&reading); err != nil {
 		c.JSON(http.StatusInternalServerError, common.NewError("odoReadings", err))
 		return

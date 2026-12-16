@@ -74,6 +74,24 @@
     "odometer": "里程表",
     "odometerunknown": "如果没有记录可留空：此次加油将不计入油耗。",
     "defaultvehicle": "默认车辆",
+    "importother": {
+        "title": "LubeLogger 和 May",
+        "hint": "将 LubeLogger 或 May 导出的加油、充电和费用记录导入到你的一辆车。",
+        "source": "来源",
+        "dateorder": "文件中的日期格式",
+        "files": "导出文件",
+        "lubehint": "选择加油 CSV，也可以加上保养、维修和税费的文件。",
+        "fromvehicle": "文件中的车辆",
+        "preview": "将导入 {fillups} 条加油和 {expenses} 条费用。"
+    },
+    "hourshort": "小时",
+    "useshours": "按发动机小时计",
+    "useshourshint": "适用于船、拖拉机等机械：仪表显示小时而非里程。",
+    "charge": {
+        "label": "地点",
+        "home": "家中",
+        "public": "公共充电桩"
+    },
     "search": {
         "placeholder": "搜索：类型、加油站、备注…",
         "allyears": "所有年份"

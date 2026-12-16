@@ -102,7 +102,7 @@ export default {
         const value = this.formatMileage(averageMileage(entries, this.mileageOption), entries[0])
         if (i > 0 && value === '-') return []
         const range = tankRange(this.vehicle, name, entries)
-        const unit = this.$t('unit.short.' + this.me.distanceUnitDetail.key)
+        const unit = this.vehicle.usesHours ? this.$t('hourshort') : this.$t('unit.short.' + this.me.distanceUnitDetail.key)
         return [
           { label: `${this.$t('avgconsumption')} ${name}`, value },
           ...(range ? [{ label: `${this.$t('range')} ${name}`, value: `~${this.formatNumber(Math.round(range))} ${unit}` }] : []),
@@ -148,8 +148,14 @@ export default {
     formatNumber(value) {
       return value.toLocaleString(undefined, { maximumFractionDigits: 2 })
     },
+    // Engine-hour vehicles: fuel per hour, from the server's "per 100 km" figure.
     formatMileage(value, entry) {
-      return value ? `${this.formatNumber(value)} ${mileageUnit(this.mileageOption, entry.fuelUnitDetail.key)}` : '-'
+      if (!value) return '-'
+      if (this.vehicle.usesHours) {
+        const perHour = this.mileageOption === 'litre_100km' ? value / 100 : 1 / value
+        return `${this.formatNumber(perHour)} ${this.$t('unit.short.' + entry.fuelUnitDetail.key)}/${this.$t('hourshort')}`
+      }
+      return `${this.formatNumber(value)} ${mileageUnit(this.mileageOption, entry.fuelUnitDetail.key)}`
     },
     mileageOf(fillup) {
       const entry = this.mileages.find((x) => x.fillupId === fillup.id)
@@ -421,6 +427,7 @@ export default {
         </o-table-column>
         <o-table-column v-slot="props" field="fuelSubType" :label="$t('fuelsubtype')">
           {{ props.row.fuelSubType }}
+          <span v-if="props.row.chargeLocation" class="tag ml-1">{{ $t('charge.' + props.row.chargeLocation) }}</span>
         </o-table-column>
         <o-table-column v-slot="props" field="fuelQuantity" :label="$t('quantity')" :td-attrs="hiddenMobile" numeric>
           {{ `${props.row.fuelQuantity} ${$t('unit.short.' + props.row.fuelUnitDetail.key)}` }}
@@ -468,7 +475,7 @@ export default {
           <o-icon pack="fas" :icon="props.row.isTankFull ? 'check' : 'times'" variant="info"></o-icon>
         </o-table-column>
         <o-table-column v-slot="props" field="odoReading" :label="$t('odometer')" :td-attrs="hiddenMobile" numeric>
-          {{ props.row.odoReading ? `${props.row.odoReading} ${$t('unit.short.' + me.distanceUnitDetail.key)}` : '' }}
+          {{ props.row.odoReading ? `${props.row.odoReading} ${(vehicle?.usesHours ? $t('hourshort') : $t('unit.short.' + me.distanceUnitDetail.key))}` : '' }}
         </o-table-column>
         <o-table-column v-slot="props" field="fillingStation" :label="$t('gasstation')" :td-attrs="hiddenMobile">
           {{ `${props.row.fillingStation}` }}
@@ -528,7 +535,7 @@ export default {
           {{ formatCurrency(props.row.amount, props.row.currency) }}
         </o-table-column>
         <o-table-column v-slot="props" field="odoReading" :label="$t('odometer')" numeric>
-          {{ props.row.odoReading ? `${props.row.odoReading} ${$t('unit.short.' + me.distanceUnitDetail.key)}` : '' }}
+          {{ props.row.odoReading ? `${props.row.odoReading} ${(vehicle?.usesHours ? $t('hourshort') : $t('unit.short.' + me.distanceUnitDetail.key))}` : '' }}
         </o-table-column>
         <o-table-column v-if="users.length > 1" v-slot="props" field="userId" :label="$t('by')">
           {{ `${props.row.user.name}` }}
@@ -630,9 +637,9 @@ export default {
         <template #empty>{{ $t('noattachments') }}</template>
       </o-table>
     </div>
-    <OdoReadings :vehicle-id="vehicle.id" :me="me" @changed="readings = $event" />
+    <OdoReadings :vehicle-id="vehicle.id" :hours="vehicle.usesHours" :me="me" @changed="readings = $event" />
     <YearlyCosts :fillups="fillups" :expenses="expenses" :me="me" :readings="readings" :vehicle="vehicle" />
-    <MaintenanceHistory :expenses="expenses" :me="me" />
+    <MaintenanceHistory :expenses="expenses" :me="me" :vehicle="vehicle" />
     <div class="box">
       <div class="columns">
         <div class="column" :class="isMobile ? 'has-text-centered' : ''">
@@ -664,7 +671,7 @@ export default {
           </div>
         </div>
       </div>
-      <MileageChart :vehicle="vehicle" :since="startDate" :user="me" :height="300" :mileage-option="mileageOption" />
+      <MileageChart v-if="!vehicle.usesHours" :vehicle="vehicle" :since="startDate" :user="me" :height="300" :mileage-option="mileageOption" />
       <SpendCharts class="mt-5" :vehicle="vehicle" :fillups="fillups" :expenses="expenses" :since="startDate" />
     </div>
   </Layout>

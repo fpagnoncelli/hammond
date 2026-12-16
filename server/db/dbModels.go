@@ -87,6 +87,8 @@ type Vehicle struct {
 	Photo         string       `json:"photo"` // a small one, as a data URL
 	// Litres (or the fuel unit) per tank: "" for the only tank, else the lowercase fuel subtype.
 	TankCapacities map[string]float32 `gorm:"serializer:json" json:"tankCapacities"`
+	// Machines whose meter counts engine hours instead of distance.
+	UsesHours bool `json:"usesHours"`
 	// For the total cost of ownership; 0 when unknown or not sold.
 	PurchasePrice float32 `json:"purchasePrice"`
 	PurchaseOdo   int     `json:"purchaseOdo"`
@@ -148,6 +150,8 @@ type Fillup struct {
 	HasMissedFillup *bool        `json:"hasMissedFillup"`
 	Comments        string       `json:"comments"`
 	FillingStation  string       `json:"fillingStation"`
+	// For charging: "home" or "public"; empty otherwise.
+	ChargeLocation string `json:"chargeLocation"`
 	UserID          string       `json:"userId"`
 	User            User         `json:"user"`
 	Date            time.Time    `json:"date"`

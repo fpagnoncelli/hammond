@@ -287,3 +287,40 @@ func TestOwnershipFields(t *testing.T) {
 	body["salePrice"] = -1
 	a.want(422, anna, "PUT", "/vehicles/"+vehicle, body)
 }
+
+func TestEngineHours(t *testing.T) {
+	a := newTestApp(t)
+	anna := a.user("anna", db.USER)
+	db.DB.Model(anna).Update("distance_unit", db.MILES)
+	body := vehicleBody("tractor")
+	body["usesHours"] = true
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", body))
+	a.want(201, anna, "POST", "/vehicles/"+vehicle+"/fillups", map[string]any{"vehicleId": vehicle, "userId": anna.ID,
+		"fuelUnit": 4, "fuelQuantity": 30, "totalAmount": 9, "odoReading": 120, "isTankFull": true,
+		"chargeLocation": "home", "date": "2026-12-10T00:00:00Z"})
+	var got db.Fillup
+	db.DB.First(&got, "vehicle_id = ?", vehicle)
+	if got.DistanceUnit != db.KILOMETERS || got.ChargeLocation != "home" {
+		t.Errorf("hours must be stored unconverted, with the charge location: %+v", got)
+	}
+}
+
+func TestImportExpensesAndCharges(t *testing.T) {
+	a := newTestApp(t)
+	anna, bob := a.user("anna", db.USER), a.user("bob", db.USER)
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("ev")))
+	a.want(200, anna, "POST", "/vehicles/"+vehicle+"/users/"+bob.ID, map[string]any{"access": "read"})
+	body := map[string]any{"vehicleId": vehicle, "timezone": "Europe/Rome",
+		"data": []map[string]any{{"date": "2025-02-02T00:00:00Z", "odoReading": 520, "fuelQuantity": 20,
+			"totalAmount": 5, "isTankFull": true, "fuelUnit": 4, "chargeLocation": "home"}},
+		"expenses": []map[string]any{{"date": "2025-02-03T00:00:00Z", "amount": 400, "expenseType": "Tyres", "category": "tyres"}}}
+	a.want(403, bob, "POST", "/import/generic", body) // read-only share
+	a.want(200, anna, "POST", "/import/generic", body)
+	var f db.Fillup
+	var e db.Expense
+	db.DB.First(&f, "vehicle_id = ?", vehicle)
+	db.DB.First(&e, "vehicle_id = ?", vehicle)
+	if f.FuelUnit != db.KILOWATT_HOUR || f.ChargeLocation != "home" || e.Category != "tyres" || e.Amount != 400 {
+		t.Errorf("not imported as sent: %+v %+v", f, e)
+	}
+}

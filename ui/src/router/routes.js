@@ -282,6 +282,14 @@ export default [
     props: currentUserProps,
   },
   {
+    path: '/import/other',
+    name: 'import-other',
+    component: lazyLoadView(() => import('@views/import-other.vue')),
+    meta: {
+      authRequired: true,
+    },
+  },
+  {
     path: '/import/generic',
     name: 'import-generic',
     component: lazyLoadView(() => import('@views/import-generic.vue')),

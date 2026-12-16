@@ -74,6 +74,24 @@
     "odometer": "Kilometerzähler",
     "odometerunknown": "Leer lassen, wenn nicht notiert: diese Tankung zählt dann nicht zum Verbrauch.",
     "defaultvehicle": "Standardfahrzeug",
+    "importother": {
+        "title": "LubeLogger und May",
+        "hint": "Tankungen, Ladungen und Ausgaben aus einem LubeLogger- oder May-Export in eines deiner Fahrzeuge.",
+        "source": "Von",
+        "dateorder": "Datumsformat in den Dateien",
+        "files": "Exportdateien",
+        "lubehint": "Wähle die Tank-CSV und optional die für Service, Reparaturen und Steuern.",
+        "fromvehicle": "Fahrzeug in der Datei",
+        "preview": "{fillups} Tankungen und {expenses} Ausgaben zu importieren."
+    },
+    "hourshort": "h",
+    "useshours": "Zählt Betriebsstunden",
+    "useshourshint": "Für Boote, Traktoren und andere Maschinen: der Zähler zeigt Stunden statt Strecke.",
+    "charge": {
+        "label": "Wo",
+        "home": "Zuhause",
+        "public": "Ladesäule"
+    },
     "search": {
         "placeholder": "Suchen: Art, Tankstelle, Notizen…",
         "allyears": "Alle Jahre"

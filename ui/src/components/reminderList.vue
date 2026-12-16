@@ -37,7 +37,7 @@ export default {
       return this.vehicle ? this.reminders : this.reminders.filter(({ status }) => status === 'overdue' || status === 'soon')
     },
     distanceUnit() {
-      return this.$t('unit.short.' + this.me.distanceUnitDetail.key)
+      return this.vehicle?.usesHours ? this.$t('hourshort') : this.$t('unit.short.' + this.me.distanceUnitDetail.key)
     },
     // Only the calendar can tell when to record an expense.
     canBeAuto() {

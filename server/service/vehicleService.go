@@ -27,6 +27,7 @@ func CreateVehicle(model models.CreateVehicleRequest, userId string) (*db.Vehicl
 		SeparateTanks:     model.SeparateTanks,
 		Notes:             model.Notes,
 		IsArchived:        model.IsArchived,
+		UsesHours:         model.UsesHours,
 	}
 	if model.Photo != nil {
 		vehicle.Photo = *model.Photo
@@ -138,6 +139,7 @@ func UpdateVehicle(vehicleID string, model models.UpdateVehicleRequest) error {
 	toUpdate.SeparateTanks = model.SeparateTanks
 	toUpdate.Notes = model.Notes
 	toUpdate.IsArchived = model.IsArchived
+	toUpdate.UsesHours = model.UsesHours
 	if model.Photo != nil {
 		toUpdate.Photo = *model.Photo
 	}
@@ -189,10 +191,11 @@ func CreateFillup(model models.CreateFillupRequest) (*db.Fillup, error) {
 		HasMissedFillup: model.HasMissedFillup,
 		Comments:        model.Comments,
 		FillingStation:  model.FillingStation,
+		ChargeLocation:  model.ChargeLocation,
 		UserID:          model.UserID,
 		Date:            model.Date,
 		Currency:        user.Currency,
-		DistanceUnit:    user.DistanceUnit,
+		DistanceUnit:    db.EntryDistanceUnit(model.VehicleID, user.DistanceUnit),
 		FuelSubType:     model.FuelSubType,
 		Source:          "API",
 	}
@@ -233,7 +236,7 @@ func CreateExpense(model models.CreateExpenseRequest) (*db.Expense, error) {
 		UserID:       model.UserID,
 		Date:         model.Date,
 		Currency:     user.Currency,
-		DistanceUnit: user.DistanceUnit,
+		DistanceUnit: db.EntryDistanceUnit(model.VehicleID, user.DistanceUnit),
 		Source:       "API",
 	}
 
@@ -274,7 +277,7 @@ func UpdateFillup(fillupId string, model models.UpdateFillupRequest) error {
 	}
 	// Listing the columns also saves empty values, e.g. a removed comment.
 	return db.DB.Model(&toUpdate).Select("VehicleID", "FuelUnit", "FuelQuantity", "PerUnitPrice", "TotalAmount", "Discount",
-		"OdoReading", "IsTankFull", "HasMissedFillup", "Comments", "FillingStation", "UserID", "FuelSubType", "Date",
+		"OdoReading", "IsTankFull", "HasMissedFillup", "Comments", "FillingStation", "ChargeLocation", "UserID", "FuelSubType", "Date",
 	).Updates(db.Fillup{
 		VehicleID:       model.VehicleID,
 		FuelUnit:        *model.FuelUnit,
@@ -287,6 +290,7 @@ func UpdateFillup(fillupId string, model models.UpdateFillupRequest) error {
 		HasMissedFillup: model.HasMissedFillup,
 		Comments:        model.Comments,
 		FillingStation:  model.FillingStation,
+		ChargeLocation:  model.ChargeLocation,
 		UserID:          model.UserID,
 		FuelSubType:     model.FuelSubType,
 		Date:            model.Date,

@@ -121,12 +121,20 @@ func GenericImport(content models.ImportData, userId string) []string {
 		return errors
 	}
 
-	var fillups []db.Fillup
-	fillups, errors = GenericParseRefuelings(content.Data, user, vehicle, content.TimeZone)
-
+	fillups, errors := GenericParseRefuelings(content.Data, user, vehicle, content.TimeZone)
+	expenses, expenseErrors := GenericParseExpenses(content.Expenses, user, vehicle, content.TimeZone)
+	errors = append(errors, expenseErrors...)
 	if len(errors) != 0 {
 		return errors
 	}
-
-	return WriteToDB(fillups, nil)
+	if len(fillups) == 0 && len(expenses) == 0 {
+		return []string{"nothing to import"}
+	}
+	if len(fillups) == 0 {
+		fillups = nil
+	}
+	if len(expenses) == 0 {
+		expenses = nil
+	}
+	return WriteToDB(fillups, expenses)
 }

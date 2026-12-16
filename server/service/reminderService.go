@@ -210,7 +210,7 @@ func CompleteReminder(reminder *db.Reminder, model models.CompleteReminderReques
 			Comments:     reminder.Comments,
 			Date:         date,
 			Currency:     user.Currency,
-			DistanceUnit: user.DistanceUnit,
+			DistanceUnit: db.EntryDistanceUnit(reminder.VehicleID, user.DistanceUnit),
 			Source:       "Reminder",
 		}).Error
 	})

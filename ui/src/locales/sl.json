@@ -74,6 +74,24 @@
     "odometer": "Odometer",
     "odometerunknown": "Pusti prazno, če ga nisi zapisal: to točenje se ne upošteva pri porabi.",
     "defaultvehicle": "Privzeto vozilo",
+    "importother": {
+        "title": "LubeLogger in May",
+        "hint": "Točenja, polnjenja in stroški iz izvoza LubeLogger ali May, v eno od tvojih vozil.",
+        "source": "Iz",
+        "dateorder": "Datumi v datotekah",
+        "files": "Izvožene datoteke",
+        "lubehint": "Izberi CSV točenj in po želji tiste za servis, popravila in davke.",
+        "fromvehicle": "Vozilo v datoteki",
+        "preview": "{fillups} točenj in {expenses} stroškov za uvoz."
+    },
+    "hourshort": "h",
+    "useshours": "Šteje obratovalne ure",
+    "useshourshint": "Za čolne, traktorje in druge stroje: števec kaže ure namesto razdalje.",
+    "charge": {
+        "label": "Kje",
+        "home": "Doma",
+        "public": "Javna polnilnica"
+    },
     "search": {
         "placeholder": "Iskanje: vrsta, črpalka, opombe…",
         "allyears": "Vsa leta"
