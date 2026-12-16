@@ -5,6 +5,7 @@ import Layout from '@layouts/main.vue'
 import CurrencyAutocomplete from '@components/currencyAutocomplete.vue'
 import NotificationSettings from '@components/notificationSettings.vue'
 import ApiKeys from '@components/apiKeys.vue'
+import TwoStepLogin from '@components/twoStepLogin.vue'
 import { availableLanguages } from '@src/i18n'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
@@ -12,7 +13,7 @@ import { toastError, toastSuccess } from '@utils/notify'
 import { setTheme, theme, themes } from '@utils/theme'
 
 export default {
-  components: { Layout, CurrencyAutocomplete, NotificationSettings, ApiKeys },
+  components: { Layout, CurrencyAutocomplete, NotificationSettings, ApiKeys, TwoStepLogin },
   props: {
     user: {
       type: Object,
@@ -178,6 +179,7 @@ export default {
         </form>
         <NotificationSettings :me="me" />
         <ApiKeys />
+        <TwoStepLogin :me="me" />
       </div>
     </div>
     <hr />

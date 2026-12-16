@@ -27,6 +27,12 @@ type UserNameModel struct {
 type LoginRequest struct {
 	Email    string `form:"email" json:"email" binding:"required,email"`
 	Password string `form:"password" json:"password" binding:"required,max=255"`
+	// The code of the authenticator app, or a recovery code, when two-step login is on.
+	Code string `form:"code" json:"code" binding:"max=20"`
+}
+
+type TotpCodeRequest struct {
+	Code string `json:"code" binding:"required,max=20"`
 }
 
 type RegisterRequest struct {

@@ -9,6 +9,7 @@ import ShareVehicle from '@components/shareVehicle.vue'
 import YearlyCosts from '@components/yearlyCosts.vue'
 import OdoReadings from '@components/odoReadings.vue'
 import MaintenanceHistory from '@components/maintenanceHistory.vue'
+import ChangeLog from '@components/changeLog.vue'
 import MileageChart from '@components/mileageChart.vue'
 import SpendCharts from '@components/spendCharts.vue'
 import { useAuthStore } from '@state/auth'
@@ -27,7 +28,7 @@ const hiddenMobile = { class: 'is-hidden-mobile' }
 const hiddenDesktop = { class: 'is-hidden-desktop' }
 
 export default {
-  components: { CropButton, Layout, MaintenanceHistory, MileageChart, OdoReadings, ReminderList, SpendCharts, YearlyCosts },
+  components: { ChangeLog, CropButton, Layout, MaintenanceHistory, MileageChart, OdoReadings, ReminderList, SpendCharts, YearlyCosts },
   props: {
     vehicle: {
       type: Object,
@@ -640,6 +641,7 @@ export default {
     <OdoReadings :vehicle-id="vehicle.id" :hours="vehicle.usesHours" :me="me" @changed="readings = $event" />
     <YearlyCosts :fillups="fillups" :expenses="expenses" :me="me" :readings="readings" :vehicle="vehicle" />
     <MaintenanceHistory :expenses="expenses" :me="me" :vehicle="vehicle" />
+    <ChangeLog :vehicle-id="vehicle.id" />
     <div class="box">
       <div class="columns">
         <div class="column" :class="isMobile ? 'has-text-centered' : ''">

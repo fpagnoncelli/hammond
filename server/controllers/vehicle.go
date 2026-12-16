@@ -20,6 +20,7 @@ func RegisterVehicleController(router *gin.RouterGroup) {
 	router.DELETE("/vehicles/:id", requireVehicleAccess, requireVehicleOwner, deleteVehicle)
 	router.GET("/vehicles/:id/stats", requireVehicleAccess, getVehicleStats)
 	router.GET("/vehicles/:id/users", requireVehicleAccess, getVehicleUsers)
+	router.GET("/vehicles/:id/changes", requireVehicleAccess, getVehicleChanges)
 	router.POST("/vehicles/:id/users/:subId", requireVehicleAccess, requireVehicleOwner, shareVehicle)
 	router.DELETE("/vehicles/:id/users/:subId", requireVehicleAccess, unshareVehicle)
 	router.POST("/vehicles/:id/users/:subId/transfer", requireVehicleAccess, requireVehicleOwner, transferVehicle)
@@ -545,4 +546,14 @@ func getMystats(c *gin.Context) {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 	}
 
+}
+
+// getVehicleChanges returns the latest 200 changes, newest first.
+func getVehicleChanges(c *gin.Context) {
+	var changes []db.ChangeLog
+	if err := db.DB.Where("vehicle_id = ?", c.Param("id")).Order("created_at desc").Limit(200).Find(&changes).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, common.NewError("changes", err))
+		return
+	}
+	c.JSON(http.StatusOK, changes)
 }

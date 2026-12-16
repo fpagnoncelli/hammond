@@ -54,7 +54,7 @@ describe('auth store', () => {
     })
     const auth = useAuthStore()
     await expect(auth.logIn({ username: 'a@b.c', password: 'pw' })).resolves.toEqual(user)
-    expect(axios.post).toHaveBeenCalledWith('/api/login', { email: 'a@b.c', password: 'pw' })
+    expect(axios.post).toHaveBeenCalledWith('/api/login', { email: 'a@b.c', password: 'pw', code: '' })
     expect(axios.get).toHaveBeenCalledWith('/api/masters')
   })
 

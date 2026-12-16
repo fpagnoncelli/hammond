@@ -32,6 +32,11 @@ type User struct {
 	NotifyEmail    bool   `json:"-"`
 	NtfyTopic      string `json:"-"`
 	NotifyLanguage string `json:"-"` // for users who follow the browser
+	// Two-step login with an authenticator app.
+	TotpEnabled  bool   `json:"totpEnabled"`
+	TotpSecret   string `json:"-"`
+	TotpRecovery string `json:"-"` // hashes of the unused recovery codes
+	TotpLastStep int64  `json:"-"` // a code is accepted only once
 }
 
 func (b *User) MarshalJSON() ([]byte, error) {
@@ -117,6 +122,16 @@ func (v *Vehicle) FuelTypeDetail() EnumDetail {
 
 func (v *Vehicle) FuelUnitDetail() EnumDetail {
 	return FuelUnitDetails[v.FuelUnit]
+}
+
+// ChangeLog records who changed what on a vehicle. Kept until the vehicle is deleted.
+type ChangeLog struct {
+	Base
+	VehicleID string `gorm:"index" json:"vehicleId"`
+	UserID    string `json:"userId"`
+	UserName  string `json:"userName"`
+	Action    string `json:"action"` // create, update, delete
+	Entity    string `json:"entity"` // vehicle, fillups, expenses, reminders, ...
 }
 
 type UserVehicle struct {

@@ -74,6 +74,40 @@
     "odometer": "Cuentakilómetros",
     "odometerunknown": "Déjalo vacío si no lo anotaste: este repostaje no contará en el consumo.",
     "defaultvehicle": "Vehículo predeterminado",
+    "changes": {
+        "title": "Registro de cambios",
+        "none": "Aún no hay cambios.",
+        "more": "Ver todo",
+        "create": "{user} añadió: {what}",
+        "update": "{user} cambió: {what}",
+        "delete": "{user} eliminó: {what}",
+        "entity": {
+            "vehicle": "el vehículo",
+            "fillups": "un repostaje",
+            "expenses": "un gasto",
+            "reminders": "un recordatorio",
+            "odoReadings": "una lectura del cuentakilómetros",
+            "users": "el uso compartido",
+            "attachments": "un adjunto",
+            "import": "una importación"
+        }
+    },
+    "totp": {
+        "title": "Inicio de sesión en dos pasos",
+        "intro": "Pedir un código de una app de autenticación en cada inicio de sesión con contraseña.",
+        "on": "El inicio de sesión en dos pasos está activo.",
+        "start": "Activar",
+        "scan": "Escanea el QR con una app de autenticación y escribe el código que muestra.",
+        "manual": "O escribe esta clave:",
+        "code": "Código",
+        "codehint": "Escribe el código de 6 cifras de la app, o un código de recuperación.",
+        "enable": "Confirmar y activar",
+        "disable": "Desactivar",
+        "recoveryhint": "Guarda estos códigos de recuperación en un lugar seguro: cada uno sustituye un código una vez, si pierdes el teléfono.",
+        "enabled": "Inicio en dos pasos activado",
+        "disabled": "Inicio en dos pasos desactivado",
+        "reset": "Quitar el inicio en dos pasos"
+    },
     "importother": {
         "title": "LubeLogger y May",
         "hint": "Repostajes, cargas y gastos de una exportación de LubeLogger o May, en uno de tus vehículos.",

@@ -74,6 +74,40 @@
     "odometer": "Kilóméter óra",
     "odometerunknown": "Hagyd üresen, ha nem jegyezted fel: ez a tankolás nem számít bele a fogyasztásba.",
     "defaultvehicle": "Alapértelmezett jármű",
+    "changes": {
+        "title": "Változásnapló",
+        "none": "Még nincs változás.",
+        "more": "Összes",
+        "create": "{user} hozzáadta: {what}",
+        "update": "{user} módosította: {what}",
+        "delete": "{user} törölte: {what}",
+        "entity": {
+            "vehicle": "a járművet",
+            "fillups": "egy tankolást",
+            "expenses": "egy kiadást",
+            "reminders": "egy emlékeztetőt",
+            "odoReadings": "egy óraállást",
+            "users": "a megosztást",
+            "attachments": "egy mellékletet",
+            "import": "egy importot"
+        }
+    },
+    "totp": {
+        "title": "Kétlépcsős bejelentkezés",
+        "intro": "Jelszavas bejelentkezéskor egy hitelesítő alkalmazás kódját is kéri.",
+        "on": "A kétlépcsős bejelentkezés be van kapcsolva.",
+        "start": "Bekapcsolás",
+        "scan": "Olvasd be a QR-kódot egy hitelesítő alkalmazással, majd írd be a kódot.",
+        "manual": "Vagy írd be ezt a kulcsot:",
+        "code": "Kód",
+        "codehint": "Írd be az alkalmazás 6 jegyű kódját vagy egy helyreállító kódot.",
+        "enable": "Megerősítés és bekapcsolás",
+        "disable": "Kikapcsolás",
+        "recoveryhint": "Tárold biztonságos helyen ezeket a helyreállító kódokat: mindegyik egyszer helyettesít egy kódot, ha elveszted a telefont.",
+        "enabled": "Kétlépcsős bejelentkezés bekapcsolva",
+        "disabled": "Kétlépcsős bejelentkezés kikapcsolva",
+        "reset": "Kétlépcsős bejelentkezés eltávolítása"
+    },
     "importother": {
         "title": "LubeLogger és May",
         "hint": "Tankolások, töltések és kiadások LubeLogger vagy May exportból, az egyik járművedbe.",

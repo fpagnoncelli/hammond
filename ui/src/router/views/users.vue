@@ -56,8 +56,8 @@ export default {
         role: 1,
       }
     },
-    editUser({ id, name, email, role, managedBy, managedRole }) {
-      this.registerModel = { id, name, email, role, managedBy, managedRole, password: '' }
+    editUser({ id, name, email, role, managedBy, managedRole, totpEnabled }) {
+      this.registerModel = { id, name, email, role, managedBy, managedRole, totpEnabled, password: '' }
       this.showUserForm = true
     },
     deleteUser(user) {
@@ -71,6 +71,23 @@ export default {
             .delete(`/api/users/${user.id}`)
             .then(() => {
               toastSuccess(this.$t('userdeleted'))
+              this.getUsers()
+            })
+            .catch((ex) => toastError(ex)),
+      })
+    },
+    resetTotp({ id }) {
+      confirmDialog({
+        title: this.$t('totp.reset'),
+        message: this.$t('totp.reset') + '?',
+        confirmText: this.$t('confirm'),
+        cancelText: this.$t('cancel'),
+        onConfirm: () =>
+          axios
+            .post(`/api/users/${id}/totp/reset`)
+            .then(() => {
+              toastSuccess(this.$t('totp.disabled'))
+              this.resetUserForm()
               this.getUsers()
             })
             .catch((ex) => toastError(ex)),
@@ -224,6 +241,7 @@ export default {
               $t('save')
             }}</o-button>
             <o-button variant="danger" class="is-light" @click="resetUserForm">{{ $t('cancel') }}</o-button>
+            <o-button v-if="registerModel.totpEnabled" @click="resetTotp(registerModel)">{{ $t('totp.reset') }}</o-button>
             <o-button v-if="registerModel.managedBy" @click="unlinkUser(registerModel)">{{
               $t('unlink', { provider: registerModel.managedBy })
             }}</o-button>

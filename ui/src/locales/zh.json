@@ -74,6 +74,40 @@
     "odometer": "里程表",
     "odometerunknown": "如果没有记录可留空：此次加油将不计入油耗。",
     "defaultvehicle": "默认车辆",
+    "changes": {
+        "title": "修改记录",
+        "none": "暂无修改。",
+        "more": "显示全部",
+        "create": "{user} 添加了：{what}",
+        "update": "{user} 修改了：{what}",
+        "delete": "{user} 删除了：{what}",
+        "entity": {
+            "vehicle": "车辆",
+            "fillups": "一条加油记录",
+            "expenses": "一笔费用",
+            "reminders": "一个提醒",
+            "odoReadings": "一次里程读数",
+            "users": "共享设置",
+            "attachments": "一个附件",
+            "import": "一次导入"
+        }
+    },
+    "totp": {
+        "title": "两步登录",
+        "intro": "每次用密码登录时，还需要验证器应用中的验证码。",
+        "on": "两步登录已开启。",
+        "start": "开启",
+        "scan": "用验证器应用扫描二维码，然后输入它显示的验证码。",
+        "manual": "或输入此密钥：",
+        "code": "验证码",
+        "codehint": "输入应用中的 6 位验证码，或一个恢复码。",
+        "enable": "确认并开启",
+        "disable": "关闭",
+        "recoveryhint": "请把这些恢复码保存在安全的地方：如果丢失手机，每个恢复码可代替一次验证码。",
+        "enabled": "两步登录已开启",
+        "disabled": "两步登录已关闭",
+        "reset": "取消两步登录"
+    },
     "importother": {
         "title": "LubeLogger 和 May",
         "hint": "将 LubeLogger 或 May 导出的加油、充电和费用记录导入到你的一辆车。",

@@ -74,6 +74,40 @@
     "odometer": "Kilometerzähler",
     "odometerunknown": "Leer lassen, wenn nicht notiert: diese Tankung zählt dann nicht zum Verbrauch.",
     "defaultvehicle": "Standardfahrzeug",
+    "changes": {
+        "title": "Änderungsverlauf",
+        "none": "Noch keine Änderungen.",
+        "more": "Alle anzeigen",
+        "create": "{user} hat hinzugefügt: {what}",
+        "update": "{user} hat geändert: {what}",
+        "delete": "{user} hat gelöscht: {what}",
+        "entity": {
+            "vehicle": "das Fahrzeug",
+            "fillups": "eine Tankung",
+            "expenses": "eine Ausgabe",
+            "reminders": "eine Erinnerung",
+            "odoReadings": "einen Kilometerstand",
+            "users": "die Freigabe",
+            "attachments": "einen Anhang",
+            "import": "einen Import"
+        }
+    },
+    "totp": {
+        "title": "Zwei-Schritt-Anmeldung",
+        "intro": "Bei jeder Anmeldung mit Passwort zusätzlich einen Code aus einer Authenticator-App verlangen.",
+        "on": "Die Zwei-Schritt-Anmeldung ist aktiv.",
+        "start": "Aktivieren",
+        "scan": "Scanne den QR-Code mit einer Authenticator-App und gib den angezeigten Code ein.",
+        "manual": "Oder tippe diesen Schlüssel ein:",
+        "code": "Code",
+        "codehint": "Gib den 6-stelligen Code der App oder einen Wiederherstellungscode ein.",
+        "enable": "Bestätigen und aktivieren",
+        "disable": "Deaktivieren",
+        "recoveryhint": "Bewahre diese Wiederherstellungscodes sicher auf: jeder ersetzt einmal einen Code, falls du das Handy verlierst.",
+        "enabled": "Zwei-Schritt-Anmeldung aktiviert",
+        "disabled": "Zwei-Schritt-Anmeldung deaktiviert",
+        "reset": "Zwei-Schritt-Anmeldung entfernen"
+    },
     "importother": {
         "title": "LubeLogger und May",
         "hint": "Tankungen, Ladungen und Ausgaben aus einem LubeLogger- oder May-Export in eines deiner Fahrzeuge.",

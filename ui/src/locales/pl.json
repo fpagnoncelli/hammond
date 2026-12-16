@@ -74,6 +74,40 @@
     "odometer": "Licznik kilometrów",
     "odometerunknown": "Zostaw puste, jeśli nie zapisałeś: to tankowanie nie wejdzie do zużycia.",
     "defaultvehicle": "Domyślny pojazd",
+    "changes": {
+        "title": "Historia zmian",
+        "none": "Brak zmian.",
+        "more": "Pokaż wszystko",
+        "create": "{user} dodał(a): {what}",
+        "update": "{user} zmienił(a): {what}",
+        "delete": "{user} usunął(ęła): {what}",
+        "entity": {
+            "vehicle": "pojazd",
+            "fillups": "tankowanie",
+            "expenses": "wydatek",
+            "reminders": "przypomnienie",
+            "odoReadings": "odczyt licznika",
+            "users": "udostępnianie",
+            "attachments": "załącznik",
+            "import": "import"
+        }
+    },
+    "totp": {
+        "title": "Logowanie dwuetapowe",
+        "intro": "Przy każdym logowaniu hasłem wymagaj kodu z aplikacji uwierzytelniającej.",
+        "on": "Logowanie dwuetapowe jest włączone.",
+        "start": "Włącz",
+        "scan": "Zeskanuj kod QR aplikacją uwierzytelniającą i wpisz pokazany kod.",
+        "manual": "Lub wpisz ten klucz:",
+        "code": "Kod",
+        "codehint": "Wpisz 6-cyfrowy kod z aplikacji lub kod odzyskiwania.",
+        "enable": "Potwierdź i włącz",
+        "disable": "Wyłącz",
+        "recoveryhint": "Zachowaj te kody odzyskiwania w bezpiecznym miejscu: każdy zastępuje kod jeden raz, jeśli zgubisz telefon.",
+        "enabled": "Logowanie dwuetapowe włączone",
+        "disabled": "Logowanie dwuetapowe wyłączone",
+        "reset": "Usuń logowanie dwuetapowe"
+    },
     "importother": {
         "title": "LubeLogger i May",
         "hint": "Tankowania, ładowania i wydatki z eksportu LubeLogger lub May, do jednego z twoich pojazdów.",

@@ -324,3 +324,23 @@ func TestImportExpensesAndCharges(t *testing.T) {
 		t.Errorf("not imported as sent: %+v %+v", f, e)
 	}
 }
+
+func TestChangeLog(t *testing.T) {
+	a := newTestApp(t)
+	anna, bob := a.user("anna", db.USER), a.user("bob", db.USER)
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("panda")))
+	v := "/vehicles/" + vehicle
+	a.want(200, anna, "POST", v+"/users/"+bob.ID, nil)
+	a.want(201, bob, "POST", v+"/expenses", map[string]any{"vehicleId": vehicle, "userId": bob.ID, "amount": 10,
+		"expenseType": "Wash", "date": "2026-12-10T00:00:00Z"})
+	a.want(422, bob, "POST", v+"/expenses", map[string]any{}) // failed: not logged
+	var changes []db.ChangeLog
+	_ = json.Unmarshal(a.want(200, anna, "GET", v+"/changes", nil).Body.Bytes(), &changes)
+	if len(changes) != 2 || changes[0].UserName != "bob" || changes[0].Entity != "expenses" || changes[0].Action != "create" {
+		t.Fatalf("got %+v", changes)
+	}
+	a.want(200, anna, "DELETE", v, nil)
+	if count(t, &db.ChangeLog{}) != 0 {
+		t.Error("log not deleted with the vehicle")
+	}
+}

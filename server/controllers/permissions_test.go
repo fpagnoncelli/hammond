@@ -43,7 +43,7 @@ func newTestApp(t *testing.T) *testApp {
 	router := r.Group("/api")
 	RegisterAnonController(router)
 	RegisterCalendarController(router)
-	router.Use(AuthMiddleware(true))
+	router.Use(AuthMiddleware(true), RecordChanges)
 	RegisterUserController(router)
 	RegisterMastersController(router)
 	RegisterAuthController(router)

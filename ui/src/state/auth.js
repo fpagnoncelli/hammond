@@ -32,9 +32,10 @@ export const useAuthStore = defineStore('auth', {
       setDefaultAuthHeaders(newValue)
       if (changed && newValue) syncPush()
     },
-    logIn({ username, password } = {}) {
+    // With two-step login on, a missing code fails with status 401 and totpRequired.
+    logIn({ username, password, code = '' } = {}) {
       if (this.loggedIn) return this.validate()
-      return axios.post('/api/login', { email: username, password }).then((response) => {
+      return axios.post('/api/login', { email: username, password, code }).then((response) => {
         const user = response.data
         this.setCurrentUser(user)
         useVehiclesStore().fetchMasters()

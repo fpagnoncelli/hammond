@@ -74,6 +74,40 @@
     "odometer": "Contachilometri",
     "odometerunknown": "Lascia vuoto se non l'hai segnato: il rifornimento non entra nel calcolo dei consumi.",
     "defaultvehicle": "Veicolo predefinito",
+    "changes": {
+        "title": "Registro delle modifiche",
+        "none": "Ancora nessuna modifica.",
+        "more": "Mostra tutto",
+        "create": "{user} ha aggiunto: {what}",
+        "update": "{user} ha modificato: {what}",
+        "delete": "{user} ha eliminato: {what}",
+        "entity": {
+            "vehicle": "il veicolo",
+            "fillups": "un rifornimento",
+            "expenses": "una spesa",
+            "reminders": "una scadenza",
+            "odoReadings": "una lettura del contachilometri",
+            "users": "la condivisione",
+            "attachments": "un allegato",
+            "import": "un'importazione"
+        }
+    },
+    "totp": {
+        "title": "Verifica in due passaggi",
+        "intro": "A ogni accesso con la password chiede anche un codice dall'app di autenticazione.",
+        "on": "La verifica in due passaggi è attiva.",
+        "start": "Attiva",
+        "scan": "Inquadra il QR con un'app di autenticazione, poi inserisci il codice che mostra.",
+        "manual": "Oppure scrivi questa chiave:",
+        "code": "Codice",
+        "codehint": "Inserisci il codice a 6 cifre dell'app, o un codice di recupero.",
+        "enable": "Conferma e attiva",
+        "disable": "Disattiva",
+        "recoveryhint": "Salva questi codici di recupero in un posto sicuro: ognuno sostituisce un codice una volta, se perdi il telefono.",
+        "enabled": "Verifica in due passaggi attivata",
+        "disabled": "Verifica in due passaggi disattivata",
+        "reset": "Togli la verifica in due passaggi"
+    },
     "importother": {
         "title": "LubeLogger e May",
         "hint": "Rifornimenti, ricariche e spese da un export di LubeLogger o May, in uno dei tuoi veicoli.",

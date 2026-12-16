@@ -13,6 +13,8 @@ export default {
     return {
       username: '',
       password: '',
+      code: '',
+      needsCode: false,
       authError: null,
       tryingToLogIn: false,
       errorMessage: '',
@@ -60,6 +62,7 @@ export default {
         .logIn({
           username: this.username,
           password: this.password,
+          code: this.code,
         })
         .then(() => {
           this.tryingToLogIn = false
@@ -71,8 +74,12 @@ export default {
             })
         })
         .catch((error) => {
-          this.errorMessage = errorText(error)
           this.tryingToLogIn = false
+          if (error.response?.status === 401 && error.response.data?.totpRequired) {
+            this.needsCode = true
+            return
+          }
+          this.errorMessage = errorText(error)
           this.authError = error
         })
     },
@@ -92,6 +99,9 @@ export default {
         </o-field>
         <o-field :label="$t('password')">
           <o-input v-model="password" name="password" type="password" :placeholder="placeholders.password" />
+        </o-field>
+        <o-field v-if="needsCode" :label="$t('totp.code')" :message="$t('totp.codehint')">
+          <o-input v-model="code" name="code" autocomplete="one-time-code" inputmode="numeric" autofocus />
         </o-field>
         <o-button type="submit" :disabled="tryingToLogIn" variant="primary">
           <BaseIcon v-if="tryingToLogIn" name="sync" spin />

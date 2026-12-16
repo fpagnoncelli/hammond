@@ -74,6 +74,40 @@
     "odometer": "Odometer",
     "odometerunknown": "Leave empty if you didn't note it: this fillup is then left out of the consumption.",
     "defaultvehicle": "Default vehicle",
+    "changes": {
+        "title": "Change log",
+        "none": "No changes yet.",
+        "more": "Show all",
+        "create": "{user} added: {what}",
+        "update": "{user} changed: {what}",
+        "delete": "{user} deleted: {what}",
+        "entity": {
+            "vehicle": "the vehicle",
+            "fillups": "a fillup",
+            "expenses": "an expense",
+            "reminders": "a reminder",
+            "odoReadings": "an odometer reading",
+            "users": "sharing",
+            "attachments": "an attachment",
+            "import": "an import"
+        }
+    },
+    "totp": {
+        "title": "Two-step login",
+        "intro": "Ask for a code from an authenticator app at every login with the password.",
+        "on": "Two-step login is on.",
+        "start": "Turn on",
+        "scan": "Scan the QR code with an authenticator app, then enter the code it shows.",
+        "manual": "Or type this key:",
+        "code": "Code",
+        "codehint": "Enter the 6-digit code from your app, or a recovery code.",
+        "enable": "Confirm and turn on",
+        "disable": "Turn off",
+        "recoveryhint": "Save these recovery codes somewhere safe: each one replaces a code once, if you lose the phone.",
+        "enabled": "Two-step login is on",
+        "disabled": "Two-step login is off",
+        "reset": "Turn off two-step login"
+    },
     "importother": {
         "title": "LubeLogger and May",
         "hint": "Fillups, charges and expenses from a LubeLogger or May export, into one of your vehicles.",

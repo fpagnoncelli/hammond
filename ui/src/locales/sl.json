@@ -74,6 +74,40 @@
     "odometer": "Odometer",
     "odometerunknown": "Pusti prazno, če ga nisi zapisal: to točenje se ne upošteva pri porabi.",
     "defaultvehicle": "Privzeto vozilo",
+    "changes": {
+        "title": "Dnevnik sprememb",
+        "none": "Še ni sprememb.",
+        "more": "Pokaži vse",
+        "create": "{user} je dodal: {what}",
+        "update": "{user} je spremenil: {what}",
+        "delete": "{user} je izbrisal: {what}",
+        "entity": {
+            "vehicle": "vozilo",
+            "fillups": "točenje",
+            "expenses": "strošek",
+            "reminders": "opomnik",
+            "odoReadings": "odčitek števca",
+            "users": "deljenje",
+            "attachments": "prilogo",
+            "import": "uvoz"
+        }
+    },
+    "totp": {
+        "title": "Prijava v dveh korakih",
+        "intro": "Ob vsaki prijavi z geslom zahtevaj še kodo iz aplikacije za preverjanje.",
+        "on": "Prijava v dveh korakih je vklopljena.",
+        "start": "Vklopi",
+        "scan": "Skeniraj QR kodo z aplikacijo za preverjanje in vpiši prikazano kodo.",
+        "manual": "Ali vpiši ta ključ:",
+        "code": "Koda",
+        "codehint": "Vpiši 6-mestno kodo iz aplikacije ali obnovitveno kodo.",
+        "enable": "Potrdi in vklopi",
+        "disable": "Izklopi",
+        "recoveryhint": "Shrani te obnovitvene kode na varno: vsaka enkrat nadomesti kodo, če izgubiš telefon.",
+        "enabled": "Prijava v dveh korakih vklopljena",
+        "disabled": "Prijava v dveh korakih izklopljena",
+        "reset": "Odstrani prijavo v dveh korakih"
+    },
     "importother": {
         "title": "LubeLogger in May",
         "hint": "Točenja, polnjenja in stroški iz izvoza LubeLogger ali May, v eno od tvojih vozil.",

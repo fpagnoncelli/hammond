@@ -74,6 +74,40 @@
     "odometer": "Kilometertæller",
     "odometerunknown": "Lad feltet stå tomt, hvis du ikke noterede det: tankningen tæller så ikke med i forbruget.",
     "defaultvehicle": "Standardkøretøj",
+    "changes": {
+        "title": "Ændringslog",
+        "none": "Ingen ændringer endnu.",
+        "more": "Vis alle",
+        "create": "{user} tilføjede: {what}",
+        "update": "{user} ændrede: {what}",
+        "delete": "{user} slettede: {what}",
+        "entity": {
+            "vehicle": "køretøjet",
+            "fillups": "en tankning",
+            "expenses": "en udgift",
+            "reminders": "en påmindelse",
+            "odoReadings": "en kilometeraflæsning",
+            "users": "delingen",
+            "attachments": "en vedhæftning",
+            "import": "en import"
+        }
+    },
+    "totp": {
+        "title": "Totrinslogin",
+        "intro": "Kræv en kode fra en godkendelsesapp ved hvert login med adgangskode.",
+        "on": "Totrinslogin er slået til.",
+        "start": "Slå til",
+        "scan": "Scan QR-koden med en godkendelsesapp, og indtast den viste kode.",
+        "manual": "Eller indtast denne nøgle:",
+        "code": "Kode",
+        "codehint": "Indtast den 6-cifrede kode fra appen eller en gendannelseskode.",
+        "enable": "Bekræft og slå til",
+        "disable": "Slå fra",
+        "recoveryhint": "Gem disse gendannelseskoder et sikkert sted: hver erstatter en kode én gang, hvis du mister telefonen.",
+        "enabled": "Totrinslogin slået til",
+        "disabled": "Totrinslogin slået fra",
+        "reset": "Fjern totrinslogin"
+    },
     "importother": {
         "title": "LubeLogger og May",
         "hint": "Tankninger, opladninger og udgifter fra en LubeLogger- eller May-eksport til et af dine køretøjer.",
