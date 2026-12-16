@@ -74,6 +74,26 @@
     "odometer": "Contachilometri",
     "odometerunknown": "Lascia vuoto se non l'hai segnato: il rifornimento non entra nel calcolo dei consumi.",
     "defaultvehicle": "Veicolo predefinito",
+    "search": {
+        "placeholder": "Cerca: tipo, distributore, note…",
+        "allyears": "Tutti gli anni"
+    },
+    "sheet": {
+        "title": "Scheda del veicolo",
+        "print": "Stampa o salva in PDF",
+        "period": "Periodo"
+    },
+    "ownership": {
+        "title": "Costo totale di possesso",
+        "purchase": "Prezzo di acquisto",
+        "depreciation": "Svalutazione",
+        "running": "Costi di utilizzo",
+        "total": "Totale",
+        "purchaseprice": "Prezzo di acquisto",
+        "purchaseodo": "Chilometri all'acquisto",
+        "saleprice": "Prezzo di vendita",
+        "hint": "Facoltativi: per il costo totale di possesso. Aggiungi il prezzo di vendita quando vendi."
+    },
     "whatsnew": {
         "title": "Novità di Hammond {version}",
         "ok": "Ho capito",

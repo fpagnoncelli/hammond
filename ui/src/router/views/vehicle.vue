@@ -18,6 +18,7 @@ import { useVehiclesStore } from '@state/vehicles'
 import { formatCurrency } from '@utils/currency'
 import { downloadCsv, entriesToCsv } from '@utils/csv-export'
 import { dateRangeStart } from '@utils/date-range'
+import { entryYears, searchEntries } from '@utils/search'
 import { formatDate } from '@utils/format-date'
 import { averageMileage, byTank, mileageUnit, mileageUnits, tankRange } from '@utils/mileage'
 import { confirmDialog, openModal, toastError, toastSuccess } from '@utils/notify'
@@ -45,6 +46,8 @@ export default {
       stats: null,
       users: [],
       dateRangeOption: 'past_30_days',
+      fillupSearch: { query: '', year: '' },
+      expenseSearch: { query: '', year: '' },
       mileageUnits,
       mileageOption: window.localStorage.getItem('mileageOption') || 'litre_100km',
       mileages: [],
@@ -62,6 +65,21 @@ export default {
     ...mapState(useUsersStore, ['me']),
     ...mapState(useAuthStore, ['currentUser']),
     ...mapState(useUtilsStore, ['isMobile']),
+    shownFillups() {
+      const { query, year } = this.fillupSearch
+      return searchEntries(this.fillups, query, (f) => [f.fuelSubType, f.fillingStation, f.comments, f.user?.name], year)
+    },
+    shownExpenses() {
+      const { query, year } = this.expenseSearch
+      const texts = (e) => [e.expenseType, e.comments, e.user?.name, e.category && this.$t('categories.' + e.category)]
+      return searchEntries(this.expenses, query, texts, year)
+    },
+    fillupYears() {
+      return entryYears(this.fillups)
+    },
+    expenseYears() {
+      return entryYears(this.expenses)
+    },
     dateRangeOptions() {
       return [
         { label: this.$t('thisweek'), value: 'this_week' },
@@ -381,9 +399,16 @@ export default {
     <ReminderList :vehicle="vehicle" @done="refreshExpenses" />
     <div class="box">
       <h1 class="title is-4">{{ $t('pastfillups') }}</h1>
+      <o-field v-if="fillups.length > 5" grouped>
+        <o-input v-model="fillupSearch.query" :placeholder="$t('search.placeholder')" type="search" expanded />
+        <o-select v-model="fillupSearch.year">
+          <option value="">{{ $t('search.allyears') }}</option>
+          <option v-for="y in fillupYears" :key="y" :value="y">{{ y }}</option>
+        </o-select>
+      </o-field>
 
       <o-table
-        :data="fillups"
+        :data="shownFillups"
         hoverable
         mobile-cards
         :detailed="isMobile"
@@ -483,8 +508,15 @@ export default {
     <br />
     <div class="box">
       <h1 class="title is-4">{{ $t('expenses') }}</h1>
+      <o-field v-if="expenses.length > 5" grouped>
+        <o-input v-model="expenseSearch.query" :placeholder="$t('search.placeholder')" type="search" expanded />
+        <o-select v-model="expenseSearch.year">
+          <option value="">{{ $t('search.allyears') }}</option>
+          <option v-for="y in expenseYears" :key="y" :value="y">{{ y }}</option>
+        </o-select>
+      </o-field>
 
-      <o-table :data="expenses" hoverable mobile-cards paginated :per-page="10">
+      <o-table :data="shownExpenses" hoverable mobile-cards paginated :per-page="10">
         <o-table-column v-slot="props" field="date" :label="$t('date')">
           {{ formatDate(props.row.date) }}
         </o-table-column>
@@ -599,7 +631,7 @@ export default {
       </o-table>
     </div>
     <OdoReadings :vehicle-id="vehicle.id" :me="me" @changed="readings = $event" />
-    <YearlyCosts :fillups="fillups" :expenses="expenses" :me="me" :readings="readings" />
+    <YearlyCosts :fillups="fillups" :expenses="expenses" :me="me" :readings="readings" :vehicle="vehicle" />
     <MaintenanceHistory :expenses="expenses" :me="me" />
     <div class="box">
       <div class="columns">
@@ -610,6 +642,12 @@ export default {
           <div class="columns is-pulled-right is-medium">
             <div class="column">
               <o-button :title="$t('exportcsvhint')" @click="exportCsv">CSV</o-button>
+              <o-button
+                class="ml-2"
+                tag="router-link"
+                :to="{ path: `/vehicles/${vehicle.id}/sheet`, query: { since: dateRangeOption } }"
+                >{{ $t('sheet.title') }}</o-button
+              >
             </div>
             <div class="column">
               <o-select v-model="mileageOption">

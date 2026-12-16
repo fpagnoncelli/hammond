@@ -32,6 +32,7 @@ func CreateVehicle(model models.CreateVehicleRequest, userId string) (*db.Vehicl
 		vehicle.Photo = *model.Photo
 	}
 	vehicle.TankCapacities = tankCapacities(model.TankCapacities)
+	setOwnership(&vehicle, model)
 
 	tx := db.DB.Create(&vehicle)
 	if tx.Error != nil {
@@ -143,10 +144,23 @@ func UpdateVehicle(vehicleID string, model models.UpdateVehicleRequest) error {
 	if model.TankCapacities != nil {
 		toUpdate.TankCapacities = tankCapacities(model.TankCapacities)
 	}
+	setOwnership(toUpdate, model.CreateVehicleRequest)
 	//}).Error
 
 	return db.DB.Omit(clause.Associations).Save(toUpdate).Error
 }
+func setOwnership(vehicle *db.Vehicle, model models.CreateVehicleRequest) {
+	if model.PurchasePrice != nil {
+		vehicle.PurchasePrice = *model.PurchasePrice
+	}
+	if model.PurchaseOdo != nil {
+		vehicle.PurchaseOdo = *model.PurchaseOdo
+	}
+	if model.SalePrice != nil {
+		vehicle.SalePrice = *model.SalePrice
+	}
+}
+
 func GetAllVehicles() (*[]db.Vehicle, error) {
 	return db.GetAllVehicles("")
 }

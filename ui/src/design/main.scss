@@ -83,3 +83,10 @@
   --bulma-datepicker-item-color: var(--bulma-text-strong);
   --bulma-datepicker-item-disabled-color: var(--bulma-grey-dark);
 }
+
+@media print {
+  .navbar,
+  .no-print {
+    display: none !important;
+  }
+}

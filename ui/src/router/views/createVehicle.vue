@@ -74,6 +74,9 @@ export default {
           isArchived: false,
           photo: '',
           tankCapacities: {},
+          purchasePrice: null,
+          purchaseOdo: null,
+          salePrice: null,
         }
       }
       return {
@@ -91,6 +94,9 @@ export default {
         isArchived: veh.isArchived,
         photo: veh.photo,
         tankCapacities: { ...veh.tankCapacities },
+        purchasePrice: veh.purchasePrice || null,
+        purchaseOdo: veh.purchaseOdo || null,
+        salePrice: veh.salePrice || null,
       }
     },
     async choosePhoto({ target }) {
@@ -114,6 +120,7 @@ export default {
         Object.entries(this.vehicleModel.tankCapacities).filter(([, capacity]) => capacity > 0)
       )
       const body = { ...this.vehicleModel, tankCapacities }
+      for (const key of ['purchasePrice', 'purchaseOdo', 'salePrice']) body[key] = Number(body[key]) || 0
       const request = isEdit ? axios.put(`/api/vehicles/${this.vehicle.id}`, body) : axios.post(`/api/vehicles`, body)
       request
         .then(() => {
@@ -192,6 +199,17 @@ export default {
         <o-input v-model.number="vehicleModel.tankCapacities[tank.key]" type="number" min="0" step="any" expanded></o-input>
       </o-field>
       <p v-if="!tanks.length" class="help mb-4">{{ $t('tankcapacitylater') }}</p>
+      <o-field grouped group-multiline :message="$t('ownership.hint')">
+        <o-field :label="$t('ownership.purchaseprice')" expanded>
+          <o-input v-model.number="vehicleModel.purchasePrice" type="number" min="0" step="any" expanded></o-input>
+        </o-field>
+        <o-field :label="$t('ownership.purchaseodo')" expanded>
+          <o-input v-model.number="vehicleModel.purchaseOdo" type="number" min="0" expanded></o-input>
+        </o-field>
+        <o-field :label="$t('ownership.saleprice')" expanded>
+          <o-input v-model.number="vehicleModel.salePrice" type="number" min="0" step="any" expanded></o-input>
+        </o-field>
+      </o-field>
       <o-field :label="$t('comments')">
         <o-input v-model="vehicleModel.notes" type="textarea" :placeholder="$t('vehiclenoteshint')" expanded></o-input>
       </o-field>

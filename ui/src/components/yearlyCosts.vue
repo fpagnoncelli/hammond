@@ -1,5 +1,5 @@
 <script>
-import { yearlyCosts } from '@utils/costs'
+import { ownershipCost, yearlyCosts } from '@utils/costs'
 import { formatCurrency } from '@utils/currency'
 
 export default {
@@ -20,6 +20,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    vehicle: {
+      type: Object,
+      default: () => ({}),
+    },
   },
   data() {
     return { selected: 0 }
@@ -27,6 +31,9 @@ export default {
   computed: {
     rows() {
       return yearlyCosts(this.fillups, this.expenses, this.me.distanceUnit, this.readings)
+    },
+    ownership() {
+      return ownershipCost(this.vehicle, this.fillups, this.expenses, this.me.distanceUnit, this.readings)
     },
     detail() {
       return this.rows[this.selected] || this.rows[0]
@@ -119,6 +126,30 @@ export default {
         </tbody>
       </table>
     </div>
+    <template v-if="ownership">
+      <h2 class="subtitle is-6 mt-4 mb-2">{{ $t('ownership.title') }}</h2>
+      <table class="table is-fullwidth">
+        <tbody>
+          <tr>
+            <td>{{ $t(vehicle.salePrice ? 'ownership.depreciation' : 'ownership.purchase') }}</td>
+            <td class="has-text-right">{{ formatCurrency(ownership.depreciation, ownership.currency || me.currency) }}</td>
+          </tr>
+          <tr>
+            <td>{{ $t('ownership.running') }}</td>
+            <td class="has-text-right">{{ formatCurrency(ownership.running, ownership.currency || me.currency) }}</td>
+          </tr>
+          <tr>
+            <th>{{ $t('ownership.total') }}</th>
+            <th class="has-text-right">
+              {{ formatCurrency(ownership.total, ownership.currency || me.currency) }}
+              <template v-if="ownership.perDistance != null">
+                · {{ perDistance(ownership.perDistance, ownership.currency || me.currency) }} / {{ distanceUnit }}
+              </template>
+            </th>
+          </tr>
+        </tbody>
+      </table>
+    </template>
   </div>
 </template>
 

@@ -74,6 +74,26 @@
     "odometer": "Odomètre",
     "odometerunknown": "Laissez vide si vous ne l'avez pas noté : ce plein n'entre alors pas dans la consommation.",
     "defaultvehicle": "Véhicule par défaut",
+    "search": {
+        "placeholder": "Rechercher : type, station, notes…",
+        "allyears": "Toutes les années"
+    },
+    "sheet": {
+        "title": "Fiche du véhicule",
+        "print": "Imprimer ou enregistrer en PDF",
+        "period": "Période"
+    },
+    "ownership": {
+        "title": "Coût total de possession",
+        "purchase": "Prix d'achat",
+        "depreciation": "Dépréciation",
+        "running": "Coûts d'utilisation",
+        "total": "Total",
+        "purchaseprice": "Prix d'achat",
+        "purchaseodo": "Compteur à l'achat",
+        "saleprice": "Prix de vente",
+        "hint": "Facultatif : pour le coût total de possession. Ajoutez le prix de vente à la revente."
+    },
     "whatsnew": {
         "title": "Nouveautés de Hammond {version}",
         "ok": "Compris",

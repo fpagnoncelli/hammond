@@ -33,6 +33,10 @@ type CreateVehicleRequest struct {
 	// Unchanged when missing, like Photo.
 	TankCapacities map[string]float32 `json:"tankCapacities" binding:"omitempty,max=10,dive,keys,max=50,endkeys,min=0,max=10000"`
 	// Unchanged when missing.
+	PurchasePrice *float32 `json:"purchasePrice" binding:"omitnil,min=0"`
+	PurchaseOdo   *int     `json:"purchaseOdo" binding:"omitnil,min=0"`
+	SalePrice     *float32 `json:"salePrice" binding:"omitnil,min=0"`
+	// Unchanged when missing.
 	Photo *string `form:"photo" json:"photo" binding:"omitnil,max=400000,eq=|startswith=data:image/jpeg;base64"`
 }
 

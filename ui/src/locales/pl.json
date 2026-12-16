@@ -74,6 +74,26 @@
     "odometer": "Licznik kilometrów",
     "odometerunknown": "Zostaw puste, jeśli nie zapisałeś: to tankowanie nie wejdzie do zużycia.",
     "defaultvehicle": "Domyślny pojazd",
+    "search": {
+        "placeholder": "Szukaj: typ, stacja, notatki…",
+        "allyears": "Wszystkie lata"
+    },
+    "sheet": {
+        "title": "Karta pojazdu",
+        "print": "Drukuj lub zapisz jako PDF",
+        "period": "Okres"
+    },
+    "ownership": {
+        "title": "Całkowity koszt posiadania",
+        "purchase": "Cena zakupu",
+        "depreciation": "Utrata wartości",
+        "running": "Koszty eksploatacji",
+        "total": "Razem",
+        "purchaseprice": "Cena zakupu",
+        "purchaseodo": "Przebieg przy zakupie",
+        "saleprice": "Cena sprzedaży",
+        "hint": "Opcjonalne: do całkowitego kosztu posiadania. Dodaj cenę sprzedaży przy sprzedaży."
+    },
     "whatsnew": {
         "title": "Nowości w Hammond {version}",
         "ok": "Rozumiem",

@@ -87,6 +87,10 @@ type Vehicle struct {
 	Photo         string       `json:"photo"` // a small one, as a data URL
 	// Litres (or the fuel unit) per tank: "" for the only tank, else the lowercase fuel subtype.
 	TankCapacities map[string]float32 `gorm:"serializer:json" json:"tankCapacities"`
+	// For the total cost of ownership; 0 when unknown or not sold.
+	PurchasePrice float32 `json:"purchasePrice"`
+	PurchaseOdo   int     `json:"purchaseOdo"`
+	SalePrice     float32 `json:"salePrice"`
 	Users         []User       `gorm:"many2many:user_vehicles;" json:"users"`
 	Fillups       []Fillup     `json:"fillups"`
 	Expenses      []Expense    `json:"expenses"`

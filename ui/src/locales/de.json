@@ -74,6 +74,26 @@
     "odometer": "Kilometerzähler",
     "odometerunknown": "Leer lassen, wenn nicht notiert: diese Tankung zählt dann nicht zum Verbrauch.",
     "defaultvehicle": "Standardfahrzeug",
+    "search": {
+        "placeholder": "Suchen: Art, Tankstelle, Notizen…",
+        "allyears": "Alle Jahre"
+    },
+    "sheet": {
+        "title": "Fahrzeugblatt",
+        "print": "Drucken oder als PDF speichern",
+        "period": "Zeitraum"
+    },
+    "ownership": {
+        "title": "Gesamtkosten",
+        "purchase": "Kaufpreis",
+        "depreciation": "Wertverlust",
+        "running": "Betriebskosten",
+        "total": "Gesamt",
+        "purchaseprice": "Kaufpreis",
+        "purchaseodo": "Kilometerstand beim Kauf",
+        "saleprice": "Verkaufspreis",
+        "hint": "Optional: für die Gesamtkosten. Den Verkaufspreis beim Verkauf eintragen."
+    },
     "whatsnew": {
         "title": "Neu in Hammond {version}",
         "ok": "Verstanden",

@@ -168,6 +168,17 @@ export default [
     props: (route) => ({ vehicle: route.meta.tmp.vehicle }),
   },
   {
+    path: '/vehicles/:vehicleId/sheet',
+    name: 'vehicle-sheet',
+    component: lazyLoadView(() => import('@views/vehicleSheet.vue')),
+    meta: {
+      authRequired: true,
+      tmp: {},
+      beforeResolve: (routeTo) => loadVehicle(routeTo),
+    },
+    props: (route) => ({ vehicle: route.meta.tmp.vehicle }),
+  },
+  {
     path: '/vehicles/:vehicleId/edit',
     name: 'vehicle-edit',
     component: lazyLoadView(() => import('@views/createVehicle.vue')),

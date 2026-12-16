@@ -74,6 +74,26 @@
     "odometer": "Kilóméter óra",
     "odometerunknown": "Hagyd üresen, ha nem jegyezted fel: ez a tankolás nem számít bele a fogyasztásba.",
     "defaultvehicle": "Alapértelmezett jármű",
+    "search": {
+        "placeholder": "Keresés: típus, kút, megjegyzés…",
+        "allyears": "Minden év"
+    },
+    "sheet": {
+        "title": "Járműlap",
+        "print": "Nyomtatás vagy mentés PDF-be",
+        "period": "Időszak"
+    },
+    "ownership": {
+        "title": "Teljes fenntartási költség",
+        "purchase": "Vételár",
+        "depreciation": "Értékvesztés",
+        "running": "Üzemeltetési költségek",
+        "total": "Összesen",
+        "purchaseprice": "Vételár",
+        "purchaseodo": "Kilométeróra vásárláskor",
+        "saleprice": "Eladási ár",
+        "hint": "Opcionális: a teljes fenntartási költséghez. Eladáskor add meg az eladási árat."
+    },
     "whatsnew": {
         "title": "Újdonságok a Hammond {version} verzióban",
         "ok": "Értem",

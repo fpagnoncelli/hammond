@@ -74,6 +74,26 @@
     "odometer": "Odometer",
     "odometerunknown": "Pusti prazno, če ga nisi zapisal: to točenje se ne upošteva pri porabi.",
     "defaultvehicle": "Privzeto vozilo",
+    "search": {
+        "placeholder": "Iskanje: vrsta, črpalka, opombe…",
+        "allyears": "Vsa leta"
+    },
+    "sheet": {
+        "title": "List vozila",
+        "print": "Natisni ali shrani kot PDF",
+        "period": "Obdobje"
+    },
+    "ownership": {
+        "title": "Skupni strošek lastništva",
+        "purchase": "Nakupna cena",
+        "depreciation": "Izguba vrednosti",
+        "running": "Stroški uporabe",
+        "total": "Skupaj",
+        "purchaseprice": "Nakupna cena",
+        "purchaseodo": "Števec ob nakupu",
+        "saleprice": "Prodajna cena",
+        "hint": "Neobvezno: za skupni strošek lastništva. Prodajno ceno dodaj ob prodaji."
+    },
     "whatsnew": {
         "title": "Novosti v Hammond {version}",
         "ok": "Razumem",

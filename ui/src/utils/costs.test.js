@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { yearlyCosts } from './costs'
+import { ownershipCost, yearlyCosts } from './costs'
 
 const KM = 1
 const fillup = (date, odoReading, totalAmount, fuelSubType = 'LPG', rest = {}) => ({
@@ -95,5 +95,18 @@ describe('yearlyCosts categories', () => {
       ['#service', 150],
       ['Wash', 10],
     ])
+  })
+})
+
+describe('ownershipCost', () => {
+  it('adds depreciation to the running costs over the distance since purchase', () => {
+    const f = (date, odo, amount) => ({ date, odoReading: odo, distanceUnit: 1, currency: 'EUR', totalAmount: amount, fuelSubType: 'LPG' })
+    const vehicle = { purchasePrice: 10000, salePrice: 4000, purchaseOdo: 50000 }
+    const cost = ownershipCost(vehicle, [f('2025-01-01', 51000, 50), f('2026-01-01', 60000, 50)], [], 1)
+    expect(cost.depreciation).toBe(6000)
+    expect(cost.running).toBe(100)
+    expect(cost.distance).toBe(10000)
+    expect(cost.perDistance).toBeCloseTo(0.61)
+    expect(ownershipCost({}, [], [], 1)).toBeNull()
   })
 })

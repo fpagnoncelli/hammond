@@ -74,6 +74,26 @@
     "odometer": "里程表",
     "odometerunknown": "如果没有记录可留空：此次加油将不计入油耗。",
     "defaultvehicle": "默认车辆",
+    "search": {
+        "placeholder": "搜索：类型、加油站、备注…",
+        "allyears": "所有年份"
+    },
+    "sheet": {
+        "title": "车辆档案",
+        "print": "打印或另存为 PDF",
+        "period": "期间"
+    },
+    "ownership": {
+        "title": "总拥有成本",
+        "purchase": "购买价格",
+        "depreciation": "折旧",
+        "running": "使用成本",
+        "total": "合计",
+        "purchaseprice": "购买价格",
+        "purchaseodo": "购买时里程",
+        "saleprice": "出售价格",
+        "hint": "可选：用于计算总拥有成本。出售时填写出售价格。"
+    },
     "whatsnew": {
         "title": "Hammond {version} 新功能",
         "ok": "知道了",

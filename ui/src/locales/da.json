@@ -74,6 +74,26 @@
     "odometer": "Kilometertæller",
     "odometerunknown": "Lad feltet stå tomt, hvis du ikke noterede det: tankningen tæller så ikke med i forbruget.",
     "defaultvehicle": "Standardkøretøj",
+    "search": {
+        "placeholder": "Søg: type, tankstation, noter…",
+        "allyears": "Alle år"
+    },
+    "sheet": {
+        "title": "Køretøjsark",
+        "print": "Udskriv eller gem som PDF",
+        "period": "Periode"
+    },
+    "ownership": {
+        "title": "Samlede ejeromkostninger",
+        "purchase": "Købspris",
+        "depreciation": "Værditab",
+        "running": "Driftsomkostninger",
+        "total": "I alt",
+        "purchaseprice": "Købspris",
+        "purchaseodo": "Kilometerstand ved køb",
+        "saleprice": "Salgspris",
+        "hint": "Valgfrit: til de samlede ejeromkostninger. Tilføj salgsprisen, når du sælger."
+    },
     "whatsnew": {
         "title": "Nyt i Hammond {version}",
         "ok": "Forstået",

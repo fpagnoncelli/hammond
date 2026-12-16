@@ -271,3 +271,19 @@ func TestSharedAccess(t *testing.T) {
 	a.want(200, anna, "POST", v+"/users/"+carl.ID, map[string]any{})
 	a.want(201, carl, "POST", v+"/expenses", with(expense, carl.ID))
 }
+
+func TestOwnershipFields(t *testing.T) {
+	a := newTestApp(t)
+	anna := a.user("anna", db.USER)
+	body := vehicleBody("panda")
+	body["purchasePrice"], body["purchaseOdo"] = 12000, 30000
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", body))
+	a.want(200, anna, "PUT", "/vehicles/"+vehicle, vehicleBody("panda")) // fields missing: unchanged
+	var got db.Vehicle
+	db.DB.First(&got, "id = ?", vehicle)
+	if got.PurchasePrice != 12000 || got.PurchaseOdo != 30000 {
+		t.Errorf("ownership fields lost: %+v", got)
+	}
+	body["salePrice"] = -1
+	a.want(422, anna, "PUT", "/vehicles/"+vehicle, body)
+}

@@ -74,6 +74,26 @@
     "odometer": "Cuentakilómetros",
     "odometerunknown": "Déjalo vacío si no lo anotaste: este repostaje no contará en el consumo.",
     "defaultvehicle": "Vehículo predeterminado",
+    "search": {
+        "placeholder": "Buscar: tipo, gasolinera, notas…",
+        "allyears": "Todos los años"
+    },
+    "sheet": {
+        "title": "Ficha del vehículo",
+        "print": "Imprimir o guardar como PDF",
+        "period": "Periodo"
+    },
+    "ownership": {
+        "title": "Coste total de propiedad",
+        "purchase": "Precio de compra",
+        "depreciation": "Depreciación",
+        "running": "Costes de uso",
+        "total": "Total",
+        "purchaseprice": "Precio de compra",
+        "purchaseodo": "Kilometraje en la compra",
+        "saleprice": "Precio de venta",
+        "hint": "Opcional: para el coste total de propiedad. Añade el precio de venta al vender."
+    },
     "whatsnew": {
         "title": "Novedades de Hammond {version}",
         "ok": "Entendido",

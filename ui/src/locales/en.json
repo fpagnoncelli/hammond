@@ -74,6 +74,26 @@
     "odometer": "Odometer",
     "odometerunknown": "Leave empty if you didn't note it: this fillup is then left out of the consumption.",
     "defaultvehicle": "Default vehicle",
+    "search": {
+        "placeholder": "Search: type, station, notes…",
+        "allyears": "All years"
+    },
+    "sheet": {
+        "title": "Vehicle sheet",
+        "print": "Print or save as PDF",
+        "period": "Period"
+    },
+    "ownership": {
+        "title": "Total cost of ownership",
+        "purchase": "Purchase price",
+        "depreciation": "Depreciation",
+        "running": "Running costs",
+        "total": "Total",
+        "purchaseprice": "Purchase price",
+        "purchaseodo": "Odometer at purchase",
+        "saleprice": "Sale price",
+        "hint": "Optional: for the total cost of ownership. Add the sale price when you sell."
+    },
     "whatsnew": {
         "title": "What's new in Hammond {version}",
         "ok": "Got it",
