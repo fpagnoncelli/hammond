@@ -74,6 +74,22 @@
     "odometer": "Odometer",
     "odometerunknown": "Leave empty if you didn't note it: this fillup is then left out of the consumption.",
     "defaultvehicle": "Default vehicle",
+    "whatsnew": {
+        "title": "What's new in Hammond {version}",
+        "ok": "Got it",
+        "1_8": {
+            "defaultvehicle": "Choose a default vehicle in Settings: it comes first on the home page.",
+            "reminder": "An expense can complete a reminder: pick it in the expense form.",
+            "categories": "Expenses can have a category, and each vehicle shows its maintenance history.",
+            "sharing": "When sharing a vehicle, choose who can change everything, only fillups, or nothing."
+        }
+    },
+    "sharing": {
+        "full": "Can change everything",
+        "fillups": "Fillups only",
+        "read": "Read only",
+        "saved": "Saved"
+    },
     "category": "Category",
     "categories": {
         "service": "Service",

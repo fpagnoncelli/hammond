@@ -119,7 +119,16 @@ type UserVehicle struct {
 	User      User   `json:"user"`
 	VehicleID string `gorm:"primaryKey"`
 	IsOwner   bool   `json:"isOwner"`
+	// What a user who is not the owner may change: "" everything,
+	// "read" nothing, "fillups" only fillups.
+	Access string `json:"access"`
 }
+
+const (
+	AccessFull    = ""
+	AccessRead    = "read"
+	AccessFillups = "fillups"
+)
 
 type Fillup struct {
 	Base

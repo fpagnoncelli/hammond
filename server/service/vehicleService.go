@@ -75,11 +75,11 @@ func DeleteVehicle(vehicleId string) error {
 	return db.DeleteVehicleById(vehicleId)
 }
 
-func ShareVehicle(vehicleId, userId string) error {
+func ShareVehicle(vehicleId, userId, access string) error {
 	if _, err := db.GetUserById(userId); err != nil {
 		return err
 	}
-	return db.ShareVehicle(vehicleId, userId)
+	return db.ShareVehicle(vehicleId, userId, access)
 }
 func TransferVehicle(vehicleId, ownerId, newUserID string) error {
 	vehicleOwnerId, err := GetVehicleOwner(vehicleId)

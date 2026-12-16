@@ -74,6 +74,22 @@
     "odometer": "Kilometertæller",
     "odometerunknown": "Lad feltet stå tomt, hvis du ikke noterede det: tankningen tæller så ikke med i forbruget.",
     "defaultvehicle": "Standardkøretøj",
+    "whatsnew": {
+        "title": "Nyt i Hammond {version}",
+        "ok": "Forstået",
+        "1_8": {
+            "defaultvehicle": "Vælg et standardkøretøj i Indstillinger: det vises først på forsiden.",
+            "reminder": "En udgift kan afslutte en påmindelse: vælg den i udgiftsformularen.",
+            "categories": "Udgifter kan have en kategori, og hvert køretøj viser sin vedligeholdelseshistorik.",
+            "sharing": "Når du deler et køretøj, vælger du, hvem der kan ændre alt, kun tankninger eller intet."
+        }
+    },
+    "sharing": {
+        "full": "Kan ændre alt",
+        "fillups": "Kun tankninger",
+        "read": "Kun læse",
+        "saved": "Gemt"
+    },
     "category": "Kategori",
     "categories": {
         "service": "Service",

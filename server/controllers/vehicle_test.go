@@ -238,3 +238,36 @@ func TestExpenseCompletesReminder(t *testing.T) {
 		t.Errorf("expected one expense")
 	}
 }
+
+func TestSharedAccess(t *testing.T) {
+	a := newTestApp(t)
+	anna, bob, carl := a.user("anna", db.USER), a.user("bob", db.USER), a.user("carl", db.USER)
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("panda")))
+	v := "/vehicles/" + vehicle
+	a.want(422, anna, "POST", v+"/users/"+bob.ID, map[string]any{"access": "admin"})
+	a.want(200, anna, "POST", v+"/users/"+bob.ID, map[string]any{"access": "read"})
+	a.want(200, anna, "POST", v+"/users/"+carl.ID, map[string]any{"access": "fillups"})
+	expense := map[string]any{"vehicleId": vehicle, "amount": 10, "expenseType": "Wash", "date": "2026-12-10T00:00:00Z"}
+	fillup := map[string]any{"vehicleId": vehicle, "fuelUnit": 0, "fuelQuantity": 30, "perUnitPrice": 1, "totalAmount": 30,
+		"odoReading": 1000, "isTankFull": true, "date": "2026-12-10T00:00:00Z"}
+	with := func(m map[string]any, userId string) map[string]any {
+		out := map[string]any{"userId": userId}
+		for k, val := range m {
+			out[k] = val
+		}
+		return out
+	}
+
+	a.want(200, bob, "GET", v+"/expenses", nil)
+	a.want(403, bob, "POST", v+"/expenses", with(expense, bob.ID))
+	a.want(403, bob, "POST", v+"/fillups", with(fillup, bob.ID))
+	a.want(403, carl, "POST", v+"/expenses", with(expense, carl.ID))
+	fid := idOf(t, a.want(201, carl, "POST", v+"/fillups", with(fillup, carl.ID)))
+	a.want(403, bob, "DELETE", v+"/fillups/"+fid, nil)
+	a.want(403, carl, "PUT", v, vehicleBody("other"))
+	a.want(200, bob, "DELETE", v+"/users/"+bob.ID, nil) // leaving is allowed
+
+	// Back to full access.
+	a.want(200, anna, "POST", v+"/users/"+carl.ID, map[string]any{})
+	a.want(201, carl, "POST", v+"/expenses", with(expense, carl.ID))
+}

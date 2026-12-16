@@ -74,6 +74,22 @@
     "odometer": "Contachilometri",
     "odometerunknown": "Lascia vuoto se non l'hai segnato: il rifornimento non entra nel calcolo dei consumi.",
     "defaultvehicle": "Veicolo predefinito",
+    "whatsnew": {
+        "title": "Novità di Hammond {version}",
+        "ok": "Ho capito",
+        "1_8": {
+            "defaultvehicle": "Scegli un veicolo predefinito nelle Impostazioni: compare per primo nella home.",
+            "reminder": "Una spesa può chiudere una scadenza: sceglila nel modulo della spesa.",
+            "categories": "Le spese possono avere una categoria, e ogni veicolo mostra lo storico manutenzioni.",
+            "sharing": "Condividendo un veicolo, scegli chi può modificare tutto, solo i rifornimenti o niente."
+        }
+    },
+    "sharing": {
+        "full": "Può modificare tutto",
+        "fillups": "Solo rifornimenti",
+        "read": "Sola lettura",
+        "saved": "Salvato"
+    },
     "category": "Categoria",
     "categories": {
         "service": "Tagliando",

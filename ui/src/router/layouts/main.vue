@@ -1,9 +1,10 @@
 <script>
 import NavBar from '@components/nav-bar.vue'
 import OfflineStatus from '@components/offlineStatus.vue'
+import WhatsNew from '@components/whatsNew.vue'
 
 export default {
-  components: { NavBar, OfflineStatus },
+  components: { NavBar, OfflineStatus, WhatsNew },
 }
 </script>
 
@@ -11,6 +12,7 @@ export default {
   ><div>
     <NavBar />
     <OfflineStatus />
+    <WhatsNew />
     <div class="section container"> <slot /> </div
   ></div>
 </template>

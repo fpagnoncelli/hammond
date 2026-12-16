@@ -74,6 +74,22 @@
     "odometer": "Cuentakilómetros",
     "odometerunknown": "Déjalo vacío si no lo anotaste: este repostaje no contará en el consumo.",
     "defaultvehicle": "Vehículo predeterminado",
+    "whatsnew": {
+        "title": "Novedades de Hammond {version}",
+        "ok": "Entendido",
+        "1_8": {
+            "defaultvehicle": "Elige un vehículo predeterminado en Ajustes: aparece primero en el inicio.",
+            "reminder": "Un gasto puede completar un recordatorio: elígelo en el formulario del gasto.",
+            "categories": "Los gastos pueden tener categoría, y cada vehículo muestra su historial de mantenimiento.",
+            "sharing": "Al compartir un vehículo, elige quién puede cambiar todo, solo repostajes o nada."
+        }
+    },
+    "sharing": {
+        "full": "Puede cambiar todo",
+        "fillups": "Solo repostajes",
+        "read": "Solo lectura",
+        "saved": "Guardado"
+    },
     "category": "Categoría",
     "categories": {
         "service": "Mantenimiento",

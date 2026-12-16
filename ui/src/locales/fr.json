@@ -74,6 +74,22 @@
     "odometer": "Odomètre",
     "odometerunknown": "Laissez vide si vous ne l'avez pas noté : ce plein n'entre alors pas dans la consommation.",
     "defaultvehicle": "Véhicule par défaut",
+    "whatsnew": {
+        "title": "Nouveautés de Hammond {version}",
+        "ok": "Compris",
+        "1_8": {
+            "defaultvehicle": "Choisissez un véhicule par défaut dans les Paramètres : il apparaît en premier sur l'accueil.",
+            "reminder": "Une dépense peut terminer un rappel : choisissez-le dans le formulaire de dépense.",
+            "categories": "Les dépenses peuvent avoir une catégorie, et chaque véhicule affiche son historique d'entretien.",
+            "sharing": "En partageant un véhicule, choisissez qui peut tout modifier, seulement les pleins, ou rien."
+        }
+    },
+    "sharing": {
+        "full": "Peut tout modifier",
+        "fillups": "Pleins seulement",
+        "read": "Lecture seule",
+        "saved": "Enregistré"
+    },
     "category": "Catégorie",
     "categories": {
         "service": "Entretien",

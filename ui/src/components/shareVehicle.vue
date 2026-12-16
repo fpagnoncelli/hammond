@@ -31,6 +31,7 @@ export default {
                 name: user.name,
                 isShared: !!mappedUser,
                 isOwner: mappedUser ? mappedUser.isOwner : false,
+                access: mappedUser?.access || '',
               }
             })
             // Same order as lodash sortBy(arr, ['isOwner', 'name']).
@@ -44,10 +45,17 @@ export default {
       model.isShared = isShared
       const url = `/api/vehicles/${this.vehicle.id}/users/${model.id}`
       if (model.isShared) {
-        axios.post(url, {})
+        axios.post(url, { access: model.access }).catch(toastError)
       } else {
         axios.delete(url)
       }
+    },
+    changeAccess(model, access) {
+      model.access = access
+      axios
+        .post(`/api/vehicles/${this.vehicle.id}/users/${model.id}`, { access })
+        .then(() => toastSuccess(this.$t('sharing.saved')))
+        .catch(toastError)
     },
     transferVehicle(model) {
       if (!model.isShared) {
@@ -95,7 +103,12 @@ export default {
           </o-field>
         </div>
         <div class="column is-three-quarters">
-          <o-field>
+          <o-field v-if="model.isShared && !model.isOwner" grouped>
+            <o-select :model-value="model.access" size="small" @update:model-value="changeAccess(model, $event)">
+              <option value="">{{ $t('sharing.full') }}</option>
+              <option value="fillups">{{ $t('sharing.fillups') }}</option>
+              <option value="read">{{ $t('sharing.read') }}</option>
+            </o-select>
             <o-button
               v-if="model.isShared && !model.isOwner"
               variant="primary"

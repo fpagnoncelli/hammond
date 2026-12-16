@@ -44,7 +44,12 @@ type UserVehicleSimpleModel struct {
 	UserID    string `json:"userId"`
 	VehicleID string `json:"vehicleId"`
 	IsOwner   bool   `json:"isOwner"`
+	Access    string `json:"access"`
 	Name      string `json:"name"`
+}
+
+type ShareVehicleRequest struct {
+	Access string `json:"access" binding:"omitempty,oneof=read fillups"`
 }
 
 type CreateFillupRequest struct {

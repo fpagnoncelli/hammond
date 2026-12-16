@@ -74,6 +74,22 @@
     "odometer": "Kilóméter óra",
     "odometerunknown": "Hagyd üresen, ha nem jegyezted fel: ez a tankolás nem számít bele a fogyasztásba.",
     "defaultvehicle": "Alapértelmezett jármű",
+    "whatsnew": {
+        "title": "Újdonságok a Hammond {version} verzióban",
+        "ok": "Értem",
+        "1_8": {
+            "defaultvehicle": "Válassz alapértelmezett járművet a Beállításokban: elsőként jelenik meg a kezdőlapon.",
+            "reminder": "Egy kiadás lezárhat egy emlékeztetőt: válaszd ki a kiadás űrlapján.",
+            "categories": "A kiadásoknak lehet kategóriája, és minden jármű mutatja a karbantartási előzményeit.",
+            "sharing": "Jármű megosztásakor kiválaszthatod, ki módosíthat mindent, csak tankolásokat vagy semmit."
+        }
+    },
+    "sharing": {
+        "full": "Mindent módosíthat",
+        "fillups": "Csak tankolások",
+        "read": "Csak olvasás",
+        "saved": "Mentve"
+    },
     "category": "Kategória",
     "categories": {
         "service": "Szerviz",

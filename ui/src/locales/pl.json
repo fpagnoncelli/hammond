@@ -74,6 +74,22 @@
     "odometer": "Licznik kilometrów",
     "odometerunknown": "Zostaw puste, jeśli nie zapisałeś: to tankowanie nie wejdzie do zużycia.",
     "defaultvehicle": "Domyślny pojazd",
+    "whatsnew": {
+        "title": "Nowości w Hammond {version}",
+        "ok": "Rozumiem",
+        "1_8": {
+            "defaultvehicle": "Wybierz domyślny pojazd w Ustawieniach: będzie pierwszy na stronie głównej.",
+            "reminder": "Wydatek może zamknąć przypomnienie: wybierz je w formularzu wydatku.",
+            "categories": "Wydatki mogą mieć kategorię, a każdy pojazd pokazuje historię serwisową.",
+            "sharing": "Udostępniając pojazd, wybierz, kto może zmieniać wszystko, tylko tankowania lub nic."
+        }
+    },
+    "sharing": {
+        "full": "Może zmieniać wszystko",
+        "fillups": "Tylko tankowania",
+        "read": "Tylko odczyt",
+        "saved": "Zapisano"
+    },
     "category": "Kategoria",
     "categories": {
         "service": "Serwis",

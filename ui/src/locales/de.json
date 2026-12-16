@@ -74,6 +74,22 @@
     "odometer": "Kilometerzähler",
     "odometerunknown": "Leer lassen, wenn nicht notiert: diese Tankung zählt dann nicht zum Verbrauch.",
     "defaultvehicle": "Standardfahrzeug",
+    "whatsnew": {
+        "title": "Neu in Hammond {version}",
+        "ok": "Verstanden",
+        "1_8": {
+            "defaultvehicle": "Wähle in den Einstellungen ein Standardfahrzeug: es steht auf der Startseite oben.",
+            "reminder": "Eine Ausgabe kann eine Erinnerung erledigen: wähle sie im Ausgabenformular.",
+            "categories": "Ausgaben können eine Kategorie haben, und jedes Fahrzeug zeigt seinen Wartungsverlauf.",
+            "sharing": "Beim Teilen eines Fahrzeugs wählst du, wer alles, nur Tankungen oder nichts ändern darf."
+        }
+    },
+    "sharing": {
+        "full": "Darf alles ändern",
+        "fillups": "Nur Tankungen",
+        "read": "Nur lesen",
+        "saved": "Gespeichert"
+    },
     "category": "Kategorie",
     "categories": {
         "service": "Inspektion",

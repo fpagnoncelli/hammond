@@ -417,6 +417,7 @@ func getVehicleUsers(c *gin.Context) {
 				UserID:    item.UserID,
 				VehicleID: item.VehicleID,
 				IsOwner:   item.IsOwner,
+				Access:    item.Access,
 				Name:      item.User.Name,
 			})
 		}
@@ -453,7 +454,14 @@ func shareVehicle(c *gin.Context) {
 
 	if err := c.ShouldBindUri(&searchByIdQuery); err == nil {
 
-		err := service.ShareVehicle(searchByIdQuery.Id, searchByIdQuery.SubId)
+		var request models.ShareVehicleRequest
+		if c.Request.ContentLength > 0 {
+			if err := c.ShouldBindJSON(&request); err != nil {
+				c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+				return
+			}
+		}
+		err := service.ShareVehicle(searchByIdQuery.Id, searchByIdQuery.SubId, request.Access)
 		if err != nil {
 			c.JSON(http.StatusUnprocessableEntity, common.NewError("shareVehicle", err))
 			return

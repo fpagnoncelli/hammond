@@ -3,6 +3,7 @@ package controllers
 import (
 	"errors"
 	"net/http"
+	"strings"
 
 	"hammond/common"
 	"hammond/db"
@@ -55,7 +56,28 @@ func canUseVehicle(c *gin.Context, vehicleId string) bool {
 // requireVehicleAccess lets through the users the vehicle in :id is shared with,
 // owner included.
 func requireVehicleAccess(c *gin.Context) {
-	canUseVehicle(c, c.Param("id"))
+	if canUseVehicle(c, c.Param("id")) {
+		canChange(c, c.Param("id"))
+	}
+}
+
+// canChange stops a change that the user's share of the vehicle does not allow.
+// Reading is always allowed, and so is leaving a shared vehicle.
+func canChange(c *gin.Context, vehicleId string) bool {
+	method, path := c.Request.Method, c.FullPath()
+	if method == http.MethodGet || method == http.MethodHead ||
+		(method == http.MethodDelete && strings.HasSuffix(path, "/vehicles/:id/users/:subId") && c.Param("subId") == currentUserID(c)) {
+		return true
+	}
+	access, err := db.GetVehicleAccess(vehicleId, currentUserID(c))
+	if err != nil {
+		return allowed(c, "vehicle", false, err)
+	}
+	if access == db.AccessFull || (access == db.AccessFillups && strings.Contains(path, "/fillups")) {
+		return true
+	}
+	c.AbortWithStatusJSON(http.StatusForbidden, common.NewError("permission", errors.New("this vehicle is shared with you read-only")))
+	return false
 }
 
 // requireVehicleOwner lets through only the owner of the vehicle in :id.
@@ -78,7 +100,7 @@ func requireFillupAccess(c *gin.Context) {
 		return
 	}
 	ok, err := service.CanAccessVehicle(fillup.VehicleID, currentUserID(c))
-	if allowed(c, "fillup", ok, err) {
+	if allowed(c, "fillup", ok, err) && canChange(c, fillup.VehicleID) {
 		c.Set("entryUserId", fillup.UserID)
 	}
 }
@@ -91,7 +113,7 @@ func requireExpenseAccess(c *gin.Context) {
 		return
 	}
 	ok, err := service.CanAccessVehicle(expense.VehicleID, currentUserID(c))
-	if allowed(c, "expense", ok, err) {
+	if allowed(c, "expense", ok, err) && canChange(c, expense.VehicleID) {
 		c.Set("entryUserId", expense.UserID)
 	}
 }

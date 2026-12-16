@@ -74,6 +74,22 @@
     "odometer": "Odometer",
     "odometerunknown": "Pusti prazno, če ga nisi zapisal: to točenje se ne upošteva pri porabi.",
     "defaultvehicle": "Privzeto vozilo",
+    "whatsnew": {
+        "title": "Novosti v Hammond {version}",
+        "ok": "Razumem",
+        "1_8": {
+            "defaultvehicle": "V Nastavitvah izberi privzeto vozilo: prikazano bo prvo na domači strani.",
+            "reminder": "Strošek lahko zaključi opomnik: izberi ga v obrazcu stroška.",
+            "categories": "Stroški imajo lahko kategorijo, vsako vozilo pa prikaže zgodovino vzdrževanja.",
+            "sharing": "Pri deljenju vozila izberi, kdo lahko spreminja vse, samo točenja ali nič."
+        }
+    },
+    "sharing": {
+        "full": "Lahko spreminja vse",
+        "fillups": "Samo točenja",
+        "read": "Samo branje",
+        "saved": "Shranjeno"
+    },
     "category": "Kategorija",
     "categories": {
         "service": "Servis",

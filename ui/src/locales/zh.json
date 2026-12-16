@@ -74,6 +74,22 @@
     "odometer": "里程表",
     "odometerunknown": "如果没有记录可留空：此次加油将不计入油耗。",
     "defaultvehicle": "默认车辆",
+    "whatsnew": {
+        "title": "Hammond {version} 新功能",
+        "ok": "知道了",
+        "1_8": {
+            "defaultvehicle": "在设置中选择默认车辆：它会在首页第一个显示。",
+            "reminder": "一笔费用可以完成一个提醒：在费用表单中选择它。",
+            "categories": "费用可以设置类别，每辆车都会显示保养记录。",
+            "sharing": "共享车辆时，可选择对方能修改全部、仅加油记录或只读。"
+        }
+    },
+    "sharing": {
+        "full": "可修改全部",
+        "fillups": "仅加油记录",
+        "read": "只读",
+        "saved": "已保存"
+    },
     "category": "类别",
     "categories": {
         "service": "保养",
