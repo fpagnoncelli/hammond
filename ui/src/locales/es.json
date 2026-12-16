@@ -74,6 +74,25 @@
     "odometer": "Cuentakilómetros",
     "odometerunknown": "Déjalo vacío si no lo anotaste: este repostaje no contará en el consumo.",
     "defaultvehicle": "Vehículo predeterminado",
+    "reset": {
+        "title": "Restablecer la contraseña",
+        "forgot": "¿Olvidaste la contraseña?",
+        "intro": "Escribe tu email: si pertenece a un usuario que entra con contraseña, en pocos minutos llega un enlace para elegir una nueva.",
+        "send": "Enviar el enlace",
+        "sent": "Si la dirección es correcta, el email está en camino. El enlace vale una hora.",
+        "save": "Guardar la nueva contraseña",
+        "done": "Contraseña cambiada."
+    },
+    "documents": {
+        "type": "Tipo de documento",
+        "registration": "Permiso de circulación",
+        "insurance": "Seguro",
+        "inspection": "ITV",
+        "manual": "Manual",
+        "other": "Otro",
+        "expires": "Caduca",
+        "expireshint": "Opcional: añade un recordatorio para ese día."
+    },
     "changes": {
         "title": "Registro de cambios",
         "none": "Aún no hay cambios.",

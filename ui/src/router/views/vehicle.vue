@@ -44,6 +44,8 @@ export default {
       file: null,
       tryingToUpload: false,
       title: '',
+      docType: '',
+      expiresOn: '',
       stats: null,
       users: [],
       dateRangeOption: 'past_30_days',
@@ -318,12 +320,16 @@ export default {
       const formData = new FormData()
       formData.append('file', this.file, this.file.name)
       formData.append('title', this.title)
+      formData.append('docType', this.docType)
+      formData.append('expiresOn', this.expiresOn)
       axios
         .post(`/api/vehicles/${this.vehicle.id}/attachments`, formData)
         .then(() => {
           toastSuccess(this.$t('fileuploaded'))
           this.file = null
           this.title = ''
+          this.docType = ''
+          this.expiresOn = ''
           this.fetchAttachments()
         })
         .catch((ex) => {
@@ -593,6 +599,17 @@ export default {
                 <o-field>
                   <o-input v-model="title" required :placeholder="$t('labelforfile')"></o-input>
                 </o-field>
+                <o-field>
+                  <o-select v-model="docType" :placeholder="$t('documents.type')">
+                    <option value="">{{ $t('documents.type') }}</option>
+                    <option v-for="t in ['registration', 'insurance', 'inspection', 'manual', 'other']" :key="t" :value="t">
+                      {{ $t('documents.' + t) }}
+                    </option>
+                  </o-select>
+                </o-field>
+                <o-field :title="$t('documents.expireshint')">
+                  <o-input v-model="expiresOn" type="date" :placeholder="$t('documents.expires')" />
+                </o-field>
 
                 <o-field class="buttons">
                   <CropButton v-model="file" />
@@ -614,7 +631,11 @@ export default {
       <o-table :data="attachments" hoverable mobile-cards>
         <o-table-column v-slot="props" field="title" :label="$t('title')">
           {{ props.row.title }}
-          <p class="help">{{ entryOf(props.row) }}</p>
+          <span v-if="props.row.docType" class="tag ml-1">{{ $t('documents.' + props.row.docType) }}</span>
+          <p class="help">
+            {{ entryOf(props.row) }}
+            <template v-if="props.row.expiresOn">{{ $t('documents.expires') }}: {{ formatDate(props.row.expiresOn) }}</template>
+          </p>
         </o-table-column>
         <o-table-column v-slot="props" field="originalName" :label="$t('name')">
           {{ `${props.row.originalName}` }}

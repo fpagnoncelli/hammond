@@ -8,6 +8,7 @@ import (
 	"hammond/db"
 	"hammond/models"
 
+	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
 
@@ -327,14 +328,25 @@ func DeleteExpenseById(expenseId string) error {
 	return db.DeleteExpenseById(expenseId)
 }
 
-func CreateVehicleAttachment(vehicleId, attachmentId, title, entryId string) error {
-	model := &db.VehicleAttachment{
-		AttachmentID: attachmentId,
-		VehicleID:    vehicleId,
-		Title:        title,
-		EntryID:      entryId,
-	}
-	return db.DB.Create(model).Error
+// CreateVehicleAttachment links the file to the vehicle; a document with an
+// expiry date also gets a reminder for that day.
+func CreateVehicleAttachment(vehicleId, attachmentId string, data models.CreateVehicleAttachmentModel, userId string) error {
+	return db.DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(&db.VehicleAttachment{
+			AttachmentID: attachmentId,
+			VehicleID:    vehicleId,
+			Title:        data.Title,
+			EntryID:      data.EntryID,
+			DocType:      data.DocType,
+			ExpiresOn:    data.ExpiresOn,
+		}).Error; err != nil {
+			return err
+		}
+		if data.ExpiresOn == "" {
+			return nil
+		}
+		return tx.Create(&db.Reminder{VehicleID: vehicleId, Title: data.Title, DueDate: data.ExpiresOn, UserID: userId}).Error
+	})
 }
 func GetVehicleAttachments(vehicleId string) (*[]db.Attachment, error) {
 

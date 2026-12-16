@@ -124,6 +124,14 @@ func (v *Vehicle) FuelUnitDetail() EnumDetail {
 	return FuelUnitDetails[v.FuelUnit]
 }
 
+// PasswordReset is a pending reset link; only the hash of its token is kept.
+type PasswordReset struct {
+	Base
+	UserID    string    `gorm:"index"`
+	Hash      string    `gorm:"uniqueIndex"`
+	ExpiresAt time.Time `gorm:"index"`
+}
+
 // ChangeLog records who changed what on a vehicle. Kept until the vehicle is deleted.
 type ChangeLog struct {
 	Base
@@ -236,6 +244,8 @@ type Attachment struct {
 	ContentType  string `json:"contentType"`
 	Title        string `gorm:"->" json:"title"`
 	EntryID      string `gorm:"->" json:"entryId"`
+	DocType      string `gorm:"->" json:"docType"`
+	ExpiresOn    string `gorm:"->" json:"expiresOn"`
 	UserID       string `json:"userId"`
 	User         User   `json:"user"`
 }
@@ -257,6 +267,9 @@ type VehicleAttachment struct {
 	Title        string `json:"title"`
 	// The fillup or expense it belongs to, if any.
 	EntryID string `gorm:"index" json:"entryId"`
+	// Vehicle documents: kind (registration, insurance, inspection, manual, other) and expiry date.
+	DocType   string `json:"docType"`
+	ExpiresOn string `json:"expiresOn"` // YYYY-MM-DD
 }
 
 // Reminder is something to do on a vehicle by a day, by an odometer reading or

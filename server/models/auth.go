@@ -31,6 +31,15 @@ type LoginRequest struct {
 	Code string `form:"code" json:"code" binding:"max=20"`
 }
 
+type ForgotPasswordRequest struct {
+	Email string `json:"email" binding:"required,email,max=255"`
+}
+
+type ResetPasswordRequest struct {
+	Token    string `json:"token" binding:"required,max=100"`
+	Password string `json:"password" binding:"required,min=8,max=255"`
+}
+
 type TotpCodeRequest struct {
 	Code string `json:"code" binding:"required,max=20"`
 }

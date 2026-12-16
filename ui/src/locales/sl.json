@@ -74,6 +74,25 @@
     "odometer": "Odometer",
     "odometerunknown": "Pusti prazno, če ga nisi zapisal: to točenje se ne upošteva pri porabi.",
     "defaultvehicle": "Privzeto vozilo",
+    "reset": {
+        "title": "Ponastavi geslo",
+        "forgot": "Pozabljeno geslo?",
+        "intro": "Vpiši e-pošto: če pripada uporabniku z geslom, v nekaj minutah prispe povezava za novo geslo.",
+        "send": "Pošlji povezavo",
+        "sent": "Če je naslov pravilen, je e-pošta na poti. Povezava velja eno uro.",
+        "save": "Shrani novo geslo",
+        "done": "Geslo spremenjeno."
+    },
+    "documents": {
+        "type": "Vrsta dokumenta",
+        "registration": "Prometno dovoljenje",
+        "insurance": "Zavarovanje",
+        "inspection": "Tehnični pregled",
+        "manual": "Navodila",
+        "other": "Drugo",
+        "expires": "Poteče",
+        "expireshint": "Neobvezno: doda opomnik za ta dan."
+    },
     "changes": {
         "title": "Dnevnik sprememb",
         "none": "Še ni sprememb.",

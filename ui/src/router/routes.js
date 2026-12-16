@@ -88,6 +88,11 @@ export default [
     },
   },
   {
+    path: '/reset-password',
+    name: 'reset-password',
+    component: lazyLoadView(() => import('@views/passwordReset.vue')),
+  },
+  {
     path: '/login/oidc',
     name: 'login-oidc',
     component: lazyLoadView(() => import('@views/oidcCallback.vue')),

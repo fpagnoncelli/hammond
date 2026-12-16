@@ -74,6 +74,25 @@
     "odometer": "Odometer",
     "odometerunknown": "Leave empty if you didn't note it: this fillup is then left out of the consumption.",
     "defaultvehicle": "Default vehicle",
+    "reset": {
+        "title": "Reset the password",
+        "forgot": "Forgot the password?",
+        "intro": "Enter your email: if it belongs to a user who logs in with a password, a link to choose a new one arrives within a few minutes.",
+        "send": "Send the link",
+        "sent": "If the address is right, the email is on its way. The link works for one hour.",
+        "save": "Save the new password",
+        "done": "Password changed."
+    },
+    "documents": {
+        "type": "Document type",
+        "registration": "Registration",
+        "insurance": "Insurance",
+        "inspection": "Inspection",
+        "manual": "Manual",
+        "other": "Other",
+        "expires": "Expires",
+        "expireshint": "Optional: adds a reminder for this day."
+    },
     "changes": {
         "title": "Change log",
         "none": "No changes yet.",

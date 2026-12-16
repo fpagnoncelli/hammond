@@ -74,6 +74,25 @@
     "odometer": "Kilometertæller",
     "odometerunknown": "Lad feltet stå tomt, hvis du ikke noterede det: tankningen tæller så ikke med i forbruget.",
     "defaultvehicle": "Standardkøretøj",
+    "reset": {
+        "title": "Nulstil adgangskoden",
+        "forgot": "Glemt adgangskoden?",
+        "intro": "Indtast din e-mail: hvis den tilhører en bruger med adgangskode, kommer der et link til en ny inden for få minutter.",
+        "send": "Send linket",
+        "sent": "Hvis adressen er rigtig, er e-mailen på vej. Linket gælder i en time.",
+        "save": "Gem den nye adgangskode",
+        "done": "Adgangskoden er ændret."
+    },
+    "documents": {
+        "type": "Dokumenttype",
+        "registration": "Registreringsattest",
+        "insurance": "Forsikring",
+        "inspection": "Syn",
+        "manual": "Manual",
+        "other": "Andet",
+        "expires": "Udløber",
+        "expireshint": "Valgfrit: tilføjer en påmindelse den dag."
+    },
     "changes": {
         "title": "Ændringslog",
         "none": "Ingen ændringer endnu.",

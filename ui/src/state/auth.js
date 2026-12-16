@@ -51,8 +51,9 @@ export const useAuthStore = defineStore('auth', {
           enabled: !!response.data.enabled,
           providerName: response.data.providerName || '',
           passwordLogin: response.data.passwordLogin !== false,
+          passwordReset: !!response.data.passwordReset,
         }))
-        .catch(() => ({ enabled: false, providerName: '', passwordLogin: true }))
+        .catch(() => ({ enabled: false, providerName: '', passwordLogin: true, passwordReset: false }))
     },
     // Trades the one-time code from the OIDC callback for the same session
     // a password login returns.

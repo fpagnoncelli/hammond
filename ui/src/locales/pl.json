@@ -74,6 +74,25 @@
     "odometer": "Licznik kilometrów",
     "odometerunknown": "Zostaw puste, jeśli nie zapisałeś: to tankowanie nie wejdzie do zużycia.",
     "defaultvehicle": "Domyślny pojazd",
+    "reset": {
+        "title": "Resetuj hasło",
+        "forgot": "Nie pamiętasz hasła?",
+        "intro": "Podaj e-mail: jeśli należy do użytkownika logującego się hasłem, w ciągu kilku minut przyjdzie link do ustawienia nowego.",
+        "send": "Wyślij link",
+        "sent": "Jeśli adres jest poprawny, e-mail jest w drodze. Link działa godzinę.",
+        "save": "Zapisz nowe hasło",
+        "done": "Hasło zmienione."
+    },
+    "documents": {
+        "type": "Rodzaj dokumentu",
+        "registration": "Dowód rejestracyjny",
+        "insurance": "Ubezpieczenie",
+        "inspection": "Przegląd",
+        "manual": "Instrukcja",
+        "other": "Inne",
+        "expires": "Wygasa",
+        "expireshint": "Opcjonalne: dodaje przypomnienie na ten dzień."
+    },
     "changes": {
         "title": "Historia zmian",
         "none": "Brak zmian.",

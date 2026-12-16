@@ -359,7 +359,7 @@ func GetVehicleAttachments(vehicleId string) (*[]Attachment, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = DB.Model(vehicle).Select("attachments.*,vehicle_attachments.title,vehicle_attachments.entry_id").Preload("User", onlyName).Association("Attachments").Find(&attachments)
+	err = DB.Model(vehicle).Select("attachments.*,vehicle_attachments.title,vehicle_attachments.entry_id,vehicle_attachments.doc_type,vehicle_attachments.expires_on").Preload("User", onlyName).Association("Attachments").Find(&attachments)
 	if err != nil {
 		return nil, err
 	}

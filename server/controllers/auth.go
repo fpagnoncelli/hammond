@@ -18,6 +18,8 @@ import (
 func RegisterAnonController(router *gin.RouterGroup) {
 	router.POST("/login", userLogin)
 	router.POST("/auth/initialize", initializeSystem)
+	router.POST("/auth/forgot", forgotPassword)
+	router.POST("/auth/reset", resetPassword)
 
 }
 func RegisterAuthController(router *gin.RouterGroup) {

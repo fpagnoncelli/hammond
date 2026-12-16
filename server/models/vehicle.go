@@ -105,6 +105,8 @@ type CreateExpenseRequest struct {
 type CreateVehicleAttachmentModel struct {
 	Title   string `form:"title" json:"title" binding:"required"`
 	EntryID string `form:"entryId" json:"entryId"`
+	DocType   string `form:"docType" json:"docType" binding:"omitempty,oneof=registration insurance inspection manual other"`
+	ExpiresOn string `form:"expiresOn" json:"expiresOn" binding:"omitempty,datetime=2006-01-02"`
 }
 
 type VehicleStatsModel struct {

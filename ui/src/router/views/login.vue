@@ -110,6 +110,9 @@ export default {
           </span>
         </o-button>
         <p v-if="authError">{{ $t('loginerror', { msg: errorMessage }) }}</p>
+        <p v-if="oidc.passwordReset" class="mt-3">
+          <RouterLink to="/reset-password">{{ $t('reset.forgot') }}</RouterLink>
+        </p>
       </form>
       <div v-if="oidc.enabled" :class="{ 'mt-5': showPasswordLogin }">
         <o-button variant="primary" :outlined="showPasswordLogin" @click="logInWithOidc">

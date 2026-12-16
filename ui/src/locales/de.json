@@ -74,6 +74,25 @@
     "odometer": "Kilometerzähler",
     "odometerunknown": "Leer lassen, wenn nicht notiert: diese Tankung zählt dann nicht zum Verbrauch.",
     "defaultvehicle": "Standardfahrzeug",
+    "reset": {
+        "title": "Passwort zurücksetzen",
+        "forgot": "Passwort vergessen?",
+        "intro": "Gib deine E-Mail ein: gehört sie zu einem Benutzer mit Passwort-Anmeldung, kommt in wenigen Minuten ein Link für ein neues Passwort.",
+        "send": "Link senden",
+        "sent": "Wenn die Adresse stimmt, ist die E-Mail unterwegs. Der Link gilt eine Stunde.",
+        "save": "Neues Passwort speichern",
+        "done": "Passwort geändert."
+    },
+    "documents": {
+        "type": "Dokumentart",
+        "registration": "Fahrzeugschein",
+        "insurance": "Versicherung",
+        "inspection": "Hauptuntersuchung",
+        "manual": "Handbuch",
+        "other": "Sonstiges",
+        "expires": "Läuft ab",
+        "expireshint": "Optional: fügt eine Erinnerung für diesen Tag hinzu."
+    },
     "changes": {
         "title": "Änderungsverlauf",
         "none": "Noch keine Änderungen.",

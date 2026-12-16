@@ -342,7 +342,7 @@ func createVehicleAttachment(c *gin.Context) {
 				c.JSON(http.StatusUnprocessableEntity, common.NewError("createVehicleAttachment", err))
 				return
 			}
-			err = service.CreateVehicleAttachment(vehicle.ID, attachment.ID, dataModel.Title, dataModel.EntryID)
+			err = service.CreateVehicleAttachment(vehicle.ID, attachment.ID, dataModel, currentUserID(c))
 			if err != nil {
 				c.JSON(http.StatusUnprocessableEntity, common.NewError("createVehicleAttachment", err))
 				return

@@ -74,6 +74,25 @@
     "odometer": "Kilóméter óra",
     "odometerunknown": "Hagyd üresen, ha nem jegyezted fel: ez a tankolás nem számít bele a fogyasztásba.",
     "defaultvehicle": "Alapértelmezett jármű",
+    "reset": {
+        "title": "Jelszó visszaállítása",
+        "forgot": "Elfelejtetted a jelszót?",
+        "intro": "Add meg az e-mail címed: ha jelszavas felhasználóé, pár percen belül jön egy link az új jelszóhoz.",
+        "send": "Link küldése",
+        "sent": "Ha a cím helyes, az e-mail úton van. A link egy óráig érvényes.",
+        "save": "Új jelszó mentése",
+        "done": "Jelszó megváltoztatva."
+    },
+    "documents": {
+        "type": "Dokumentum típusa",
+        "registration": "Forgalmi engedély",
+        "insurance": "Biztosítás",
+        "inspection": "Műszaki vizsga",
+        "manual": "Kézikönyv",
+        "other": "Egyéb",
+        "expires": "Lejár",
+        "expireshint": "Opcionális: emlékeztetőt ad erre a napra."
+    },
     "changes": {
         "title": "Változásnapló",
         "none": "Még nincs változás.",

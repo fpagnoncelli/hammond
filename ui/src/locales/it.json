@@ -74,6 +74,25 @@
     "odometer": "Contachilometri",
     "odometerunknown": "Lascia vuoto se non l'hai segnato: il rifornimento non entra nel calcolo dei consumi.",
     "defaultvehicle": "Veicolo predefinito",
+    "reset": {
+        "title": "Reimposta la password",
+        "forgot": "Password dimenticata?",
+        "intro": "Inserisci la tua email: se appartiene a un utente che entra con la password, entro pochi minuti arriva un link per sceglierne una nuova.",
+        "send": "Invia il link",
+        "sent": "Se l'indirizzo è giusto, l'email sta arrivando. Il link vale un'ora.",
+        "save": "Salva la nuova password",
+        "done": "Password cambiata."
+    },
+    "documents": {
+        "type": "Tipo di documento",
+        "registration": "Libretto",
+        "insurance": "Assicurazione",
+        "inspection": "Revisione",
+        "manual": "Manuale",
+        "other": "Altro",
+        "expires": "Scade",
+        "expireshint": "Facoltativa: aggiunge una scadenza per quel giorno."
+    },
     "changes": {
         "title": "Registro delle modifiche",
         "none": "Ancora nessuna modifica.",

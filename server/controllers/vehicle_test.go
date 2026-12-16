@@ -344,3 +344,23 @@ func TestChangeLog(t *testing.T) {
 		t.Error("log not deleted with the vehicle")
 	}
 }
+
+func TestDocumentExpiry(t *testing.T) {
+	a := newTestApp(t)
+	anna := a.user("anna", db.USER)
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("panda")))
+	v := "/vehicles/" + vehicle
+	if w := a.upload(anna, v+"/attachments", "policy.pdf", map[string]string{"title": "Insurance", "docType": "insurance", "expiresOn": "2027-03-31"}); w.Code != 200 {
+		t.Fatalf("upload: %d %s", w.Code, w.Body)
+	}
+	if w := a.upload(anna, v+"/attachments", "x.pdf", map[string]string{"title": "x", "expiresOn": "soon"}); w.Code != 422 {
+		t.Errorf("bad date accepted: %d", w.Code)
+	}
+	var r db.Reminder
+	if db.DB.First(&r, "vehicle_id = ?", vehicle).Error != nil || r.DueDate != "2027-03-31" || r.Title != "Insurance" {
+		t.Errorf("reminder: %+v", r)
+	}
+	if w := a.want(200, anna, "GET", v+"/attachments", nil); !strings.Contains(w.Body.String(), `"expiresOn":"2027-03-31"`) {
+		t.Errorf("expiry not listed: %s", w.Body)
+	}
+}

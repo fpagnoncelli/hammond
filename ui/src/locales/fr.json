@@ -74,6 +74,25 @@
     "odometer": "Odomètre",
     "odometerunknown": "Laissez vide si vous ne l'avez pas noté : ce plein n'entre alors pas dans la consommation.",
     "defaultvehicle": "Véhicule par défaut",
+    "reset": {
+        "title": "Réinitialiser le mot de passe",
+        "forgot": "Mot de passe oublié ?",
+        "intro": "Saisissez votre e-mail : s'il appartient à un utilisateur avec mot de passe, un lien pour en choisir un nouveau arrive sous quelques minutes.",
+        "send": "Envoyer le lien",
+        "sent": "Si l'adresse est correcte, l'e-mail arrive. Le lien est valable une heure.",
+        "save": "Enregistrer le nouveau mot de passe",
+        "done": "Mot de passe modifié."
+    },
+    "documents": {
+        "type": "Type de document",
+        "registration": "Carte grise",
+        "insurance": "Assurance",
+        "inspection": "Contrôle technique",
+        "manual": "Manuel",
+        "other": "Autre",
+        "expires": "Expire",
+        "expireshint": "Facultatif : ajoute un rappel pour ce jour."
+    },
     "changes": {
         "title": "Historique des modifications",
         "none": "Aucune modification.",
