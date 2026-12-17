@@ -32,6 +32,11 @@ type CreateVehicleRequest struct {
 	IsArchived    bool   `form:"isArchived" json:"isArchived"`
 	// Unchanged when missing, like Photo.
 	TankCapacities map[string]float32 `json:"tankCapacities" binding:"omitempty,max=10,dive,keys,max=50,endkeys,min=0,max=10000"`
+	UsesHours bool `form:"usesHours" json:"usesHours"`
+	// Unchanged when missing.
+	PurchasePrice *float32 `json:"purchasePrice" binding:"omitnil,min=0"`
+	PurchaseOdo   *int     `json:"purchaseOdo" binding:"omitnil,min=0"`
+	SalePrice     *float32 `json:"salePrice" binding:"omitnil,min=0"`
 	// Unchanged when missing.
 	Photo *string `form:"photo" json:"photo" binding:"omitnil,max=400000,eq=|startswith=data:image/jpeg;base64"`
 }
@@ -44,7 +49,12 @@ type UserVehicleSimpleModel struct {
 	UserID    string `json:"userId"`
 	VehicleID string `json:"vehicleId"`
 	IsOwner   bool   `json:"isOwner"`
+	Access    string `json:"access"`
 	Name      string `json:"name"`
+}
+
+type ShareVehicleRequest struct {
+	Access string `json:"access" binding:"omitempty,oneof=read fillups"`
 }
 
 type CreateFillupRequest struct {
@@ -61,6 +71,7 @@ type CreateFillupRequest struct {
 	HasMissedFillup *bool        `form:"hasMissedFillup" json:"HasMissedFillup"`
 	Comments        string       `form:"comments" json:"comments" `
 	FillingStation  string       `form:"fillingStation" json:"fillingStation"`
+	ChargeLocation  string       `form:"chargeLocation" json:"chargeLocation" binding:"omitempty,oneof=home public"`
 	UserID          string       `form:"userId" json:"userId" binding:"required"`
 	Date            time.Time    `form:"date" json:"date" binding:"required" time_format:"2006-01-02"`
 	FuelSubType     string       `form:"fuelSubType" json:"fuelSubType"`
@@ -84,13 +95,18 @@ type CreateExpenseRequest struct {
 
 	Comments    string    `form:"comments" json:"comments" `
 	ExpenseType string    `form:"expenseType" json:"expenseType"`
+	Category    string    `form:"category" json:"category" binding:"omitempty,oneof=service repair tyres inspection insurance tax parking toll cleaning other"`
 	UserID      string    `form:"userId" json:"userId" binding:"required"`
 	Date        time.Time `form:"date" json:"date" binding:"required" time_format:"2006-01-02"`
+	// Optional, on create: a reminder of the vehicle this expense completes.
+	ReminderID string `form:"reminderId" json:"reminderId" binding:"omitempty,uuid"`
 }
 
 type CreateVehicleAttachmentModel struct {
 	Title   string `form:"title" json:"title" binding:"required"`
 	EntryID string `form:"entryId" json:"entryId"`
+	DocType   string `form:"docType" json:"docType" binding:"omitempty,oneof=registration insurance inspection manual other"`
+	ExpiresOn string `form:"expiresOn" json:"expiresOn" binding:"omitempty,datetime=2006-01-02"`
 }
 
 type VehicleStatsModel struct {

@@ -51,6 +51,15 @@ export default {
           <o-button variant="primary" tag="router-link" to="/import/generic">{{ $t('import') }}</o-button>
         </div>
       </div>
+
+      <div class="column is-one-third">
+        <div class="box">
+          <h1 class="title">{{ $t('importother.title') }}</h1>
+          <p>{{ $t('importother.hint') }}</p>
+          <br />
+          <o-button variant="primary" tag="router-link" to="/import/other">{{ $t('import') }}</o-button>
+        </div>
+      </div>
     </div>
   </Layout>
 </template>

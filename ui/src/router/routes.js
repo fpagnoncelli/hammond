@@ -88,6 +88,11 @@ export default [
     },
   },
   {
+    path: '/reset-password',
+    name: 'reset-password',
+    component: lazyLoadView(() => import('@views/passwordReset.vue')),
+  },
+  {
     path: '/login/oidc',
     name: 'login-oidc',
     component: lazyLoadView(() => import('@views/oidcCallback.vue')),
@@ -160,6 +165,17 @@ export default [
     path: '/vehicles/:vehicleId',
     name: 'vehicle-detail',
     component: lazyLoadView(() => import('@views/vehicle.vue')),
+    meta: {
+      authRequired: true,
+      tmp: {},
+      beforeResolve: (routeTo) => loadVehicle(routeTo),
+    },
+    props: (route) => ({ vehicle: route.meta.tmp.vehicle }),
+  },
+  {
+    path: '/vehicles/:vehicleId/sheet',
+    name: 'vehicle-sheet',
+    component: lazyLoadView(() => import('@views/vehicleSheet.vue')),
     meta: {
       authRequired: true,
       tmp: {},
@@ -269,6 +285,14 @@ export default [
       authRequired: true,
     },
     props: currentUserProps,
+  },
+  {
+    path: '/import/other',
+    name: 'import-other',
+    component: lazyLoadView(() => import('@views/import-other.vue')),
+    meta: {
+      authRequired: true,
+    },
   },
   {
     path: '/import/generic',

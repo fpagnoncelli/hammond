@@ -73,6 +73,134 @@
     "details": "Details",
     "odometer": "Kilometerzähler",
     "odometerunknown": "Leer lassen, wenn nicht notiert: diese Tankung zählt dann nicht zum Verbrauch.",
+    "defaultvehicle": "Standardfahrzeug",
+    "reset": {
+        "title": "Passwort zurücksetzen",
+        "forgot": "Passwort vergessen?",
+        "intro": "Gib deine E-Mail ein: gehört sie zu einem Benutzer mit Passwort-Anmeldung, kommt in wenigen Minuten ein Link für ein neues Passwort.",
+        "send": "Link senden",
+        "sent": "Wenn die Adresse stimmt, ist die E-Mail unterwegs. Der Link gilt eine Stunde.",
+        "save": "Neues Passwort speichern",
+        "done": "Passwort geändert."
+    },
+    "documents": {
+        "type": "Dokumentart",
+        "registration": "Fahrzeugschein",
+        "insurance": "Versicherung",
+        "inspection": "Hauptuntersuchung",
+        "manual": "Handbuch",
+        "other": "Sonstiges",
+        "expires": "Läuft ab",
+        "expireshint": "Optional: fügt eine Erinnerung für diesen Tag hinzu."
+    },
+    "changes": {
+        "title": "Änderungsverlauf",
+        "none": "Noch keine Änderungen.",
+        "more": "Alle anzeigen",
+        "create": "{user} hat hinzugefügt: {what}",
+        "update": "{user} hat geändert: {what}",
+        "delete": "{user} hat gelöscht: {what}",
+        "entity": {
+            "vehicle": "das Fahrzeug",
+            "fillups": "eine Tankung",
+            "expenses": "eine Ausgabe",
+            "reminders": "eine Erinnerung",
+            "odoReadings": "einen Kilometerstand",
+            "users": "die Freigabe",
+            "attachments": "einen Anhang",
+            "import": "einen Import"
+        }
+    },
+    "totp": {
+        "title": "Zwei-Schritt-Anmeldung",
+        "intro": "Bei jeder Anmeldung mit Passwort zusätzlich einen Code aus einer Authenticator-App verlangen.",
+        "on": "Die Zwei-Schritt-Anmeldung ist aktiv.",
+        "start": "Aktivieren",
+        "scan": "Scanne den QR-Code mit einer Authenticator-App und gib den angezeigten Code ein.",
+        "manual": "Oder tippe diesen Schlüssel ein:",
+        "code": "Code",
+        "codehint": "Gib den 6-stelligen Code der App oder einen Wiederherstellungscode ein.",
+        "enable": "Bestätigen und aktivieren",
+        "disable": "Deaktivieren",
+        "recoveryhint": "Bewahre diese Wiederherstellungscodes sicher auf: jeder ersetzt einmal einen Code, falls du das Handy verlierst.",
+        "enabled": "Zwei-Schritt-Anmeldung aktiviert",
+        "disabled": "Zwei-Schritt-Anmeldung deaktiviert",
+        "reset": "Zwei-Schritt-Anmeldung entfernen"
+    },
+    "importother": {
+        "title": "LubeLogger und May",
+        "hint": "Tankungen, Ladungen und Ausgaben aus einem LubeLogger- oder May-Export in eines deiner Fahrzeuge.",
+        "source": "Von",
+        "dateorder": "Datumsformat in den Dateien",
+        "files": "Exportdateien",
+        "lubehint": "Wähle die Tank-CSV und optional die für Service, Reparaturen und Steuern.",
+        "fromvehicle": "Fahrzeug in der Datei",
+        "preview": "{fillups} Tankungen und {expenses} Ausgaben zu importieren."
+    },
+    "hourshort": "h",
+    "useshours": "Zählt Betriebsstunden",
+    "useshourshint": "Für Boote, Traktoren und andere Maschinen: der Zähler zeigt Stunden statt Strecke.",
+    "charge": {
+        "label": "Wo",
+        "home": "Zuhause",
+        "public": "Ladesäule"
+    },
+    "search": {
+        "placeholder": "Suchen: Art, Tankstelle, Notizen…",
+        "allyears": "Alle Jahre"
+    },
+    "sheet": {
+        "title": "Fahrzeugblatt",
+        "print": "Drucken oder als PDF speichern",
+        "period": "Zeitraum"
+    },
+    "ownership": {
+        "title": "Gesamtkosten",
+        "purchase": "Kaufpreis",
+        "depreciation": "Wertverlust",
+        "running": "Betriebskosten",
+        "total": "Gesamt",
+        "purchaseprice": "Kaufpreis",
+        "purchaseodo": "Kilometerstand beim Kauf",
+        "saleprice": "Verkaufspreis",
+        "hint": "Optional: für die Gesamtkosten. Den Verkaufspreis beim Verkauf eintragen."
+    },
+    "whatsnew": {
+        "title": "Neu in Hammond {version}",
+        "ok": "Verstanden",
+        "1_8": {
+            "defaultvehicle": "Wähle in den Einstellungen ein Standardfahrzeug: es steht auf der Startseite oben.",
+            "reminder": "Eine Ausgabe kann eine Erinnerung erledigen: wähle sie im Ausgabenformular.",
+            "categories": "Ausgaben können eine Kategorie haben, und jedes Fahrzeug zeigt seinen Wartungsverlauf.",
+            "sharing": "Beim Teilen eines Fahrzeugs wählst du, wer alles, nur Tankungen oder nichts ändern darf."
+        }
+    },
+    "sharing": {
+        "full": "Darf alles ändern",
+        "fillups": "Nur Tankungen",
+        "read": "Nur lesen",
+        "saved": "Gespeichert"
+    },
+    "category": "Kategorie",
+    "categories": {
+        "service": "Inspektion",
+        "repair": "Reparatur",
+        "tyres": "Reifen",
+        "inspection": "Hauptuntersuchung",
+        "insurance": "Versicherung",
+        "tax": "Steuer",
+        "parking": "Parken",
+        "toll": "Maut",
+        "cleaning": "Reinigung",
+        "other": "Sonstiges"
+    },
+    "maintenance": {
+        "title": "Wartungsverlauf"
+    },
+    "completesreminder": "Erledigt die Erinnerung",
+    "completesreminderhint": "Die Erinnerung springt zum nächsten Termin, als hättest du sie erledigt.",
+    "defaultvehiclehint": "Wird auf der Startseite zuerst angezeigt.",
+    "none": "Keines",
     "languageauto": "Automatisch (Browsersprache)",
     "language": "Sprache",
     "theme": "Design",

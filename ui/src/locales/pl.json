@@ -73,6 +73,134 @@
     "details": "Szczegóły",
     "odometer": "Licznik kilometrów",
     "odometerunknown": "Zostaw puste, jeśli nie zapisałeś: to tankowanie nie wejdzie do zużycia.",
+    "defaultvehicle": "Domyślny pojazd",
+    "reset": {
+        "title": "Resetuj hasło",
+        "forgot": "Nie pamiętasz hasła?",
+        "intro": "Podaj e-mail: jeśli należy do użytkownika logującego się hasłem, w ciągu kilku minut przyjdzie link do ustawienia nowego.",
+        "send": "Wyślij link",
+        "sent": "Jeśli adres jest poprawny, e-mail jest w drodze. Link działa godzinę.",
+        "save": "Zapisz nowe hasło",
+        "done": "Hasło zmienione."
+    },
+    "documents": {
+        "type": "Rodzaj dokumentu",
+        "registration": "Dowód rejestracyjny",
+        "insurance": "Ubezpieczenie",
+        "inspection": "Przegląd",
+        "manual": "Instrukcja",
+        "other": "Inne",
+        "expires": "Wygasa",
+        "expireshint": "Opcjonalne: dodaje przypomnienie na ten dzień."
+    },
+    "changes": {
+        "title": "Historia zmian",
+        "none": "Brak zmian.",
+        "more": "Pokaż wszystko",
+        "create": "{user} dodał(a): {what}",
+        "update": "{user} zmienił(a): {what}",
+        "delete": "{user} usunął(ęła): {what}",
+        "entity": {
+            "vehicle": "pojazd",
+            "fillups": "tankowanie",
+            "expenses": "wydatek",
+            "reminders": "przypomnienie",
+            "odoReadings": "odczyt licznika",
+            "users": "udostępnianie",
+            "attachments": "załącznik",
+            "import": "import"
+        }
+    },
+    "totp": {
+        "title": "Logowanie dwuetapowe",
+        "intro": "Przy każdym logowaniu hasłem wymagaj kodu z aplikacji uwierzytelniającej.",
+        "on": "Logowanie dwuetapowe jest włączone.",
+        "start": "Włącz",
+        "scan": "Zeskanuj kod QR aplikacją uwierzytelniającą i wpisz pokazany kod.",
+        "manual": "Lub wpisz ten klucz:",
+        "code": "Kod",
+        "codehint": "Wpisz 6-cyfrowy kod z aplikacji lub kod odzyskiwania.",
+        "enable": "Potwierdź i włącz",
+        "disable": "Wyłącz",
+        "recoveryhint": "Zachowaj te kody odzyskiwania w bezpiecznym miejscu: każdy zastępuje kod jeden raz, jeśli zgubisz telefon.",
+        "enabled": "Logowanie dwuetapowe włączone",
+        "disabled": "Logowanie dwuetapowe wyłączone",
+        "reset": "Usuń logowanie dwuetapowe"
+    },
+    "importother": {
+        "title": "LubeLogger i May",
+        "hint": "Tankowania, ładowania i wydatki z eksportu LubeLogger lub May, do jednego z twoich pojazdów.",
+        "source": "Z",
+        "dateorder": "Daty w plikach",
+        "files": "Pliki eksportu",
+        "lubehint": "Wybierz CSV tankowań i opcjonalnie serwisu, napraw i podatków.",
+        "fromvehicle": "Pojazd w pliku",
+        "preview": "{fillups} tankowań i {expenses} wydatków do zaimportowania."
+    },
+    "hourshort": "h",
+    "useshours": "Liczy motogodziny",
+    "useshourshint": "Dla łodzi, ciągników i innych maszyn: licznik pokazuje godziny zamiast odległości.",
+    "charge": {
+        "label": "Gdzie",
+        "home": "Dom",
+        "public": "Ładowarka publiczna"
+    },
+    "search": {
+        "placeholder": "Szukaj: typ, stacja, notatki…",
+        "allyears": "Wszystkie lata"
+    },
+    "sheet": {
+        "title": "Karta pojazdu",
+        "print": "Drukuj lub zapisz jako PDF",
+        "period": "Okres"
+    },
+    "ownership": {
+        "title": "Całkowity koszt posiadania",
+        "purchase": "Cena zakupu",
+        "depreciation": "Utrata wartości",
+        "running": "Koszty eksploatacji",
+        "total": "Razem",
+        "purchaseprice": "Cena zakupu",
+        "purchaseodo": "Przebieg przy zakupie",
+        "saleprice": "Cena sprzedaży",
+        "hint": "Opcjonalne: do całkowitego kosztu posiadania. Dodaj cenę sprzedaży przy sprzedaży."
+    },
+    "whatsnew": {
+        "title": "Nowości w Hammond {version}",
+        "ok": "Rozumiem",
+        "1_8": {
+            "defaultvehicle": "Wybierz domyślny pojazd w Ustawieniach: będzie pierwszy na stronie głównej.",
+            "reminder": "Wydatek może zamknąć przypomnienie: wybierz je w formularzu wydatku.",
+            "categories": "Wydatki mogą mieć kategorię, a każdy pojazd pokazuje historię serwisową.",
+            "sharing": "Udostępniając pojazd, wybierz, kto może zmieniać wszystko, tylko tankowania lub nic."
+        }
+    },
+    "sharing": {
+        "full": "Może zmieniać wszystko",
+        "fillups": "Tylko tankowania",
+        "read": "Tylko odczyt",
+        "saved": "Zapisano"
+    },
+    "category": "Kategoria",
+    "categories": {
+        "service": "Serwis",
+        "repair": "Naprawa",
+        "tyres": "Opony",
+        "inspection": "Przegląd",
+        "insurance": "Ubezpieczenie",
+        "tax": "Podatek",
+        "parking": "Parking",
+        "toll": "Opłata drogowa",
+        "cleaning": "Mycie",
+        "other": "Inne"
+    },
+    "maintenance": {
+        "title": "Historia serwisowa"
+    },
+    "completesreminder": "Zamyka przypomnienie",
+    "completesreminderhint": "Przypomnienie przechodzi do następnego terminu, jakbyś oznaczył je jako zrobione.",
+    "defaultvehiclehint": "Wyświetlany jako pierwszy na stronie głównej.",
+    "none": "Brak",
     "languageauto": "Automatyczny (język przeglądarki)",
     "language": "Język",
     "theme": "Motyw",

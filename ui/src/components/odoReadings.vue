@@ -10,6 +10,7 @@ export default {
       type: String,
       required: true,
     },
+    hours: { type: Boolean, default: false },
     me: {
       type: Object,
       required: true,
@@ -27,7 +28,7 @@ export default {
   },
   computed: {
     unit() {
-      return this.$t('unit.short.' + this.me.distanceUnitDetail.key)
+      return this.hours ? this.$t('hourshort') : this.$t('unit.short.' + this.me.distanceUnitDetail.key)
     },
   },
   mounted() {

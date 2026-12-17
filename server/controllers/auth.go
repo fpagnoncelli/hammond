@@ -18,6 +18,8 @@ import (
 func RegisterAnonController(router *gin.RouterGroup) {
 	router.POST("/login", userLogin)
 	router.POST("/auth/initialize", initializeSystem)
+	router.POST("/auth/forgot", forgotPassword)
+	router.POST("/auth/reset", resetPassword)
 
 }
 func RegisterAuthController(router *gin.RouterGroup) {
@@ -26,6 +28,9 @@ func RegisterAuthController(router *gin.RouterGroup) {
 	router.GET("/me", me)
 	router.POST("/register", ShouldBeAdmin(), userRegister)
 	router.POST("/changePassword", changePassword)
+	router.POST("/me/totp/setup", startTotp)
+	router.POST("/me/totp/enable", enableTotp)
+	router.POST("/me/totp/disable", disableTotp)
 
 }
 
@@ -106,6 +111,16 @@ func userLogin(c *gin.Context) {
 	if user.ManagedBy != "" {
 		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("this user logs in with single sign-on")))
 		return
+	}
+	if user.TotpEnabled {
+		if loginRequest.Code == "" {
+			c.JSON(http.StatusUnauthorized, gin.H{"totpRequired": true})
+			return
+		}
+		if err := service.CheckTotp(user, loginRequest.Code); err != nil {
+			c.JSON(http.StatusForbidden, common.NewError("login", err))
+			return
+		}
 	}
 	UpdateContextUserModel(c, user.ID)
 	token, refreshToken := common.GenToken(user.ID, user.Role)
@@ -192,4 +207,74 @@ func changePassword(c *gin.Context) {
 	user.SetPassword(request.NewPassword)
 	success, _ := service.UpdatePassword(user.ID, request.NewPassword)
 	c.JSON(http.StatusOK, success)
+}
+
+func totpUser(c *gin.Context) (*db.User, bool) {
+	user, err := service.GetUserById(currentUserID(c))
+	if err != nil {
+		c.JSON(http.StatusUnprocessableEntity, common.NewError("totp", err))
+		return nil, false
+	}
+	if user.ManagedBy != "" {
+		c.JSON(http.StatusForbidden, common.NewError("totp", errors.New("two-step login is managed by single sign-on")))
+		return nil, false
+	}
+	return user, true
+}
+
+func startTotp(c *gin.Context) {
+	user, ok := totpUser(c)
+	if !ok {
+		return
+	}
+	secret, uri, err := service.StartTotp(user)
+	if err != nil {
+		c.JSON(http.StatusUnprocessableEntity, common.NewError("totp", err))
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"secret": secret, "uri": uri})
+}
+
+func enableTotp(c *gin.Context) {
+	var request models.TotpCodeRequest
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+		return
+	}
+	user, ok := totpUser(c)
+	if !ok {
+		return
+	}
+	codes, err := service.EnableTotp(user, strings.TrimSpace(request.Code))
+	if err != nil {
+		c.JSON(http.StatusUnprocessableEntity, common.NewError("totp", err))
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"recoveryCodes": codes})
+}
+
+// disableTotp needs a valid code, so a stolen session cannot turn it off.
+func disableTotp(c *gin.Context) {
+	var request models.TotpCodeRequest
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+		return
+	}
+	user, ok := totpUser(c)
+	if !ok {
+		return
+	}
+	if !user.TotpEnabled {
+		c.JSON(http.StatusOK, gin.H{})
+		return
+	}
+	if err := service.CheckTotp(user, request.Code); err != nil {
+		c.JSON(http.StatusForbidden, common.NewError("totp", err))
+		return
+	}
+	if err := service.DisableTotp(user.ID); err != nil {
+		c.JSON(http.StatusInternalServerError, common.NewError("totp", err))
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{})
 }

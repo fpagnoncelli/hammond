@@ -87,6 +87,26 @@ func IsVehicleUser(vehicleId, userId string) (bool, error) {
 	return count > 0, err
 }
 
+// EntryDistanceUnit is the unit stored with a new entry: engine hours are kept
+// as they are (no mile conversion), so the unit is kilometres for them.
+func EntryDistanceUnit(vehicleId string, userUnit DistanceUnit) DistanceUnit {
+	var vehicle Vehicle
+	if DB.Select("uses_hours").First(&vehicle, "id = ?", vehicleId).Error == nil && vehicle.UsesHours {
+		return KILOMETERS
+	}
+	return userUnit
+}
+
+// GetVehicleAccess returns what the user may change on the vehicle; the owner may change everything.
+func GetVehicleAccess(vehicleId, userId string) (string, error) {
+	var mapping UserVehicle
+	err := DB.Where("vehicle_id = ? AND user_id = ?", vehicleId, userId).First(&mapping).Error
+	if err != nil || mapping.IsOwner {
+		return AccessFull, err
+	}
+	return mapping.Access, nil
+}
+
 func IsVehicleOwner(vehicleId, userId string) (bool, error) {
 	var count int64
 	err := DB.Model(&UserVehicle{}).Where("vehicle_id = ? AND user_id = ? AND is_owner = 1", vehicleId, userId).Count(&count).Error
@@ -114,7 +134,7 @@ func GetVehicleUsers(vehicleId string) (*[]UserVehicle, error) {
 	return &mapping, nil
 }
 
-func ShareVehicle(vehicleId, userId string) error {
+func ShareVehicle(vehicleId, userId, access string) error {
 	var mapping UserVehicle
 
 	tx := DB.Where("vehicle_id = ? AND user_id = ?", vehicleId, userId).First(&mapping)
@@ -124,11 +144,15 @@ func ShareVehicle(vehicleId, userId string) error {
 			UserID:    userId,
 			VehicleID: vehicleId,
 			IsOwner:   false,
+			Access:    access,
 		}
 		tx = DB.Create(&newMapping)
 		return tx.Error
 	}
-	return nil
+	if tx.Error != nil {
+		return tx.Error
+	}
+	return DB.Model(&UserVehicle{}).Where("vehicle_id = ? AND user_id = ?", vehicleId, userId).Update("access", access).Error
 }
 func TransferVehicle(vehicleId, ownerId, newUserID string) error {
 
@@ -335,7 +359,7 @@ func GetVehicleAttachments(vehicleId string) (*[]Attachment, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = DB.Model(vehicle).Select("attachments.*,vehicle_attachments.title,vehicle_attachments.entry_id").Preload("User", onlyName).Association("Attachments").Find(&attachments)
+	err = DB.Model(vehicle).Select("attachments.*,vehicle_attachments.title,vehicle_attachments.entry_id,vehicle_attachments.doc_type,vehicle_attachments.expires_on").Preload("User", onlyName).Association("Attachments").Find(&attachments)
 	if err != nil {
 		return nil, err
 	}

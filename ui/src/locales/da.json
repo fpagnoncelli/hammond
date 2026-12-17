@@ -73,6 +73,134 @@
     "details": "Detaljer",
     "odometer": "Kilometertæller",
     "odometerunknown": "Lad feltet stå tomt, hvis du ikke noterede det: tankningen tæller så ikke med i forbruget.",
+    "defaultvehicle": "Standardkøretøj",
+    "reset": {
+        "title": "Nulstil adgangskoden",
+        "forgot": "Glemt adgangskoden?",
+        "intro": "Indtast din e-mail: hvis den tilhører en bruger med adgangskode, kommer der et link til en ny inden for få minutter.",
+        "send": "Send linket",
+        "sent": "Hvis adressen er rigtig, er e-mailen på vej. Linket gælder i en time.",
+        "save": "Gem den nye adgangskode",
+        "done": "Adgangskoden er ændret."
+    },
+    "documents": {
+        "type": "Dokumenttype",
+        "registration": "Registreringsattest",
+        "insurance": "Forsikring",
+        "inspection": "Syn",
+        "manual": "Manual",
+        "other": "Andet",
+        "expires": "Udløber",
+        "expireshint": "Valgfrit: tilføjer en påmindelse den dag."
+    },
+    "changes": {
+        "title": "Ændringslog",
+        "none": "Ingen ændringer endnu.",
+        "more": "Vis alle",
+        "create": "{user} tilføjede: {what}",
+        "update": "{user} ændrede: {what}",
+        "delete": "{user} slettede: {what}",
+        "entity": {
+            "vehicle": "køretøjet",
+            "fillups": "en tankning",
+            "expenses": "en udgift",
+            "reminders": "en påmindelse",
+            "odoReadings": "en kilometeraflæsning",
+            "users": "delingen",
+            "attachments": "en vedhæftning",
+            "import": "en import"
+        }
+    },
+    "totp": {
+        "title": "Totrinslogin",
+        "intro": "Kræv en kode fra en godkendelsesapp ved hvert login med adgangskode.",
+        "on": "Totrinslogin er slået til.",
+        "start": "Slå til",
+        "scan": "Scan QR-koden med en godkendelsesapp, og indtast den viste kode.",
+        "manual": "Eller indtast denne nøgle:",
+        "code": "Kode",
+        "codehint": "Indtast den 6-cifrede kode fra appen eller en gendannelseskode.",
+        "enable": "Bekræft og slå til",
+        "disable": "Slå fra",
+        "recoveryhint": "Gem disse gendannelseskoder et sikkert sted: hver erstatter en kode én gang, hvis du mister telefonen.",
+        "enabled": "Totrinslogin slået til",
+        "disabled": "Totrinslogin slået fra",
+        "reset": "Fjern totrinslogin"
+    },
+    "importother": {
+        "title": "LubeLogger og May",
+        "hint": "Tankninger, opladninger og udgifter fra en LubeLogger- eller May-eksport til et af dine køretøjer.",
+        "source": "Fra",
+        "dateorder": "Datoer i filerne",
+        "files": "Eksportfiler",
+        "lubehint": "Vælg tanknings-CSV'en og eventuelt dem for service, reparationer og afgifter.",
+        "fromvehicle": "Køretøj i filen",
+        "preview": "{fillups} tankninger og {expenses} udgifter at importere."
+    },
+    "hourshort": "t",
+    "useshours": "Tæller motortimer",
+    "useshourshint": "Til både, traktorer og andre maskiner: måleren viser timer i stedet for afstand.",
+    "charge": {
+        "label": "Hvor",
+        "home": "Hjemme",
+        "public": "Offentlig lader"
+    },
+    "search": {
+        "placeholder": "Søg: type, tankstation, noter…",
+        "allyears": "Alle år"
+    },
+    "sheet": {
+        "title": "Køretøjsark",
+        "print": "Udskriv eller gem som PDF",
+        "period": "Periode"
+    },
+    "ownership": {
+        "title": "Samlede ejeromkostninger",
+        "purchase": "Købspris",
+        "depreciation": "Værditab",
+        "running": "Driftsomkostninger",
+        "total": "I alt",
+        "purchaseprice": "Købspris",
+        "purchaseodo": "Kilometerstand ved køb",
+        "saleprice": "Salgspris",
+        "hint": "Valgfrit: til de samlede ejeromkostninger. Tilføj salgsprisen, når du sælger."
+    },
+    "whatsnew": {
+        "title": "Nyt i Hammond {version}",
+        "ok": "Forstået",
+        "1_8": {
+            "defaultvehicle": "Vælg et standardkøretøj i Indstillinger: det vises først på forsiden.",
+            "reminder": "En udgift kan afslutte en påmindelse: vælg den i udgiftsformularen.",
+            "categories": "Udgifter kan have en kategori, og hvert køretøj viser sin vedligeholdelseshistorik.",
+            "sharing": "Når du deler et køretøj, vælger du, hvem der kan ændre alt, kun tankninger eller intet."
+        }
+    },
+    "sharing": {
+        "full": "Kan ændre alt",
+        "fillups": "Kun tankninger",
+        "read": "Kun læse",
+        "saved": "Gemt"
+    },
+    "category": "Kategori",
+    "categories": {
+        "service": "Service",
+        "repair": "Reparation",
+        "tyres": "Dæk",
+        "inspection": "Syn",
+        "insurance": "Forsikring",
+        "tax": "Afgift",
+        "parking": "Parkering",
+        "toll": "Bompenge",
+        "cleaning": "Vask",
+        "other": "Andet"
+    },
+    "maintenance": {
+        "title": "Vedligeholdelseshistorik"
+    },
+    "completesreminder": "Afslutter påmindelsen",
+    "completesreminderhint": "Påmindelsen går videre til næste forfald, som hvis du markerede den udført.",
+    "defaultvehiclehint": "Vises først på forsiden.",
+    "none": "Intet",
     "languageauto": "Automatisk (browserens sprog)",
     "language": "Sprog",
     "theme": "Tema",

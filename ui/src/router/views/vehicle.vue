@@ -8,6 +8,8 @@ import ReminderList from '@components/reminderList.vue'
 import ShareVehicle from '@components/shareVehicle.vue'
 import YearlyCosts from '@components/yearlyCosts.vue'
 import OdoReadings from '@components/odoReadings.vue'
+import MaintenanceHistory from '@components/maintenanceHistory.vue'
+import ChangeLog from '@components/changeLog.vue'
 import MileageChart from '@components/mileageChart.vue'
 import SpendCharts from '@components/spendCharts.vue'
 import { useAuthStore } from '@state/auth'
@@ -17,6 +19,7 @@ import { useVehiclesStore } from '@state/vehicles'
 import { formatCurrency } from '@utils/currency'
 import { downloadCsv, entriesToCsv } from '@utils/csv-export'
 import { dateRangeStart } from '@utils/date-range'
+import { entryYears, searchEntries } from '@utils/search'
 import { formatDate } from '@utils/format-date'
 import { averageMileage, byTank, mileageUnit, mileageUnits, tankRange } from '@utils/mileage'
 import { confirmDialog, openModal, toastError, toastSuccess } from '@utils/notify'
@@ -25,7 +28,7 @@ const hiddenMobile = { class: 'is-hidden-mobile' }
 const hiddenDesktop = { class: 'is-hidden-desktop' }
 
 export default {
-  components: { CropButton, Layout, MileageChart, OdoReadings, ReminderList, SpendCharts, YearlyCosts },
+  components: { ChangeLog, CropButton, Layout, MaintenanceHistory, MileageChart, OdoReadings, ReminderList, SpendCharts, YearlyCosts },
   props: {
     vehicle: {
       type: Object,
@@ -41,9 +44,13 @@ export default {
       file: null,
       tryingToUpload: false,
       title: '',
+      docType: '',
+      expiresOn: '',
       stats: null,
       users: [],
       dateRangeOption: 'past_30_days',
+      fillupSearch: { query: '', year: '' },
+      expenseSearch: { query: '', year: '' },
       mileageUnits,
       mileageOption: window.localStorage.getItem('mileageOption') || 'litre_100km',
       mileages: [],
@@ -61,6 +68,21 @@ export default {
     ...mapState(useUsersStore, ['me']),
     ...mapState(useAuthStore, ['currentUser']),
     ...mapState(useUtilsStore, ['isMobile']),
+    shownFillups() {
+      const { query, year } = this.fillupSearch
+      return searchEntries(this.fillups, query, (f) => [f.fuelSubType, f.fillingStation, f.comments, f.user?.name], year)
+    },
+    shownExpenses() {
+      const { query, year } = this.expenseSearch
+      const texts = (e) => [e.expenseType, e.comments, e.user?.name, e.category && this.$t('categories.' + e.category)]
+      return searchEntries(this.expenses, query, texts, year)
+    },
+    fillupYears() {
+      return entryYears(this.fillups)
+    },
+    expenseYears() {
+      return entryYears(this.expenses)
+    },
     dateRangeOptions() {
       return [
         { label: this.$t('thisweek'), value: 'this_week' },
@@ -83,7 +105,7 @@ export default {
         const value = this.formatMileage(averageMileage(entries, this.mileageOption), entries[0])
         if (i > 0 && value === '-') return []
         const range = tankRange(this.vehicle, name, entries)
-        const unit = this.$t('unit.short.' + this.me.distanceUnitDetail.key)
+        const unit = this.vehicle.usesHours ? this.$t('hourshort') : this.$t('unit.short.' + this.me.distanceUnitDetail.key)
         return [
           { label: `${this.$t('avgconsumption')} ${name}`, value },
           ...(range ? [{ label: `${this.$t('range')} ${name}`, value: `~${this.formatNumber(Math.round(range))} ${unit}` }] : []),
@@ -129,8 +151,14 @@ export default {
     formatNumber(value) {
       return value.toLocaleString(undefined, { maximumFractionDigits: 2 })
     },
+    // Engine-hour vehicles: fuel per hour, from the server's "per 100 km" figure.
     formatMileage(value, entry) {
-      return value ? `${this.formatNumber(value)} ${mileageUnit(this.mileageOption, entry.fuelUnitDetail.key)}` : '-'
+      if (!value) return '-'
+      if (this.vehicle.usesHours) {
+        const perHour = this.mileageOption === 'litre_100km' ? value / 100 : 1 / value
+        return `${this.formatNumber(perHour)} ${this.$t('unit.short.' + entry.fuelUnitDetail.key)}/${this.$t('hourshort')}`
+      }
+      return `${this.formatNumber(value)} ${mileageUnit(this.mileageOption, entry.fuelUnitDetail.key)}`
     },
     mileageOf(fillup) {
       const entry = this.mileages.find((x) => x.fillupId === fillup.id)
@@ -292,12 +320,16 @@ export default {
       const formData = new FormData()
       formData.append('file', this.file, this.file.name)
       formData.append('title', this.title)
+      formData.append('docType', this.docType)
+      formData.append('expiresOn', this.expiresOn)
       axios
         .post(`/api/vehicles/${this.vehicle.id}/attachments`, formData)
         .then(() => {
           toastSuccess(this.$t('fileuploaded'))
           this.file = null
           this.title = ''
+          this.docType = ''
+          this.expiresOn = ''
           this.fetchAttachments()
         })
         .catch((ex) => {
@@ -380,9 +412,16 @@ export default {
     <ReminderList :vehicle="vehicle" @done="refreshExpenses" />
     <div class="box">
       <h1 class="title is-4">{{ $t('pastfillups') }}</h1>
+      <o-field v-if="fillups.length > 5" grouped>
+        <o-input v-model="fillupSearch.query" :placeholder="$t('search.placeholder')" type="search" expanded />
+        <o-select v-model="fillupSearch.year">
+          <option value="">{{ $t('search.allyears') }}</option>
+          <option v-for="y in fillupYears" :key="y" :value="y">{{ y }}</option>
+        </o-select>
+      </o-field>
 
       <o-table
-        :data="fillups"
+        :data="shownFillups"
         hoverable
         mobile-cards
         :detailed="isMobile"
@@ -395,6 +434,7 @@ export default {
         </o-table-column>
         <o-table-column v-slot="props" field="fuelSubType" :label="$t('fuelsubtype')">
           {{ props.row.fuelSubType }}
+          <span v-if="props.row.chargeLocation" class="tag ml-1">{{ $t('charge.' + props.row.chargeLocation) }}</span>
         </o-table-column>
         <o-table-column v-slot="props" field="fuelQuantity" :label="$t('quantity')" :td-attrs="hiddenMobile" numeric>
           {{ `${props.row.fuelQuantity} ${$t('unit.short.' + props.row.fuelUnitDetail.key)}` }}
@@ -442,7 +482,7 @@ export default {
           <o-icon pack="fas" :icon="props.row.isTankFull ? 'check' : 'times'" variant="info"></o-icon>
         </o-table-column>
         <o-table-column v-slot="props" field="odoReading" :label="$t('odometer')" :td-attrs="hiddenMobile" numeric>
-          {{ props.row.odoReading ? `${props.row.odoReading} ${$t('unit.short.' + me.distanceUnitDetail.key)}` : '' }}
+          {{ props.row.odoReading ? `${props.row.odoReading} ${(vehicle?.usesHours ? $t('hourshort') : $t('unit.short.' + me.distanceUnitDetail.key))}` : '' }}
         </o-table-column>
         <o-table-column v-slot="props" field="fillingStation" :label="$t('gasstation')" :td-attrs="hiddenMobile">
           {{ `${props.row.fillingStation}` }}
@@ -482,19 +522,27 @@ export default {
     <br />
     <div class="box">
       <h1 class="title is-4">{{ $t('expenses') }}</h1>
+      <o-field v-if="expenses.length > 5" grouped>
+        <o-input v-model="expenseSearch.query" :placeholder="$t('search.placeholder')" type="search" expanded />
+        <o-select v-model="expenseSearch.year">
+          <option value="">{{ $t('search.allyears') }}</option>
+          <option v-for="y in expenseYears" :key="y" :value="y">{{ y }}</option>
+        </o-select>
+      </o-field>
 
-      <o-table :data="expenses" hoverable mobile-cards paginated :per-page="10">
+      <o-table :data="shownExpenses" hoverable mobile-cards paginated :per-page="10">
         <o-table-column v-slot="props" field="date" :label="$t('date')">
           {{ formatDate(props.row.date) }}
         </o-table-column>
         <o-table-column v-slot="props" field="expenseType" :label="$t('expensetype')">
-          {{ `${props.row.expenseType}` }}
+          <span v-if="props.row.category" class="tag mr-1">{{ $t('categories.' + props.row.category) }}</span>
+          {{ props.row.expenseType }}
         </o-table-column>
         <o-table-column v-slot="props" field="amount" :label="$t('total')" :td-attrs="hiddenMobile" sortable numeric>
           {{ formatCurrency(props.row.amount, props.row.currency) }}
         </o-table-column>
         <o-table-column v-slot="props" field="odoReading" :label="$t('odometer')" numeric>
-          {{ props.row.odoReading ? `${props.row.odoReading} ${$t('unit.short.' + me.distanceUnitDetail.key)}` : '' }}
+          {{ props.row.odoReading ? `${props.row.odoReading} ${(vehicle?.usesHours ? $t('hourshort') : $t('unit.short.' + me.distanceUnitDetail.key))}` : '' }}
         </o-table-column>
         <o-table-column v-if="users.length > 1" v-slot="props" field="userId" :label="$t('by')">
           {{ `${props.row.user.name}` }}
@@ -551,6 +599,17 @@ export default {
                 <o-field>
                   <o-input v-model="title" required :placeholder="$t('labelforfile')"></o-input>
                 </o-field>
+                <o-field>
+                  <o-select v-model="docType" :placeholder="$t('documents.type')">
+                    <option value="">{{ $t('documents.type') }}</option>
+                    <option v-for="t in ['registration', 'insurance', 'inspection', 'manual', 'other']" :key="t" :value="t">
+                      {{ $t('documents.' + t) }}
+                    </option>
+                  </o-select>
+                </o-field>
+                <o-field :title="$t('documents.expireshint')">
+                  <o-input v-model="expiresOn" type="date" :placeholder="$t('documents.expires')" />
+                </o-field>
 
                 <o-field class="buttons">
                   <CropButton v-model="file" />
@@ -572,7 +631,11 @@ export default {
       <o-table :data="attachments" hoverable mobile-cards>
         <o-table-column v-slot="props" field="title" :label="$t('title')">
           {{ props.row.title }}
-          <p class="help">{{ entryOf(props.row) }}</p>
+          <span v-if="props.row.docType" class="tag ml-1">{{ $t('documents.' + props.row.docType) }}</span>
+          <p class="help">
+            {{ entryOf(props.row) }}
+            <template v-if="props.row.expiresOn">{{ $t('documents.expires') }}: {{ formatDate(props.row.expiresOn) }}</template>
+          </p>
         </o-table-column>
         <o-table-column v-slot="props" field="originalName" :label="$t('name')">
           {{ `${props.row.originalName}` }}
@@ -596,8 +659,10 @@ export default {
         <template #empty>{{ $t('noattachments') }}</template>
       </o-table>
     </div>
-    <OdoReadings :vehicle-id="vehicle.id" :me="me" @changed="readings = $event" />
-    <YearlyCosts :fillups="fillups" :expenses="expenses" :me="me" :readings="readings" />
+    <OdoReadings :vehicle-id="vehicle.id" :hours="vehicle.usesHours" :me="me" @changed="readings = $event" />
+    <YearlyCosts :fillups="fillups" :expenses="expenses" :me="me" :readings="readings" :vehicle="vehicle" />
+    <MaintenanceHistory :expenses="expenses" :me="me" :vehicle="vehicle" />
+    <ChangeLog :vehicle-id="vehicle.id" />
     <div class="box">
       <div class="columns">
         <div class="column" :class="isMobile ? 'has-text-centered' : ''">
@@ -607,6 +672,12 @@ export default {
           <div class="columns is-pulled-right is-medium">
             <div class="column">
               <o-button :title="$t('exportcsvhint')" @click="exportCsv">CSV</o-button>
+              <o-button
+                class="ml-2"
+                tag="router-link"
+                :to="{ path: `/vehicles/${vehicle.id}/sheet`, query: { since: dateRangeOption } }"
+                >{{ $t('sheet.title') }}</o-button
+              >
             </div>
             <div class="column">
               <o-select v-model="mileageOption">
@@ -623,7 +694,7 @@ export default {
           </div>
         </div>
       </div>
-      <MileageChart :vehicle="vehicle" :since="startDate" :user="me" :height="300" :mileage-option="mileageOption" />
+      <MileageChart v-if="!vehicle.usesHours" :vehicle="vehicle" :since="startDate" :user="me" :height="300" :mileage-option="mileageOption" />
       <SpendCharts class="mt-5" :vehicle="vehicle" :fillups="fillups" :expenses="expenses" :since="startDate" />
     </div>
   </Layout>

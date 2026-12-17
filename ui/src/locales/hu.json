@@ -73,6 +73,134 @@
     "details": "Részletek",
     "odometer": "Kilóméter óra",
     "odometerunknown": "Hagyd üresen, ha nem jegyezted fel: ez a tankolás nem számít bele a fogyasztásba.",
+    "defaultvehicle": "Alapértelmezett jármű",
+    "reset": {
+        "title": "Jelszó visszaállítása",
+        "forgot": "Elfelejtetted a jelszót?",
+        "intro": "Add meg az e-mail címed: ha jelszavas felhasználóé, pár percen belül jön egy link az új jelszóhoz.",
+        "send": "Link küldése",
+        "sent": "Ha a cím helyes, az e-mail úton van. A link egy óráig érvényes.",
+        "save": "Új jelszó mentése",
+        "done": "Jelszó megváltoztatva."
+    },
+    "documents": {
+        "type": "Dokumentum típusa",
+        "registration": "Forgalmi engedély",
+        "insurance": "Biztosítás",
+        "inspection": "Műszaki vizsga",
+        "manual": "Kézikönyv",
+        "other": "Egyéb",
+        "expires": "Lejár",
+        "expireshint": "Opcionális: emlékeztetőt ad erre a napra."
+    },
+    "changes": {
+        "title": "Változásnapló",
+        "none": "Még nincs változás.",
+        "more": "Összes",
+        "create": "{user} hozzáadta: {what}",
+        "update": "{user} módosította: {what}",
+        "delete": "{user} törölte: {what}",
+        "entity": {
+            "vehicle": "a járművet",
+            "fillups": "egy tankolást",
+            "expenses": "egy kiadást",
+            "reminders": "egy emlékeztetőt",
+            "odoReadings": "egy óraállást",
+            "users": "a megosztást",
+            "attachments": "egy mellékletet",
+            "import": "egy importot"
+        }
+    },
+    "totp": {
+        "title": "Kétlépcsős bejelentkezés",
+        "intro": "Jelszavas bejelentkezéskor egy hitelesítő alkalmazás kódját is kéri.",
+        "on": "A kétlépcsős bejelentkezés be van kapcsolva.",
+        "start": "Bekapcsolás",
+        "scan": "Olvasd be a QR-kódot egy hitelesítő alkalmazással, majd írd be a kódot.",
+        "manual": "Vagy írd be ezt a kulcsot:",
+        "code": "Kód",
+        "codehint": "Írd be az alkalmazás 6 jegyű kódját vagy egy helyreállító kódot.",
+        "enable": "Megerősítés és bekapcsolás",
+        "disable": "Kikapcsolás",
+        "recoveryhint": "Tárold biztonságos helyen ezeket a helyreállító kódokat: mindegyik egyszer helyettesít egy kódot, ha elveszted a telefont.",
+        "enabled": "Kétlépcsős bejelentkezés bekapcsolva",
+        "disabled": "Kétlépcsős bejelentkezés kikapcsolva",
+        "reset": "Kétlépcsős bejelentkezés eltávolítása"
+    },
+    "importother": {
+        "title": "LubeLogger és May",
+        "hint": "Tankolások, töltések és kiadások LubeLogger vagy May exportból, az egyik járművedbe.",
+        "source": "Forrás",
+        "dateorder": "Dátumok a fájlokban",
+        "files": "Exportált fájlok",
+        "lubehint": "Válaszd a tankolási CSV-t és igény szerint a szerviz, javítás és adó fájlokat.",
+        "fromvehicle": "Jármű a fájlban",
+        "preview": "{fillups} tankolás és {expenses} kiadás importálandó."
+    },
+    "hourshort": "ó",
+    "useshours": "Üzemórát számol",
+    "useshourshint": "Hajókhoz, traktorokhoz és más gépekhez: a számláló órát mutat távolság helyett.",
+    "charge": {
+        "label": "Hol",
+        "home": "Otthon",
+        "public": "Nyilvános töltő"
+    },
+    "search": {
+        "placeholder": "Keresés: típus, kút, megjegyzés…",
+        "allyears": "Minden év"
+    },
+    "sheet": {
+        "title": "Járműlap",
+        "print": "Nyomtatás vagy mentés PDF-be",
+        "period": "Időszak"
+    },
+    "ownership": {
+        "title": "Teljes fenntartási költség",
+        "purchase": "Vételár",
+        "depreciation": "Értékvesztés",
+        "running": "Üzemeltetési költségek",
+        "total": "Összesen",
+        "purchaseprice": "Vételár",
+        "purchaseodo": "Kilométeróra vásárláskor",
+        "saleprice": "Eladási ár",
+        "hint": "Opcionális: a teljes fenntartási költséghez. Eladáskor add meg az eladási árat."
+    },
+    "whatsnew": {
+        "title": "Újdonságok a Hammond {version} verzióban",
+        "ok": "Értem",
+        "1_8": {
+            "defaultvehicle": "Válassz alapértelmezett járművet a Beállításokban: elsőként jelenik meg a kezdőlapon.",
+            "reminder": "Egy kiadás lezárhat egy emlékeztetőt: válaszd ki a kiadás űrlapján.",
+            "categories": "A kiadásoknak lehet kategóriája, és minden jármű mutatja a karbantartási előzményeit.",
+            "sharing": "Jármű megosztásakor kiválaszthatod, ki módosíthat mindent, csak tankolásokat vagy semmit."
+        }
+    },
+    "sharing": {
+        "full": "Mindent módosíthat",
+        "fillups": "Csak tankolások",
+        "read": "Csak olvasás",
+        "saved": "Mentve"
+    },
+    "category": "Kategória",
+    "categories": {
+        "service": "Szerviz",
+        "repair": "Javítás",
+        "tyres": "Gumik",
+        "inspection": "Műszaki vizsga",
+        "insurance": "Biztosítás",
+        "tax": "Adó",
+        "parking": "Parkolás",
+        "toll": "Útdíj",
+        "cleaning": "Mosás",
+        "other": "Egyéb"
+    },
+    "maintenance": {
+        "title": "Karbantartási előzmények"
+    },
+    "completesreminder": "Lezárja az emlékeztetőt",
+    "completesreminderhint": "Az emlékeztető a következő esedékességre lép, mintha késznek jelölted volna.",
+    "defaultvehiclehint": "Elsőként jelenik meg a kezdőlapon.",
+    "none": "Nincs",
     "languageauto": "Automatikus (a böngésző nyelve)",
     "language": "Nyelv",
     "theme": "Téma",

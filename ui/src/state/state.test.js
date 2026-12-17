@@ -54,7 +54,7 @@ describe('auth store', () => {
     })
     const auth = useAuthStore()
     await expect(auth.logIn({ username: 'a@b.c', password: 'pw' })).resolves.toEqual(user)
-    expect(axios.post).toHaveBeenCalledWith('/api/login', { email: 'a@b.c', password: 'pw' })
+    expect(axios.post).toHaveBeenCalledWith('/api/login', { email: 'a@b.c', password: 'pw', code: '' })
     expect(axios.get).toHaveBeenCalledWith('/api/masters')
   })
 
@@ -82,11 +82,12 @@ describe('auth store', () => {
       enabled: true,
       providerName: 'Keycloak',
       passwordLogin: false,
+      passwordReset: false,
     })
     expect(axios.get).toHaveBeenCalledWith('/api/auth/oidc/config')
 
     axios.get.mockRejectedValueOnce(Object.assign(new Error('404'), { response: { status: 404 } }))
-    await expect(auth.fetchOidcConfig()).resolves.toEqual({ enabled: false, providerName: '', passwordLogin: true })
+    await expect(auth.fetchOidcConfig()).resolves.toEqual({ enabled: false, providerName: '', passwordLogin: true, passwordReset: false })
   })
 
   it('exchanges the OIDC code for a session stored like a password login', async () => {

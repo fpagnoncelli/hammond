@@ -194,3 +194,173 @@ func TestOdoReadings(t *testing.T) {
 		t.Fatal("reading not deleted")
 	}
 }
+
+func TestDefaultVehicle(t *testing.T) {
+	a := newTestApp(t)
+	anna, bob := a.user("anna", db.USER), a.user("bob", db.USER)
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("panda")))
+	settings := func(id string) map[string]any {
+		return map[string]any{"currency": "EUR", "distanceUnit": 1, "dateFormat": "dd/MM/yyyy", "defaultVehicleId": id}
+	}
+	a.want(422, bob, "POST", "/me/settings", settings(vehicle)) // not bob's vehicle
+	a.want(200, anna, "POST", "/me/settings", settings(vehicle))
+	if w := a.want(200, anna, "GET", "/me", nil); !strings.Contains(w.Body.String(), `"defaultVehicleId":"`+vehicle+`"`) {
+		t.Errorf("default vehicle not saved: %s", w.Body)
+	}
+	a.want(200, anna, "POST", "/me/settings", settings(""))
+	if w := a.want(200, anna, "GET", "/me", nil); !strings.Contains(w.Body.String(), `"defaultVehicleId":""`) {
+		t.Errorf("default vehicle not cleared: %s", w.Body)
+	}
+}
+
+func TestExpenseCompletesReminder(t *testing.T) {
+	a := newTestApp(t)
+	anna, bob := a.user("anna", db.USER), a.user("bob", db.USER)
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("panda")))
+	other := idOf(t, a.want(201, bob, "POST", "/vehicles", vehicleBody("golf")))
+	reminder := idOf(t, a.want(200, anna, "POST", "/vehicles/"+vehicle+"/reminders",
+		map[string]any{"title": "Service", "dueDate": "2026-12-01", "repeatMonths": 12}))
+	expense := func(vehicleId, userId, id string) map[string]any {
+		return map[string]any{"id": id, "vehicleId": vehicleId, "userId": userId, "amount": 200,
+			"expenseType": "Service", "date": "2026-12-10T00:00:00Z", "reminderId": reminder}
+	}
+	a.want(404, bob, "POST", "/vehicles/"+other+"/expenses", expense(other, bob.ID, "")) // reminder of another vehicle
+
+	id := "7a1b0c3e-0000-4000-8000-000000000001"
+	a.want(201, anna, "POST", "/vehicles/"+vehicle+"/expenses", expense(vehicle, anna.ID, id))
+	a.want(201, anna, "POST", "/vehicles/"+vehicle+"/expenses", expense(vehicle, anna.ID, id)) // retry
+	var got db.Reminder
+	db.DB.First(&got, "id = ?", reminder)
+	if got.DueDate != "2027-12-01" {
+		t.Errorf("reminder should move once to 2027-12-01, got %q", got.DueDate)
+	}
+	if count(t, &db.Expense{}) != 1 {
+		t.Errorf("expected one expense")
+	}
+}
+
+func TestSharedAccess(t *testing.T) {
+	a := newTestApp(t)
+	anna, bob, carl := a.user("anna", db.USER), a.user("bob", db.USER), a.user("carl", db.USER)
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("panda")))
+	v := "/vehicles/" + vehicle
+	a.want(422, anna, "POST", v+"/users/"+bob.ID, map[string]any{"access": "admin"})
+	a.want(200, anna, "POST", v+"/users/"+bob.ID, map[string]any{"access": "read"})
+	a.want(200, anna, "POST", v+"/users/"+carl.ID, map[string]any{"access": "fillups"})
+	expense := map[string]any{"vehicleId": vehicle, "amount": 10, "expenseType": "Wash", "date": "2026-12-10T00:00:00Z"}
+	fillup := map[string]any{"vehicleId": vehicle, "fuelUnit": 0, "fuelQuantity": 30, "perUnitPrice": 1, "totalAmount": 30,
+		"odoReading": 1000, "isTankFull": true, "date": "2026-12-10T00:00:00Z"}
+	with := func(m map[string]any, userId string) map[string]any {
+		out := map[string]any{"userId": userId}
+		for k, val := range m {
+			out[k] = val
+		}
+		return out
+	}
+
+	a.want(200, bob, "GET", v+"/expenses", nil)
+	a.want(403, bob, "POST", v+"/expenses", with(expense, bob.ID))
+	a.want(403, bob, "POST", v+"/fillups", with(fillup, bob.ID))
+	a.want(403, carl, "POST", v+"/expenses", with(expense, carl.ID))
+	fid := idOf(t, a.want(201, carl, "POST", v+"/fillups", with(fillup, carl.ID)))
+	a.want(403, bob, "DELETE", v+"/fillups/"+fid, nil)
+	a.want(403, carl, "PUT", v, vehicleBody("other"))
+	a.want(200, bob, "DELETE", v+"/users/"+bob.ID, nil) // leaving is allowed
+
+	// Back to full access.
+	a.want(200, anna, "POST", v+"/users/"+carl.ID, map[string]any{})
+	a.want(201, carl, "POST", v+"/expenses", with(expense, carl.ID))
+}
+
+func TestOwnershipFields(t *testing.T) {
+	a := newTestApp(t)
+	anna := a.user("anna", db.USER)
+	body := vehicleBody("panda")
+	body["purchasePrice"], body["purchaseOdo"] = 12000, 30000
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", body))
+	a.want(200, anna, "PUT", "/vehicles/"+vehicle, vehicleBody("panda")) // fields missing: unchanged
+	var got db.Vehicle
+	db.DB.First(&got, "id = ?", vehicle)
+	if got.PurchasePrice != 12000 || got.PurchaseOdo != 30000 {
+		t.Errorf("ownership fields lost: %+v", got)
+	}
+	body["salePrice"] = -1
+	a.want(422, anna, "PUT", "/vehicles/"+vehicle, body)
+}
+
+func TestEngineHours(t *testing.T) {
+	a := newTestApp(t)
+	anna := a.user("anna", db.USER)
+	db.DB.Model(anna).Update("distance_unit", db.MILES)
+	body := vehicleBody("tractor")
+	body["usesHours"] = true
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", body))
+	a.want(201, anna, "POST", "/vehicles/"+vehicle+"/fillups", map[string]any{"vehicleId": vehicle, "userId": anna.ID,
+		"fuelUnit": 4, "fuelQuantity": 30, "totalAmount": 9, "odoReading": 120, "isTankFull": true,
+		"chargeLocation": "home", "date": "2026-12-10T00:00:00Z"})
+	var got db.Fillup
+	db.DB.First(&got, "vehicle_id = ?", vehicle)
+	if got.DistanceUnit != db.KILOMETERS || got.ChargeLocation != "home" {
+		t.Errorf("hours must be stored unconverted, with the charge location: %+v", got)
+	}
+}
+
+func TestImportExpensesAndCharges(t *testing.T) {
+	a := newTestApp(t)
+	anna, bob := a.user("anna", db.USER), a.user("bob", db.USER)
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("ev")))
+	a.want(200, anna, "POST", "/vehicles/"+vehicle+"/users/"+bob.ID, map[string]any{"access": "read"})
+	body := map[string]any{"vehicleId": vehicle, "timezone": "Europe/Rome",
+		"data": []map[string]any{{"date": "2025-02-02T00:00:00Z", "odoReading": 520, "fuelQuantity": 20,
+			"totalAmount": 5, "isTankFull": true, "fuelUnit": 4, "chargeLocation": "home"}},
+		"expenses": []map[string]any{{"date": "2025-02-03T00:00:00Z", "amount": 400, "expenseType": "Tyres", "category": "tyres"}}}
+	a.want(403, bob, "POST", "/import/generic", body) // read-only share
+	a.want(200, anna, "POST", "/import/generic", body)
+	var f db.Fillup
+	var e db.Expense
+	db.DB.First(&f, "vehicle_id = ?", vehicle)
+	db.DB.First(&e, "vehicle_id = ?", vehicle)
+	if f.FuelUnit != db.KILOWATT_HOUR || f.ChargeLocation != "home" || e.Category != "tyres" || e.Amount != 400 {
+		t.Errorf("not imported as sent: %+v %+v", f, e)
+	}
+}
+
+func TestChangeLog(t *testing.T) {
+	a := newTestApp(t)
+	anna, bob := a.user("anna", db.USER), a.user("bob", db.USER)
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("panda")))
+	v := "/vehicles/" + vehicle
+	a.want(200, anna, "POST", v+"/users/"+bob.ID, nil)
+	a.want(201, bob, "POST", v+"/expenses", map[string]any{"vehicleId": vehicle, "userId": bob.ID, "amount": 10,
+		"expenseType": "Wash", "date": "2026-12-10T00:00:00Z"})
+	a.want(422, bob, "POST", v+"/expenses", map[string]any{}) // failed: not logged
+	var changes []db.ChangeLog
+	_ = json.Unmarshal(a.want(200, anna, "GET", v+"/changes", nil).Body.Bytes(), &changes)
+	if len(changes) != 2 || changes[0].UserName != "bob" || changes[0].Entity != "expenses" || changes[0].Action != "create" {
+		t.Fatalf("got %+v", changes)
+	}
+	a.want(200, anna, "DELETE", v, nil)
+	if count(t, &db.ChangeLog{}) != 0 {
+		t.Error("log not deleted with the vehicle")
+	}
+}
+
+func TestDocumentExpiry(t *testing.T) {
+	a := newTestApp(t)
+	anna := a.user("anna", db.USER)
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("panda")))
+	v := "/vehicles/" + vehicle
+	if w := a.upload(anna, v+"/attachments", "policy.pdf", map[string]string{"title": "Insurance", "docType": "insurance", "expiresOn": "2027-03-31"}); w.Code != 200 {
+		t.Fatalf("upload: %d %s", w.Code, w.Body)
+	}
+	if w := a.upload(anna, v+"/attachments", "x.pdf", map[string]string{"title": "x", "expiresOn": "soon"}); w.Code != 422 {
+		t.Errorf("bad date accepted: %d", w.Code)
+	}
+	var r db.Reminder
+	if db.DB.First(&r, "vehicle_id = ?", vehicle).Error != nil || r.DueDate != "2027-03-31" || r.Title != "Insurance" {
+		t.Errorf("reminder: %+v", r)
+	}
+	if w := a.want(200, anna, "GET", v+"/attachments", nil); !strings.Contains(w.Body.String(), `"expiresOn":"2027-03-31"`) {
+		t.Errorf("expiry not listed: %s", w.Body)
+	}
+}

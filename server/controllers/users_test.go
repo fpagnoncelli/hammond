@@ -1,11 +1,16 @@
 package controllers
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"hammond/db"
+	"hammond/service"
 
 	"github.com/gin-gonic/gin"
 )
@@ -94,4 +99,59 @@ func TestDeleteAttachment(t *testing.T) {
 	var entry db.QuickEntry
 	db.DB.First(&entry)
 	a.want(404, owner, "DELETE", url+"/"+entry.AttachmentID, nil)
+}
+
+func TestTwoStepLogin(t *testing.T) {
+	a := newTestApp(t)
+	admin, bob := a.user("admin", db.ADMIN), a.user("bob", db.USER)
+	a.want(200, admin, "PUT", "/users/"+bob.ID, gin.H{"name": "bob", "email": bob.Email, "role": db.USER, "password": "password1"})
+	login := func(code string) int {
+		return a.do(nil, "POST", "/login", gin.H{"email": bob.Email, "password": "password1", "code": code}).Code
+	}
+
+	var setup struct{ Secret string }
+	_ = json.Unmarshal(a.want(200, bob, "POST", "/me/totp/setup", nil).Body.Bytes(), &setup)
+	a.want(422, bob, "POST", "/me/totp/enable", gin.H{"code": "000000"})
+	code := service.TotpCode(setup.Secret, time.Now())
+	var enabled struct{ RecoveryCodes []string }
+	_ = json.Unmarshal(a.want(200, bob, "POST", "/me/totp/enable", gin.H{"code": code}).Body.Bytes(), &enabled)
+	if len(enabled.RecoveryCodes) != 10 {
+		t.Fatalf("recovery codes: %v", enabled.RecoveryCodes)
+	}
+
+	if got := login(""); got != 401 {
+		t.Errorf("no code: %d", got)
+	}
+	if got := login(code); got != 403 {
+		t.Errorf("a code used for enabling must not work again: %d", got)
+	}
+	if got := login(enabled.RecoveryCodes[0]); got != 200 {
+		t.Errorf("recovery code: %d", got)
+	}
+	if got := login(enabled.RecoveryCodes[0]); got != 403 {
+		t.Errorf("recovery code used twice: %d", got)
+	}
+	a.want(403, bob, "POST", "/users/"+bob.ID+"/totp/reset", nil)
+	a.want(200, admin, "POST", "/users/"+bob.ID+"/totp/reset", nil)
+	if got := login(""); got != 200 {
+		t.Errorf("after reset: %d", got)
+	}
+}
+
+func TestPasswordReset(t *testing.T) {
+	a := newTestApp(t)
+	bob := a.user("bob", db.USER)
+	sum := sha256.Sum256([]byte("token-1"))
+	db.DB.Create(&db.PasswordReset{UserID: bob.ID, Hash: hex.EncodeToString(sum[:]), ExpiresAt: time.Now().Add(time.Hour)})
+	old := sha256.Sum256([]byte("token-old"))
+	db.DB.Create(&db.PasswordReset{UserID: bob.ID, Hash: hex.EncodeToString(old[:]), ExpiresAt: time.Now().Add(-time.Minute)})
+
+	a.want(200, nil, "POST", "/auth/forgot", gin.H{"email": "nobody@example.test"}) // same answer for unknown addresses
+	a.want(422, nil, "POST", "/auth/reset", gin.H{"token": "token-old", "password": "password2"})
+	a.want(422, nil, "POST", "/auth/reset", gin.H{"token": "token-1", "password": "short"})
+	a.want(200, nil, "POST", "/auth/reset", gin.H{"token": "token-1", "password": "password2"})
+	a.want(422, nil, "POST", "/auth/reset", gin.H{"token": "token-1", "password": "password3"}) // used
+	if code := a.do(nil, "POST", "/login", gin.H{"email": bob.Email, "password": "password2"}).Code; code != 200 {
+		t.Errorf("login with the new password: %d", code)
+	}
 }

@@ -3,6 +3,7 @@ package controllers
 import (
 	"errors"
 	"net/http"
+	"strings"
 
 	"hammond/common"
 	"hammond/db"
@@ -55,7 +56,29 @@ func canUseVehicle(c *gin.Context, vehicleId string) bool {
 // requireVehicleAccess lets through the users the vehicle in :id is shared with,
 // owner included.
 func requireVehicleAccess(c *gin.Context) {
-	canUseVehicle(c, c.Param("id"))
+	if canUseVehicle(c, c.Param("id")) {
+		canChange(c, c.Param("id"))
+	}
+}
+
+// canChange stops a change that the user's share of the vehicle does not allow.
+// Reading is always allowed, and so is leaving a shared vehicle.
+func canChange(c *gin.Context, vehicleId string) bool {
+	method, path := c.Request.Method, c.FullPath()
+	if method == http.MethodGet || method == http.MethodHead ||
+		(method == http.MethodDelete && strings.HasSuffix(path, "/vehicles/:id/users/:subId") && c.Param("subId") == currentUserID(c)) {
+		return true
+	}
+	access, err := db.GetVehicleAccess(vehicleId, currentUserID(c))
+	if err != nil {
+		return allowed(c, "vehicle", false, err)
+	}
+	if access == db.AccessFull || (access == db.AccessFillups && strings.Contains(path, "/fillups")) {
+		c.Set("changedVehicleId", vehicleId)
+		return true
+	}
+	c.AbortWithStatusJSON(http.StatusForbidden, common.NewError("permission", errors.New("this vehicle is shared with you read-only")))
+	return false
 }
 
 // requireVehicleOwner lets through only the owner of the vehicle in :id.
@@ -78,7 +101,7 @@ func requireFillupAccess(c *gin.Context) {
 		return
 	}
 	ok, err := service.CanAccessVehicle(fillup.VehicleID, currentUserID(c))
-	if allowed(c, "fillup", ok, err) {
+	if allowed(c, "fillup", ok, err) && canChange(c, fillup.VehicleID) {
 		c.Set("entryUserId", fillup.UserID)
 	}
 }
@@ -91,7 +114,7 @@ func requireExpenseAccess(c *gin.Context) {
 		return
 	}
 	ok, err := service.CanAccessVehicle(expense.VehicleID, currentUserID(c))
-	if allowed(c, "expense", ok, err) {
+	if allowed(c, "expense", ok, err) && canChange(c, expense.VehicleID) {
 		c.Set("entryUserId", expense.UserID)
 	}
 }
@@ -117,4 +140,27 @@ func canSaveEntry(c *gin.Context, vehicleId, userId string) bool {
 	}
 	ok, err := service.CanAccessVehicle(vehicleId, userId)
 	return allowed(c, "user", ok, err)
+}
+
+// RecordChanges writes a change log entry after every successful change of a
+// vehicle's data (see canChange). Deleting the vehicle deletes its log.
+func RecordChanges(c *gin.Context) {
+	c.Next()
+	vehicleId := c.GetString("changedVehicleId")
+	if vehicleId == "" || c.Writer.Status() >= 300 {
+		return
+	}
+	path := c.FullPath()
+	action := map[string]string{http.MethodPost: "create", http.MethodPut: "update", http.MethodDelete: "delete"}[c.Request.Method]
+	if action == "" || (action == "delete" && strings.HasSuffix(path, "/vehicles/:id")) {
+		return
+	}
+	entity := "vehicle"
+	if i := strings.Index(path, "/vehicles/:id/"); i >= 0 {
+		entity = strings.SplitN(path[i+len("/vehicles/:id/"):], "/", 2)[0]
+	} else if strings.Contains(path, "/import/") {
+		entity, action = "import", "create"
+	}
+	user := c.MustGet("userModel").(db.User)
+	db.DB.Create(&db.ChangeLog{VehicleID: vehicleId, UserID: user.ID, UserName: user.Name, Action: action, Entity: entity})
 }

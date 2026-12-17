@@ -7,7 +7,7 @@ const KM_IN_MILE = 1.609344
 export function yearlyCosts(fillups, expenses, distanceUnit, readings = []) {
   const entries = [
     ...fillups.map((f) => ({ ...entry(f, distanceUnit), kind: 'fuel', name: f.fuelSubType, amount: f.totalAmount })),
-    ...expenses.map((e) => ({ ...entry(e, distanceUnit), kind: 'expense', name: e.expenseType, amount: e.amount })),
+    ...expenses.map((e) => ({ ...entry(e, distanceUnit), kind: 'expense', name: e.category ? `#${e.category}` : e.expenseType, amount: e.amount })),
   ]
   const distances = distanceByYear([...entries, ...readings.map((r) => entry(r, distanceUnit))])
   const years = [...distances.keys()].sort((a, b) => b - a)
@@ -70,4 +70,27 @@ function costs(year, entries, distance) {
       items: sorted,
     }
   })
+}
+
+// The total cost of ownership: depreciation (purchase minus sale price) plus
+// the running costs of all years, over the distance since the purchase.
+// Null without a purchase price. The purchase odometer is in the given unit.
+export function ownershipCost(vehicle, fillups, expenses, distanceUnit, readings = []) {
+  if (!(vehicle.purchasePrice > 0)) return null
+  const rows = yearlyCosts(fillups, expenses, distanceUnit, readings)
+  const allTime = rows.filter((row) => row.year === null)
+  const row = (allTime.length ? allTime : rows).reduce((a, b) => (b.total > (a?.total ?? -1) ? b : a), null)
+  const depreciation = vehicle.purchasePrice - (vehicle.salePrice || 0)
+  const odos = [...fillups, ...expenses, ...readings].map((e) => entry(e, distanceUnit).odo).filter((odo) => odo > 0)
+  const latest = odos.length ? Math.max(...odos) : 0
+  const distance = vehicle.purchaseOdo > 0 ? Math.max(latest - vehicle.purchaseOdo, 0) : row?.distance || 0
+  const total = depreciation + (row?.total || 0)
+  return {
+    currency: row?.currency ?? null,
+    depreciation,
+    running: row?.total || 0,
+    total,
+    distance,
+    perDistance: distance > 0 ? total / distance : null,
+  }
 }

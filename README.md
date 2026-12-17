@@ -74,20 +74,24 @@ The maintainer decides what goes in and approves every release. Every change goe
 
 ### Features
 
-- Fillups and expenses for all your vehicles, shared between users
+- Fillups and expenses for all your vehicles, shared between users who can change everything, only fillups, or nothing; a log of who changed what
 - Fuel consumption of each fillup and on average, also with two fuels (petrol and LPG, plug-in hybrids)
-- Costs by year and by category, the cost per kilometre or mile, and charts of spending and fuel prices
+- Costs by year and by category, the cost per kilometre or mile, the total cost of ownership, and charts of spending and fuel prices
+- Expense categories next to free text, a maintenance history, and a printable vehicle sheet (or PDF)
+- Electric and plug-in hybrid vehicles (charges at home or public chargers), and machines counted in engine hours
 - Tank capacity and the range of a full tank; odometer readings without a fillup
 - Reminders by date or distance (road tax, insurance, servicing), with [notifications](#notifications) on your devices, by email, ntfy or webhook
 - Recurring expenses, recorded by themselves on the due date (loan, insurance)
 - Installable on phones, with [offline use](#mobile-app-and-offline-use)
 - Quick entries: take a photo of a receipt or pump screen, or share it to the app, and fill in the details later
 - Filling stations with the last price paid, and discounts
-- Attachments on vehicles, fillups and expenses
+- Attachments on vehicles, fillups and expenses; vehicle documents with an expiry date become reminders
+- Search and filters for fillups and expenses
+- Two-step login with an authenticator app, and password reset by email
 - [Single sign-on](#single-sign-on-openid-connect) with any OpenID Connect provider
 - [API keys](#api-keys-and-calendar) for Home Assistant and other programs, and a calendar feed of the reminders
 - Scheduled [backups](#backups), with download and restore from the UI
-- Import from Clarkson, Fuelly, Drivvo and generic CSV files, export to CSV
+- Import from LubeLogger, May, Clarkson, Fuelly, Drivvo and generic CSV files, export to CSV
 - Light and dark theme, ten languages
 
 ## Installation
@@ -193,6 +197,7 @@ The data kept for offline use is removed from the device at logout. Entries not 
 | BACKUP_KEEP | How many automatic and manual backups to keep. | 5 |
 | DISABLE_BACKUPS | Set to `true` to turn off automatic backups, e.g. when the volumes are backed up by other means. | false |
 | NTFY_URL, SMTP_HOST, NOTIFY_WEBHOOK_URL, … | See [notifications](#notifications). | (empty: off) |
+| APP_URL | The address users open Hammond at, e.g. `https://hammond.example.com`. With the email settings, it turns on "Forgot the password?" on the login page. | (empty: off) |
 | TZ | Time zone, e.g. `Europe/Rome`. | UTC |
 | PORT | Change the internal port of the application. If you change this you might have to change your docker configuration as well | (empty) |
 

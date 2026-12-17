@@ -1,5 +1,5 @@
 <script>
-import { yearlyCosts } from '@utils/costs'
+import { ownershipCost, yearlyCosts } from '@utils/costs'
 import { formatCurrency } from '@utils/currency'
 
 export default {
@@ -20,6 +20,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    vehicle: {
+      type: Object,
+      default: () => ({}),
+    },
   },
   data() {
     return { selected: 0 }
@@ -28,15 +32,24 @@ export default {
     rows() {
       return yearlyCosts(this.fillups, this.expenses, this.me.distanceUnit, this.readings)
     },
+    ownership() {
+      return ownershipCost(this.vehicle, this.fillups, this.expenses, this.me.distanceUnit, this.readings)
+    },
     detail() {
       return this.rows[this.selected] || this.rows[0]
     },
     distanceUnit() {
-      return this.$t('unit.short.' + this.me.distanceUnitDetail.key)
+      return this.vehicle?.usesHours ? this.$t('hourshort') : this.$t('unit.short.' + this.me.distanceUnitDetail.key)
     },
   },
   methods: {
     formatCurrency,
+    // Expenses with a category are grouped under its name ("#service").
+    itemName({ kind, name }) {
+      if (kind === 'fuel') return `${this.$t('costs.fuel')} ${name}`
+      if (name.startsWith('#')) return this.$t('categories.' + name.slice(1))
+      return name || this.$t('otherexpenses')
+    },
     name({ year, currency }) {
       const label = year ?? this.$t('alltime')
       return this.rows.filter((row) => row.year === year).length > 1 ? `${label} (${currency})` : label
@@ -102,7 +115,7 @@ export default {
       <table class="table is-fullwidth">
         <tbody>
           <tr v-for="item in detail.items" :key="`${item.kind} ${item.name}`">
-            <td>{{ item.kind === 'fuel' ? `${$t('costs.fuel')} ${item.name}` : item.name || $t('otherexpenses') }}</td>
+            <td>{{ itemName(item) }}</td>
             <td class="has-text-right">{{ formatCurrency(item.amount, detail.currency) }}</td>
             <td class="has-text-right">{{ share(item.amount) }}</td>
             <td class="has-text-right">
@@ -113,6 +126,30 @@ export default {
         </tbody>
       </table>
     </div>
+    <template v-if="ownership">
+      <h2 class="subtitle is-6 mt-4 mb-2">{{ $t('ownership.title') }}</h2>
+      <table class="table is-fullwidth">
+        <tbody>
+          <tr>
+            <td>{{ $t(vehicle.salePrice ? 'ownership.depreciation' : 'ownership.purchase') }}</td>
+            <td class="has-text-right">{{ formatCurrency(ownership.depreciation, ownership.currency || me.currency) }}</td>
+          </tr>
+          <tr>
+            <td>{{ $t('ownership.running') }}</td>
+            <td class="has-text-right">{{ formatCurrency(ownership.running, ownership.currency || me.currency) }}</td>
+          </tr>
+          <tr>
+            <th>{{ $t('ownership.total') }}</th>
+            <th class="has-text-right">
+              {{ formatCurrency(ownership.total, ownership.currency || me.currency) }}
+              <template v-if="ownership.perDistance != null">
+                · {{ perDistance(ownership.perDistance, ownership.currency || me.currency) }} / {{ distanceUnit }}
+              </template>
+            </th>
+          </tr>
+        </tbody>
+      </table>
+    </template>
   </div>
 </template>
 

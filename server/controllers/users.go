@@ -20,6 +20,7 @@ func RegisterUserController(router *gin.RouterGroup) {
 	router.POST("/users/:id/unlink", ShouldBeAdmin(), unlinkUser)
 	router.POST("/users/:id/enable", ShouldBeAdmin(), enableUser)
 	router.POST("/users/:id/disable", ShouldBeAdmin(), disableUser)
+	router.POST("/users/:id/totp/reset", ShouldBeAdmin(), resetUserTotp)
 }
 
 func allUsers(c *gin.Context) {
@@ -93,4 +94,17 @@ func disableUser(c *gin.Context) {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 	}
 
+}
+
+// resetUserTotp turns off two-step login for a user who lost the phone.
+func resetUserTotp(c *gin.Context) {
+	if _, err := service.GetUserById(c.Param("id")); err != nil {
+		c.JSON(http.StatusNotFound, common.NewError("totp", err))
+		return
+	}
+	if err := service.DisableTotp(c.Param("id")); err != nil {
+		c.JSON(http.StatusInternalServerError, common.NewError("totp", err))
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{})
 }

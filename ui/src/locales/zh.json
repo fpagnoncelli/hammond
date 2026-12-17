@@ -73,6 +73,134 @@
     "details": "详情",
     "odometer": "里程表",
     "odometerunknown": "如果没有记录可留空：此次加油将不计入油耗。",
+    "defaultvehicle": "默认车辆",
+    "reset": {
+        "title": "重置密码",
+        "forgot": "忘记密码？",
+        "intro": "输入你的邮箱：如果它属于使用密码登录的用户，几分钟内会收到设置新密码的链接。",
+        "send": "发送链接",
+        "sent": "如果地址正确，邮件正在发送。链接一小时内有效。",
+        "save": "保存新密码",
+        "done": "密码已修改。"
+    },
+    "documents": {
+        "type": "文件类型",
+        "registration": "行驶证",
+        "insurance": "保险",
+        "inspection": "年检",
+        "manual": "说明书",
+        "other": "其他",
+        "expires": "到期",
+        "expireshint": "可选：为该日期添加提醒。"
+    },
+    "changes": {
+        "title": "修改记录",
+        "none": "暂无修改。",
+        "more": "显示全部",
+        "create": "{user} 添加了：{what}",
+        "update": "{user} 修改了：{what}",
+        "delete": "{user} 删除了：{what}",
+        "entity": {
+            "vehicle": "车辆",
+            "fillups": "一条加油记录",
+            "expenses": "一笔费用",
+            "reminders": "一个提醒",
+            "odoReadings": "一次里程读数",
+            "users": "共享设置",
+            "attachments": "一个附件",
+            "import": "一次导入"
+        }
+    },
+    "totp": {
+        "title": "两步登录",
+        "intro": "每次用密码登录时，还需要验证器应用中的验证码。",
+        "on": "两步登录已开启。",
+        "start": "开启",
+        "scan": "用验证器应用扫描二维码，然后输入它显示的验证码。",
+        "manual": "或输入此密钥：",
+        "code": "验证码",
+        "codehint": "输入应用中的 6 位验证码，或一个恢复码。",
+        "enable": "确认并开启",
+        "disable": "关闭",
+        "recoveryhint": "请把这些恢复码保存在安全的地方：如果丢失手机，每个恢复码可代替一次验证码。",
+        "enabled": "两步登录已开启",
+        "disabled": "两步登录已关闭",
+        "reset": "取消两步登录"
+    },
+    "importother": {
+        "title": "LubeLogger 和 May",
+        "hint": "将 LubeLogger 或 May 导出的加油、充电和费用记录导入到你的一辆车。",
+        "source": "来源",
+        "dateorder": "文件中的日期格式",
+        "files": "导出文件",
+        "lubehint": "选择加油 CSV，也可以加上保养、维修和税费的文件。",
+        "fromvehicle": "文件中的车辆",
+        "preview": "将导入 {fillups} 条加油和 {expenses} 条费用。"
+    },
+    "hourshort": "小时",
+    "useshours": "按发动机小时计",
+    "useshourshint": "适用于船、拖拉机等机械：仪表显示小时而非里程。",
+    "charge": {
+        "label": "地点",
+        "home": "家中",
+        "public": "公共充电桩"
+    },
+    "search": {
+        "placeholder": "搜索：类型、加油站、备注…",
+        "allyears": "所有年份"
+    },
+    "sheet": {
+        "title": "车辆档案",
+        "print": "打印或另存为 PDF",
+        "period": "期间"
+    },
+    "ownership": {
+        "title": "总拥有成本",
+        "purchase": "购买价格",
+        "depreciation": "折旧",
+        "running": "使用成本",
+        "total": "合计",
+        "purchaseprice": "购买价格",
+        "purchaseodo": "购买时里程",
+        "saleprice": "出售价格",
+        "hint": "可选：用于计算总拥有成本。出售时填写出售价格。"
+    },
+    "whatsnew": {
+        "title": "Hammond {version} 新功能",
+        "ok": "知道了",
+        "1_8": {
+            "defaultvehicle": "在设置中选择默认车辆：它会在首页第一个显示。",
+            "reminder": "一笔费用可以完成一个提醒：在费用表单中选择它。",
+            "categories": "费用可以设置类别，每辆车都会显示保养记录。",
+            "sharing": "共享车辆时，可选择对方能修改全部、仅加油记录或只读。"
+        }
+    },
+    "sharing": {
+        "full": "可修改全部",
+        "fillups": "仅加油记录",
+        "read": "只读",
+        "saved": "已保存"
+    },
+    "category": "类别",
+    "categories": {
+        "service": "保养",
+        "repair": "维修",
+        "tyres": "轮胎",
+        "inspection": "年检",
+        "insurance": "保险",
+        "tax": "税费",
+        "parking": "停车",
+        "toll": "通行费",
+        "cleaning": "清洗",
+        "other": "其他"
+    },
+    "maintenance": {
+        "title": "保养记录"
+    },
+    "completesreminder": "完成提醒",
+    "completesreminderhint": "提醒将进入下一个到期日，就像你已标记为完成一样。",
+    "defaultvehiclehint": "在首页上第一个显示。",
+    "none": "无",
     "languageauto": "自动（浏览器语言）",
     "language": "语言",
     "theme": "主题",

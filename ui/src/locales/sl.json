@@ -73,6 +73,134 @@
     "details": "Podrobnosti",
     "odometer": "Odometer",
     "odometerunknown": "Pusti prazno, če ga nisi zapisal: to točenje se ne upošteva pri porabi.",
+    "defaultvehicle": "Privzeto vozilo",
+    "reset": {
+        "title": "Ponastavi geslo",
+        "forgot": "Pozabljeno geslo?",
+        "intro": "Vpiši e-pošto: če pripada uporabniku z geslom, v nekaj minutah prispe povezava za novo geslo.",
+        "send": "Pošlji povezavo",
+        "sent": "Če je naslov pravilen, je e-pošta na poti. Povezava velja eno uro.",
+        "save": "Shrani novo geslo",
+        "done": "Geslo spremenjeno."
+    },
+    "documents": {
+        "type": "Vrsta dokumenta",
+        "registration": "Prometno dovoljenje",
+        "insurance": "Zavarovanje",
+        "inspection": "Tehnični pregled",
+        "manual": "Navodila",
+        "other": "Drugo",
+        "expires": "Poteče",
+        "expireshint": "Neobvezno: doda opomnik za ta dan."
+    },
+    "changes": {
+        "title": "Dnevnik sprememb",
+        "none": "Še ni sprememb.",
+        "more": "Pokaži vse",
+        "create": "{user} je dodal: {what}",
+        "update": "{user} je spremenil: {what}",
+        "delete": "{user} je izbrisal: {what}",
+        "entity": {
+            "vehicle": "vozilo",
+            "fillups": "točenje",
+            "expenses": "strošek",
+            "reminders": "opomnik",
+            "odoReadings": "odčitek števca",
+            "users": "deljenje",
+            "attachments": "prilogo",
+            "import": "uvoz"
+        }
+    },
+    "totp": {
+        "title": "Prijava v dveh korakih",
+        "intro": "Ob vsaki prijavi z geslom zahtevaj še kodo iz aplikacije za preverjanje.",
+        "on": "Prijava v dveh korakih je vklopljena.",
+        "start": "Vklopi",
+        "scan": "Skeniraj QR kodo z aplikacijo za preverjanje in vpiši prikazano kodo.",
+        "manual": "Ali vpiši ta ključ:",
+        "code": "Koda",
+        "codehint": "Vpiši 6-mestno kodo iz aplikacije ali obnovitveno kodo.",
+        "enable": "Potrdi in vklopi",
+        "disable": "Izklopi",
+        "recoveryhint": "Shrani te obnovitvene kode na varno: vsaka enkrat nadomesti kodo, če izgubiš telefon.",
+        "enabled": "Prijava v dveh korakih vklopljena",
+        "disabled": "Prijava v dveh korakih izklopljena",
+        "reset": "Odstrani prijavo v dveh korakih"
+    },
+    "importother": {
+        "title": "LubeLogger in May",
+        "hint": "Točenja, polnjenja in stroški iz izvoza LubeLogger ali May, v eno od tvojih vozil.",
+        "source": "Iz",
+        "dateorder": "Datumi v datotekah",
+        "files": "Izvožene datoteke",
+        "lubehint": "Izberi CSV točenj in po želji tiste za servis, popravila in davke.",
+        "fromvehicle": "Vozilo v datoteki",
+        "preview": "{fillups} točenj in {expenses} stroškov za uvoz."
+    },
+    "hourshort": "h",
+    "useshours": "Šteje obratovalne ure",
+    "useshourshint": "Za čolne, traktorje in druge stroje: števec kaže ure namesto razdalje.",
+    "charge": {
+        "label": "Kje",
+        "home": "Doma",
+        "public": "Javna polnilnica"
+    },
+    "search": {
+        "placeholder": "Iskanje: vrsta, črpalka, opombe…",
+        "allyears": "Vsa leta"
+    },
+    "sheet": {
+        "title": "List vozila",
+        "print": "Natisni ali shrani kot PDF",
+        "period": "Obdobje"
+    },
+    "ownership": {
+        "title": "Skupni strošek lastništva",
+        "purchase": "Nakupna cena",
+        "depreciation": "Izguba vrednosti",
+        "running": "Stroški uporabe",
+        "total": "Skupaj",
+        "purchaseprice": "Nakupna cena",
+        "purchaseodo": "Števec ob nakupu",
+        "saleprice": "Prodajna cena",
+        "hint": "Neobvezno: za skupni strošek lastništva. Prodajno ceno dodaj ob prodaji."
+    },
+    "whatsnew": {
+        "title": "Novosti v Hammond {version}",
+        "ok": "Razumem",
+        "1_8": {
+            "defaultvehicle": "V Nastavitvah izberi privzeto vozilo: prikazano bo prvo na domači strani.",
+            "reminder": "Strošek lahko zaključi opomnik: izberi ga v obrazcu stroška.",
+            "categories": "Stroški imajo lahko kategorijo, vsako vozilo pa prikaže zgodovino vzdrževanja.",
+            "sharing": "Pri deljenju vozila izberi, kdo lahko spreminja vse, samo točenja ali nič."
+        }
+    },
+    "sharing": {
+        "full": "Lahko spreminja vse",
+        "fillups": "Samo točenja",
+        "read": "Samo branje",
+        "saved": "Shranjeno"
+    },
+    "category": "Kategorija",
+    "categories": {
+        "service": "Servis",
+        "repair": "Popravilo",
+        "tyres": "Pnevmatike",
+        "inspection": "Tehnični pregled",
+        "insurance": "Zavarovanje",
+        "tax": "Davek",
+        "parking": "Parkiranje",
+        "toll": "Cestnina",
+        "cleaning": "Pranje",
+        "other": "Drugo"
+    },
+    "maintenance": {
+        "title": "Zgodovina vzdrževanja"
+    },
+    "completesreminder": "Zaključi opomnik",
+    "completesreminderhint": "Opomnik se premakne na naslednji rok, kot da bi ga označil kot opravljenega.",
+    "defaultvehiclehint": "Prikazano prvo na domači strani.",
+    "none": "Brez",
     "languageauto": "Samodejno (jezik brskalnika)",
     "language": "Jezik",
     "theme": "Tema",

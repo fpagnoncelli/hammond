@@ -20,6 +20,8 @@ type User struct {
 	Name         string       `json:"name"`
 	Vehicles     []Vehicle    `gorm:"many2many:user_vehicles;" json:"vehicles"`
 	IsDisabled   bool         `json:"isDisabled"`
+	// Shown first on the home page; empty for none.
+	DefaultVehicleID string `json:"defaultVehicleId"`
 	// Set the first time the user logs in through OIDC; later logins match on these.
 	OidcIssuer  string `json:"-"`
 	OidcSubject string `json:"-" gorm:"index"`
@@ -30,6 +32,11 @@ type User struct {
 	NotifyEmail    bool   `json:"-"`
 	NtfyTopic      string `json:"-"`
 	NotifyLanguage string `json:"-"` // for users who follow the browser
+	// Two-step login with an authenticator app.
+	TotpEnabled  bool   `json:"totpEnabled"`
+	TotpSecret   string `json:"-"`
+	TotpRecovery string `json:"-"` // hashes of the unused recovery codes
+	TotpLastStep int64  `json:"-"` // a code is accepted only once
 }
 
 func (b *User) MarshalJSON() ([]byte, error) {
@@ -85,6 +92,12 @@ type Vehicle struct {
 	Photo         string       `json:"photo"` // a small one, as a data URL
 	// Litres (or the fuel unit) per tank: "" for the only tank, else the lowercase fuel subtype.
 	TankCapacities map[string]float32 `gorm:"serializer:json" json:"tankCapacities"`
+	// Machines whose meter counts engine hours instead of distance.
+	UsesHours bool `json:"usesHours"`
+	// For the total cost of ownership; 0 when unknown or not sold.
+	PurchasePrice float32 `json:"purchasePrice"`
+	PurchaseOdo   int     `json:"purchaseOdo"`
+	SalePrice     float32 `json:"salePrice"`
 	Users         []User       `gorm:"many2many:user_vehicles;" json:"users"`
 	Fillups       []Fillup     `json:"fillups"`
 	Expenses      []Expense    `json:"expenses"`
@@ -111,13 +124,40 @@ func (v *Vehicle) FuelUnitDetail() EnumDetail {
 	return FuelUnitDetails[v.FuelUnit]
 }
 
+// PasswordReset is a pending reset link; only the hash of its token is kept.
+type PasswordReset struct {
+	Base
+	UserID    string    `gorm:"index"`
+	Hash      string    `gorm:"uniqueIndex"`
+	ExpiresAt time.Time `gorm:"index"`
+}
+
+// ChangeLog records who changed what on a vehicle. Kept until the vehicle is deleted.
+type ChangeLog struct {
+	Base
+	VehicleID string `gorm:"index" json:"vehicleId"`
+	UserID    string `json:"userId"`
+	UserName  string `json:"userName"`
+	Action    string `json:"action"` // create, update, delete
+	Entity    string `json:"entity"` // vehicle, fillups, expenses, reminders, ...
+}
+
 type UserVehicle struct {
 	Base
 	UserID    string `gorm:"primaryKey"`
 	User      User   `json:"user"`
 	VehicleID string `gorm:"primaryKey"`
 	IsOwner   bool   `json:"isOwner"`
+	// What a user who is not the owner may change: "" everything,
+	// "read" nothing, "fillups" only fillups.
+	Access string `json:"access"`
 }
+
+const (
+	AccessFull    = ""
+	AccessRead    = "read"
+	AccessFillups = "fillups"
+)
 
 type Fillup struct {
 	Base
@@ -133,6 +173,8 @@ type Fillup struct {
 	HasMissedFillup *bool        `json:"hasMissedFillup"`
 	Comments        string       `json:"comments"`
 	FillingStation  string       `json:"fillingStation"`
+	// For charging: "home" or "public"; empty otherwise.
+	ChargeLocation string `json:"chargeLocation"`
 	UserID          string       `json:"userId"`
 	User            User         `json:"user"`
 	Date            time.Time    `json:"date"`
@@ -163,6 +205,8 @@ type Expense struct {
 	OdoReading   int          `json:"odoReading"`
 	Comments     string       `json:"comments"`
 	ExpenseType  string       `json:"expenseType"`
+	// Optional fixed category next to the free text type (see CreateExpenseRequest).
+	Category     string       `json:"category"`
 	UserID       string       `json:"userId"`
 	User         User         `json:"user"`
 	Date         time.Time    `json:"date"`
@@ -200,6 +244,8 @@ type Attachment struct {
 	ContentType  string `json:"contentType"`
 	Title        string `gorm:"->" json:"title"`
 	EntryID      string `gorm:"->" json:"entryId"`
+	DocType      string `gorm:"->" json:"docType"`
+	ExpiresOn    string `gorm:"->" json:"expiresOn"`
 	UserID       string `json:"userId"`
 	User         User   `json:"user"`
 }
@@ -221,6 +267,9 @@ type VehicleAttachment struct {
 	Title        string `json:"title"`
 	// The fillup or expense it belongs to, if any.
 	EntryID string `gorm:"index" json:"entryId"`
+	// Vehicle documents: kind (registration, insurance, inspection, manual, other) and expiry date.
+	DocType   string `json:"docType"`
+	ExpiresOn string `json:"expiresOn"` // YYYY-MM-DD
 }
 
 // Reminder is something to do on a vehicle by a day, by an odometer reading or

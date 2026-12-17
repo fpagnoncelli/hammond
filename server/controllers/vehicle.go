@@ -9,6 +9,7 @@ import (
 	"hammond/service"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 func RegisterVehicleController(router *gin.RouterGroup) {
@@ -19,6 +20,7 @@ func RegisterVehicleController(router *gin.RouterGroup) {
 	router.DELETE("/vehicles/:id", requireVehicleAccess, requireVehicleOwner, deleteVehicle)
 	router.GET("/vehicles/:id/stats", requireVehicleAccess, getVehicleStats)
 	router.GET("/vehicles/:id/users", requireVehicleAccess, getVehicleUsers)
+	router.GET("/vehicles/:id/changes", requireVehicleAccess, getVehicleChanges)
 	router.POST("/vehicles/:id/users/:subId", requireVehicleAccess, requireVehicleOwner, shareVehicle)
 	router.DELETE("/vehicles/:id/users/:subId", requireVehicleAccess, unshareVehicle)
 	router.POST("/vehicles/:id/users/:subId/transfer", requireVehicleAccess, requireVehicleOwner, transferVehicle)
@@ -193,6 +195,12 @@ func createExpense(c *gin.Context) {
 		if !canSaveEntry(c, request.VehicleID, request.UserID) {
 			return
 		}
+		if request.ReminderID != "" {
+			if _, err := db.GetReminder(request.VehicleID, request.ReminderID); err != nil {
+				c.JSON(http.StatusNotFound, common.NewError("createExpense", gorm.ErrRecordNotFound))
+				return
+			}
+		}
 		expense, err := service.CreateExpense(request)
 		if err != nil {
 			c.JSON(http.StatusUnprocessableEntity, common.NewError("createExpense", err))
@@ -334,7 +342,7 @@ func createVehicleAttachment(c *gin.Context) {
 				c.JSON(http.StatusUnprocessableEntity, common.NewError("createVehicleAttachment", err))
 				return
 			}
-			err = service.CreateVehicleAttachment(vehicle.ID, attachment.ID, dataModel.Title, dataModel.EntryID)
+			err = service.CreateVehicleAttachment(vehicle.ID, attachment.ID, dataModel, currentUserID(c))
 			if err != nil {
 				c.JSON(http.StatusUnprocessableEntity, common.NewError("createVehicleAttachment", err))
 				return
@@ -410,6 +418,7 @@ func getVehicleUsers(c *gin.Context) {
 				UserID:    item.UserID,
 				VehicleID: item.VehicleID,
 				IsOwner:   item.IsOwner,
+				Access:    item.Access,
 				Name:      item.User.Name,
 			})
 		}
@@ -446,7 +455,14 @@ func shareVehicle(c *gin.Context) {
 
 	if err := c.ShouldBindUri(&searchByIdQuery); err == nil {
 
-		err := service.ShareVehicle(searchByIdQuery.Id, searchByIdQuery.SubId)
+		var request models.ShareVehicleRequest
+		if c.Request.ContentLength > 0 {
+			if err := c.ShouldBindJSON(&request); err != nil {
+				c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+				return
+			}
+		}
+		err := service.ShareVehicle(searchByIdQuery.Id, searchByIdQuery.SubId, request.Access)
 		if err != nil {
 			c.JSON(http.StatusUnprocessableEntity, common.NewError("shareVehicle", err))
 			return
@@ -530,4 +546,14 @@ func getMystats(c *gin.Context) {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 	}
 
+}
+
+// getVehicleChanges returns the latest 200 changes, newest first.
+func getVehicleChanges(c *gin.Context) {
+	var changes []db.ChangeLog
+	if err := db.DB.Where("vehicle_id = ?", c.Param("id")).Order("created_at desc").Limit(200).Find(&changes).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, common.NewError("changes", err))
+		return
+	}
+	c.JSON(http.StatusOK, changes)
 }

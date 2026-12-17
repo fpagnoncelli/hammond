@@ -1,6 +1,7 @@
 package service
 
 import (
+	"errors"
 	"fmt"
 
 	"hammond/db"
@@ -35,6 +36,20 @@ func UpdateUserSettings(userId, currency string, distanceUnit db.DistanceUnit, d
 	user.DistanceUnit = distanceUnit
 	user.DateFormat = dateFormat
 	return db.UpdateUser(user)
+}
+
+// SetDefaultVehicle accepts only a vehicle the user can access, or "".
+func SetDefaultVehicle(userId, vehicleId string) error {
+	if vehicleId != "" {
+		ok, err := db.IsVehicleUser(vehicleId, userId)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return errors.New("unknown vehicle")
+		}
+	}
+	return db.DB.Model(&db.User{}).Where("id = ?", userId).Update("default_vehicle_id", vehicleId).Error
 }
 
 func GetSettings() *db.Setting {

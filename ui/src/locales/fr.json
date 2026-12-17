@@ -73,6 +73,134 @@
     "details": "Détails",
     "odometer": "Odomètre",
     "odometerunknown": "Laissez vide si vous ne l'avez pas noté : ce plein n'entre alors pas dans la consommation.",
+    "defaultvehicle": "Véhicule par défaut",
+    "reset": {
+        "title": "Réinitialiser le mot de passe",
+        "forgot": "Mot de passe oublié ?",
+        "intro": "Saisissez votre e-mail : s'il appartient à un utilisateur avec mot de passe, un lien pour en choisir un nouveau arrive sous quelques minutes.",
+        "send": "Envoyer le lien",
+        "sent": "Si l'adresse est correcte, l'e-mail arrive. Le lien est valable une heure.",
+        "save": "Enregistrer le nouveau mot de passe",
+        "done": "Mot de passe modifié."
+    },
+    "documents": {
+        "type": "Type de document",
+        "registration": "Carte grise",
+        "insurance": "Assurance",
+        "inspection": "Contrôle technique",
+        "manual": "Manuel",
+        "other": "Autre",
+        "expires": "Expire",
+        "expireshint": "Facultatif : ajoute un rappel pour ce jour."
+    },
+    "changes": {
+        "title": "Historique des modifications",
+        "none": "Aucune modification.",
+        "more": "Tout afficher",
+        "create": "{user} a ajouté : {what}",
+        "update": "{user} a modifié : {what}",
+        "delete": "{user} a supprimé : {what}",
+        "entity": {
+            "vehicle": "le véhicule",
+            "fillups": "un plein",
+            "expenses": "une dépense",
+            "reminders": "un rappel",
+            "odoReadings": "un relevé du compteur",
+            "users": "le partage",
+            "attachments": "une pièce jointe",
+            "import": "un import"
+        }
+    },
+    "totp": {
+        "title": "Connexion en deux étapes",
+        "intro": "Demander un code d'une application d'authentification à chaque connexion par mot de passe.",
+        "on": "La connexion en deux étapes est active.",
+        "start": "Activer",
+        "scan": "Scannez le QR code avec une application d'authentification, puis saisissez le code affiché.",
+        "manual": "Ou saisissez cette clé :",
+        "code": "Code",
+        "codehint": "Saisissez le code à 6 chiffres de l'application, ou un code de secours.",
+        "enable": "Confirmer et activer",
+        "disable": "Désactiver",
+        "recoveryhint": "Gardez ces codes de secours en lieu sûr : chacun remplace un code une fois, si vous perdez le téléphone.",
+        "enabled": "Connexion en deux étapes activée",
+        "disabled": "Connexion en deux étapes désactivée",
+        "reset": "Retirer la connexion en deux étapes"
+    },
+    "importother": {
+        "title": "LubeLogger et May",
+        "hint": "Pleins, recharges et dépenses d'un export LubeLogger ou May, dans un de vos véhicules.",
+        "source": "Depuis",
+        "dateorder": "Dates dans les fichiers",
+        "files": "Fichiers exportés",
+        "lubehint": "Choisissez le CSV des pleins et, si vous voulez, ceux d'entretien, réparations et taxes.",
+        "fromvehicle": "Véhicule dans le fichier",
+        "preview": "{fillups} pleins et {expenses} dépenses à importer."
+    },
+    "hourshort": "h",
+    "useshours": "Compte les heures moteur",
+    "useshourshint": "Pour bateaux, tracteurs et autres machines : le compteur indique des heures au lieu de la distance.",
+    "charge": {
+        "label": "Où",
+        "home": "Domicile",
+        "public": "Borne publique"
+    },
+    "search": {
+        "placeholder": "Rechercher : type, station, notes…",
+        "allyears": "Toutes les années"
+    },
+    "sheet": {
+        "title": "Fiche du véhicule",
+        "print": "Imprimer ou enregistrer en PDF",
+        "period": "Période"
+    },
+    "ownership": {
+        "title": "Coût total de possession",
+        "purchase": "Prix d'achat",
+        "depreciation": "Dépréciation",
+        "running": "Coûts d'utilisation",
+        "total": "Total",
+        "purchaseprice": "Prix d'achat",
+        "purchaseodo": "Compteur à l'achat",
+        "saleprice": "Prix de vente",
+        "hint": "Facultatif : pour le coût total de possession. Ajoutez le prix de vente à la revente."
+    },
+    "whatsnew": {
+        "title": "Nouveautés de Hammond {version}",
+        "ok": "Compris",
+        "1_8": {
+            "defaultvehicle": "Choisissez un véhicule par défaut dans les Paramètres : il apparaît en premier sur l'accueil.",
+            "reminder": "Une dépense peut terminer un rappel : choisissez-le dans le formulaire de dépense.",
+            "categories": "Les dépenses peuvent avoir une catégorie, et chaque véhicule affiche son historique d'entretien.",
+            "sharing": "En partageant un véhicule, choisissez qui peut tout modifier, seulement les pleins, ou rien."
+        }
+    },
+    "sharing": {
+        "full": "Peut tout modifier",
+        "fillups": "Pleins seulement",
+        "read": "Lecture seule",
+        "saved": "Enregistré"
+    },
+    "category": "Catégorie",
+    "categories": {
+        "service": "Entretien",
+        "repair": "Réparation",
+        "tyres": "Pneus",
+        "inspection": "Contrôle technique",
+        "insurance": "Assurance",
+        "tax": "Taxe",
+        "parking": "Stationnement",
+        "toll": "Péage",
+        "cleaning": "Nettoyage",
+        "other": "Autre"
+    },
+    "maintenance": {
+        "title": "Historique d'entretien"
+    },
+    "completesreminder": "Termine le rappel",
+    "completesreminderhint": "Le rappel passe à sa prochaine échéance, comme si vous l'aviez marqué fait.",
+    "defaultvehiclehint": "Affiché en premier sur l'accueil.",
+    "none": "Aucun",
     "languageauto": "Automatique (langue du navigateur)",
     "language": "Langue",
     "theme": "Thème",

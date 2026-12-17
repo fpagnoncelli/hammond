@@ -73,6 +73,134 @@
     "details": "Dettagli",
     "odometer": "Contachilometri",
     "odometerunknown": "Lascia vuoto se non l'hai segnato: il rifornimento non entra nel calcolo dei consumi.",
+    "defaultvehicle": "Veicolo predefinito",
+    "reset": {
+        "title": "Reimposta la password",
+        "forgot": "Password dimenticata?",
+        "intro": "Inserisci la tua email: se appartiene a un utente che entra con la password, entro pochi minuti arriva un link per sceglierne una nuova.",
+        "send": "Invia il link",
+        "sent": "Se l'indirizzo è giusto, l'email sta arrivando. Il link vale un'ora.",
+        "save": "Salva la nuova password",
+        "done": "Password cambiata."
+    },
+    "documents": {
+        "type": "Tipo di documento",
+        "registration": "Libretto",
+        "insurance": "Assicurazione",
+        "inspection": "Revisione",
+        "manual": "Manuale",
+        "other": "Altro",
+        "expires": "Scade",
+        "expireshint": "Facoltativa: aggiunge una scadenza per quel giorno."
+    },
+    "changes": {
+        "title": "Registro delle modifiche",
+        "none": "Ancora nessuna modifica.",
+        "more": "Mostra tutto",
+        "create": "{user} ha aggiunto: {what}",
+        "update": "{user} ha modificato: {what}",
+        "delete": "{user} ha eliminato: {what}",
+        "entity": {
+            "vehicle": "il veicolo",
+            "fillups": "un rifornimento",
+            "expenses": "una spesa",
+            "reminders": "una scadenza",
+            "odoReadings": "una lettura del contachilometri",
+            "users": "la condivisione",
+            "attachments": "un allegato",
+            "import": "un'importazione"
+        }
+    },
+    "totp": {
+        "title": "Verifica in due passaggi",
+        "intro": "A ogni accesso con la password chiede anche un codice dall'app di autenticazione.",
+        "on": "La verifica in due passaggi è attiva.",
+        "start": "Attiva",
+        "scan": "Inquadra il QR con un'app di autenticazione, poi inserisci il codice che mostra.",
+        "manual": "Oppure scrivi questa chiave:",
+        "code": "Codice",
+        "codehint": "Inserisci il codice a 6 cifre dell'app, o un codice di recupero.",
+        "enable": "Conferma e attiva",
+        "disable": "Disattiva",
+        "recoveryhint": "Salva questi codici di recupero in un posto sicuro: ognuno sostituisce un codice una volta, se perdi il telefono.",
+        "enabled": "Verifica in due passaggi attivata",
+        "disabled": "Verifica in due passaggi disattivata",
+        "reset": "Togli la verifica in due passaggi"
+    },
+    "importother": {
+        "title": "LubeLogger e May",
+        "hint": "Rifornimenti, ricariche e spese da un export di LubeLogger o May, in uno dei tuoi veicoli.",
+        "source": "Da",
+        "dateorder": "Date nei file",
+        "files": "File esportati",
+        "lubehint": "Scegli il CSV dei rifornimenti e, se vuoi, quelli di tagliandi, riparazioni e tasse.",
+        "fromvehicle": "Veicolo nel file",
+        "preview": "{fillups} rifornimenti e {expenses} spese da importare."
+    },
+    "hourshort": "h",
+    "useshours": "Conta le ore motore",
+    "useshourshint": "Per barche, trattori e altre macchine: il contatore segna ore invece dei chilometri.",
+    "charge": {
+        "label": "Dove",
+        "home": "Casa",
+        "public": "Colonnina"
+    },
+    "search": {
+        "placeholder": "Cerca: tipo, distributore, note…",
+        "allyears": "Tutti gli anni"
+    },
+    "sheet": {
+        "title": "Scheda del veicolo",
+        "print": "Stampa o salva in PDF",
+        "period": "Periodo"
+    },
+    "ownership": {
+        "title": "Costo totale di possesso",
+        "purchase": "Prezzo di acquisto",
+        "depreciation": "Svalutazione",
+        "running": "Costi di utilizzo",
+        "total": "Totale",
+        "purchaseprice": "Prezzo di acquisto",
+        "purchaseodo": "Chilometri all'acquisto",
+        "saleprice": "Prezzo di vendita",
+        "hint": "Facoltativi: per il costo totale di possesso. Aggiungi il prezzo di vendita quando vendi."
+    },
+    "whatsnew": {
+        "title": "Novità di Hammond {version}",
+        "ok": "Ho capito",
+        "1_8": {
+            "defaultvehicle": "Scegli un veicolo predefinito nelle Impostazioni: compare per primo nella home.",
+            "reminder": "Una spesa può chiudere una scadenza: sceglila nel modulo della spesa.",
+            "categories": "Le spese possono avere una categoria, e ogni veicolo mostra lo storico manutenzioni.",
+            "sharing": "Condividendo un veicolo, scegli chi può modificare tutto, solo i rifornimenti o niente."
+        }
+    },
+    "sharing": {
+        "full": "Può modificare tutto",
+        "fillups": "Solo rifornimenti",
+        "read": "Sola lettura",
+        "saved": "Salvato"
+    },
+    "category": "Categoria",
+    "categories": {
+        "service": "Tagliando",
+        "repair": "Riparazione",
+        "tyres": "Gomme",
+        "inspection": "Revisione",
+        "insurance": "Assicurazione",
+        "tax": "Bollo",
+        "parking": "Parcheggio",
+        "toll": "Pedaggio",
+        "cleaning": "Lavaggio",
+        "other": "Altro"
+    },
+    "maintenance": {
+        "title": "Storico manutenzioni"
+    },
+    "completesreminder": "Chiude la scadenza",
+    "completesreminderhint": "La scadenza passa alla prossima, come se l'avessi segnata come fatta.",
+    "defaultvehiclehint": "Compare per primo nella home.",
+    "none": "Nessuno",
     "languageauto": "Automatica (lingua del browser)",
     "language": "Lingua",
     "theme": "Tema",

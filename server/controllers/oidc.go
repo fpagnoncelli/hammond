@@ -40,6 +40,7 @@ func oidcConfig(c *gin.Context) {
 		"enabled":       cfg.Enabled(),
 		"providerName":  cfg.ProviderName,
 		"passwordLogin": cfg.PasswordLogin,
+		"passwordReset": service.PasswordResetAvailable(),
 	})
 }
 
@@ -233,4 +234,28 @@ func loginResponse(user *db.User) models.LoginResponse {
 		RefreshToken: refreshToken,
 		Role:         user.RoleDetail().Key,
 	}
+}
+
+// forgotPassword always answers the same, so it cannot tell which addresses exist.
+func forgotPassword(c *gin.Context) {
+	var request models.ForgotPasswordRequest
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+		return
+	}
+	go service.RequestPasswordReset(request.Email)
+	c.JSON(http.StatusOK, gin.H{})
+}
+
+func resetPassword(c *gin.Context) {
+	var request models.ResetPasswordRequest
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+		return
+	}
+	if err := service.ResetPassword(request.Token, request.Password); err != nil {
+		c.JSON(http.StatusUnprocessableEntity, common.NewError("reset", err))
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{})
 }

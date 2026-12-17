@@ -13,6 +13,8 @@ export default {
     return {
       username: '',
       password: '',
+      code: '',
+      needsCode: false,
       authError: null,
       tryingToLogIn: false,
       errorMessage: '',
@@ -60,6 +62,7 @@ export default {
         .logIn({
           username: this.username,
           password: this.password,
+          code: this.code,
         })
         .then(() => {
           this.tryingToLogIn = false
@@ -71,8 +74,12 @@ export default {
             })
         })
         .catch((error) => {
-          this.errorMessage = errorText(error)
           this.tryingToLogIn = false
+          if (error.response?.status === 401 && error.response.data?.totpRequired) {
+            this.needsCode = true
+            return
+          }
+          this.errorMessage = errorText(error)
           this.authError = error
         })
     },
@@ -93,6 +100,9 @@ export default {
         <o-field :label="$t('password')">
           <o-input v-model="password" name="password" type="password" :placeholder="placeholders.password" />
         </o-field>
+        <o-field v-if="needsCode" :label="$t('totp.code')" :message="$t('totp.codehint')">
+          <o-input v-model="code" name="code" autocomplete="one-time-code" inputmode="numeric" autofocus />
+        </o-field>
         <o-button type="submit" :disabled="tryingToLogIn" variant="primary">
           <BaseIcon v-if="tryingToLogIn" name="sync" spin />
           <span v-else>
@@ -100,6 +110,9 @@ export default {
           </span>
         </o-button>
         <p v-if="authError">{{ $t('loginerror', { msg: errorMessage }) }}</p>
+        <p v-if="oidc.passwordReset" class="mt-3">
+          <RouterLink to="/reset-password">{{ $t('reset.forgot') }}</RouterLink>
+        </p>
       </form>
       <div v-if="oidc.enabled" :class="{ 'mt-5': showPasswordLogin }">
         <o-button variant="primary" :outlined="showPasswordLogin" @click="logInWithOidc">

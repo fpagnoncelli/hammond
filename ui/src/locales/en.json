@@ -73,6 +73,134 @@
     "details": "Details",
     "odometer": "Odometer",
     "odometerunknown": "Leave empty if you didn't note it: this fillup is then left out of the consumption.",
+    "defaultvehicle": "Default vehicle",
+    "reset": {
+        "title": "Reset the password",
+        "forgot": "Forgot the password?",
+        "intro": "Enter your email: if it belongs to a user who logs in with a password, a link to choose a new one arrives within a few minutes.",
+        "send": "Send the link",
+        "sent": "If the address is right, the email is on its way. The link works for one hour.",
+        "save": "Save the new password",
+        "done": "Password changed."
+    },
+    "documents": {
+        "type": "Document type",
+        "registration": "Registration",
+        "insurance": "Insurance",
+        "inspection": "Inspection",
+        "manual": "Manual",
+        "other": "Other",
+        "expires": "Expires",
+        "expireshint": "Optional: adds a reminder for this day."
+    },
+    "changes": {
+        "title": "Change log",
+        "none": "No changes yet.",
+        "more": "Show all",
+        "create": "{user} added: {what}",
+        "update": "{user} changed: {what}",
+        "delete": "{user} deleted: {what}",
+        "entity": {
+            "vehicle": "the vehicle",
+            "fillups": "a fillup",
+            "expenses": "an expense",
+            "reminders": "a reminder",
+            "odoReadings": "an odometer reading",
+            "users": "sharing",
+            "attachments": "an attachment",
+            "import": "an import"
+        }
+    },
+    "totp": {
+        "title": "Two-step login",
+        "intro": "Ask for a code from an authenticator app at every login with the password.",
+        "on": "Two-step login is on.",
+        "start": "Turn on",
+        "scan": "Scan the QR code with an authenticator app, then enter the code it shows.",
+        "manual": "Or type this key:",
+        "code": "Code",
+        "codehint": "Enter the 6-digit code from your app, or a recovery code.",
+        "enable": "Confirm and turn on",
+        "disable": "Turn off",
+        "recoveryhint": "Save these recovery codes somewhere safe: each one replaces a code once, if you lose the phone.",
+        "enabled": "Two-step login is on",
+        "disabled": "Two-step login is off",
+        "reset": "Turn off two-step login"
+    },
+    "importother": {
+        "title": "LubeLogger and May",
+        "hint": "Fillups, charges and expenses from a LubeLogger or May export, into one of your vehicles.",
+        "source": "From",
+        "dateorder": "Dates in the files",
+        "files": "Export files",
+        "lubehint": "Choose the fuel CSV and, if you want, the service, repair and tax ones.",
+        "fromvehicle": "Vehicle in the file",
+        "preview": "{fillups} fillups and {expenses} expenses to import."
+    },
+    "hourshort": "h",
+    "useshours": "Counts engine hours",
+    "useshourshint": "For boats, tractors and other machines: the meter shows hours instead of distance.",
+    "charge": {
+        "label": "Where",
+        "home": "Home",
+        "public": "Public charger"
+    },
+    "search": {
+        "placeholder": "Search: type, station, notes…",
+        "allyears": "All years"
+    },
+    "sheet": {
+        "title": "Vehicle sheet",
+        "print": "Print or save as PDF",
+        "period": "Period"
+    },
+    "ownership": {
+        "title": "Total cost of ownership",
+        "purchase": "Purchase price",
+        "depreciation": "Depreciation",
+        "running": "Running costs",
+        "total": "Total",
+        "purchaseprice": "Purchase price",
+        "purchaseodo": "Odometer at purchase",
+        "saleprice": "Sale price",
+        "hint": "Optional: for the total cost of ownership. Add the sale price when you sell."
+    },
+    "whatsnew": {
+        "title": "What's new in Hammond {version}",
+        "ok": "Got it",
+        "1_8": {
+            "defaultvehicle": "Choose a default vehicle in Settings: it comes first on the home page.",
+            "reminder": "An expense can complete a reminder: pick it in the expense form.",
+            "categories": "Expenses can have a category, and each vehicle shows its maintenance history.",
+            "sharing": "When sharing a vehicle, choose who can change everything, only fillups, or nothing."
+        }
+    },
+    "sharing": {
+        "full": "Can change everything",
+        "fillups": "Fillups only",
+        "read": "Read only",
+        "saved": "Saved"
+    },
+    "category": "Category",
+    "categories": {
+        "service": "Service",
+        "repair": "Repair",
+        "tyres": "Tyres",
+        "inspection": "Inspection",
+        "insurance": "Insurance",
+        "tax": "Tax",
+        "parking": "Parking",
+        "toll": "Toll",
+        "cleaning": "Cleaning",
+        "other": "Other"
+    },
+    "maintenance": {
+        "title": "Maintenance history"
+    },
+    "completesreminder": "Completes the reminder",
+    "completesreminderhint": "The reminder moves on to its next due date, as if you marked it done.",
+    "defaultvehiclehint": "Shown first on the home page.",
+    "none": "None",
     "languageauto": "Automatic (browser language)",
     "language": "Language",
     "theme": "Theme",

@@ -31,10 +31,15 @@ export default {
     ...mapState(useUsersStore, ['me']),
     ...mapState(useVehiclesStore, ['vehicles', 'activeVehicles', 'archivedVehicles', 'unprocessedQuickEntries']),
     ...mapState(useUtilsStore, ['isMobile']),
+    // The default vehicle comes first.
+    sortedVehicles() {
+      const first = this.me.defaultVehicleId
+      return [...this.activeVehicles].sort((a, b) => (b.id === first) - (a.id === first))
+    },
     chunkedVehicles() {
       const chunks = []
-      for (let i = 0; i < this.activeVehicles.length; i += 3) {
-        chunks.push(this.activeVehicles.slice(i, i + 3))
+      for (let i = 0; i < this.sortedVehicles.length; i += 3) {
+        chunks.push(this.sortedVehicles.slice(i, i + 3))
       }
       return chunks
     },
@@ -45,7 +50,7 @@ export default {
       return formatCurrency(number, this.me.currency)
     },
     isOpen(vehicleId) {
-      return this.openCards[vehicleId] ?? !this.isMobile
+      return this.openCards[vehicleId] ?? (!this.isMobile || vehicleId === this.me.defaultVehicleId)
     },
   },
 }
@@ -99,7 +104,10 @@ export default {
               <template #trigger="props">
                 <div class="card-header" role="button">
                   <div class="card-header-title">
-                    <div>{{ `${vehicle.nickname} - ${vehicle.registration}` }}</div>
+                    <div>
+                      {{ `${vehicle.nickname} - ${vehicle.registration}` }}
+                      <o-icon v-if="vehicle.id === me.defaultVehicleId" icon="star" size="small" :title="$t('defaultvehicle')" />
+                    </div>
                   </div>
                   <a class="card-header-icon">
                     <o-icon :icon="props.open ? 'angle-down' : 'angle-up'"></o-icon>
@@ -124,7 +132,7 @@ export default {
                   <div class="columns">
                     <div class="column is-one-third">{{ $t('odometer') }}</div>
                     <div class="column">
-                      {{ vehicle.fillups[0].odoReading }}&nbsp;{{ $t('unit.short.' + me.distanceUnitDetail.key) }}
+                      {{ vehicle.fillups[0].odoReading }}&nbsp;{{ (vehicle?.usesHours ? $t('hourshort') : $t('unit.short.' + me.distanceUnitDetail.key)) }}
                     </div>
                   </div>
                 </div>

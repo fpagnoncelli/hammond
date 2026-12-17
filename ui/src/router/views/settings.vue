@@ -5,6 +5,7 @@ import Layout from '@layouts/main.vue'
 import CurrencyAutocomplete from '@components/currencyAutocomplete.vue'
 import NotificationSettings from '@components/notificationSettings.vue'
 import ApiKeys from '@components/apiKeys.vue'
+import TwoStepLogin from '@components/twoStepLogin.vue'
 import { availableLanguages } from '@src/i18n'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
@@ -12,7 +13,7 @@ import { toastError, toastSuccess } from '@utils/notify'
 import { setTheme, theme, themes } from '@utils/theme'
 
 export default {
-  components: { Layout, CurrencyAutocomplete, NotificationSettings, ApiKeys },
+  components: { Layout, CurrencyAutocomplete, NotificationSettings, ApiKeys, TwoStepLogin },
   props: {
     user: {
       type: Object,
@@ -32,6 +33,7 @@ export default {
         distanceUnit: this.me.distanceUnit,
         dateFormat: this.me.dateFormat,
         language: this.me.language || '',
+        defaultVehicleId: this.me.defaultVehicleId || '',
       },
       availableLanguages,
       themes,
@@ -49,7 +51,7 @@ export default {
     return { title: this.$t('menu.settings') }
   },
   computed: {
-    ...mapState(useVehiclesStore, ['distanceUnitMasters']),
+    ...mapState(useVehiclesStore, ['distanceUnitMasters', 'activeVehicles']),
     theme: {
       get: () => theme.value,
       set: setTheme,
@@ -128,6 +130,14 @@ export default {
               </option>
             </o-select>
           </o-field>
+          <o-field :label="$t('defaultvehicle')" :message="$t('defaultvehiclehint')">
+            <o-select v-model="settingsModel.defaultVehicleId" expanded>
+              <option value="">{{ $t('none') }}</option>
+              <option v-for="option in activeVehicles" :key="option.id" :value="option.id">
+                {{ option.nickname }}
+              </option>
+            </o-select>
+          </o-field>
           <o-field :label="$t('language')">
             <o-select v-model="settingsModel.language" expanded>
               <option value="">{{ $t('languageauto') }}</option>
@@ -169,6 +179,7 @@ export default {
         </form>
         <NotificationSettings :me="me" />
         <ApiKeys />
+        <TwoStepLogin :me="me" />
       </div>
     </div>
     <hr />

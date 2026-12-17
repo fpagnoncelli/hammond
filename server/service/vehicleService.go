@@ -8,6 +8,7 @@ import (
 	"hammond/db"
 	"hammond/models"
 
+	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
 
@@ -27,11 +28,13 @@ func CreateVehicle(model models.CreateVehicleRequest, userId string) (*db.Vehicl
 		SeparateTanks:     model.SeparateTanks,
 		Notes:             model.Notes,
 		IsArchived:        model.IsArchived,
+		UsesHours:         model.UsesHours,
 	}
 	if model.Photo != nil {
 		vehicle.Photo = *model.Photo
 	}
 	vehicle.TankCapacities = tankCapacities(model.TankCapacities)
+	setOwnership(&vehicle, model)
 
 	tx := db.DB.Create(&vehicle)
 	if tx.Error != nil {
@@ -72,14 +75,15 @@ func DeleteVehicle(vehicleId string) error {
 	db.DeleteFillupByVehicleId(vehicleId)
 	db.DeleteRemindersByVehicleId(vehicleId)
 	db.DeleteOdoReadingsByVehicleId(vehicleId)
+	db.DB.Where("vehicle_id = ?", vehicleId).Delete(&db.ChangeLog{})
 	return db.DeleteVehicleById(vehicleId)
 }
 
-func ShareVehicle(vehicleId, userId string) error {
+func ShareVehicle(vehicleId, userId, access string) error {
 	if _, err := db.GetUserById(userId); err != nil {
 		return err
 	}
-	return db.ShareVehicle(vehicleId, userId)
+	return db.ShareVehicle(vehicleId, userId, access)
 }
 func TransferVehicle(vehicleId, ownerId, newUserID string) error {
 	vehicleOwnerId, err := GetVehicleOwner(vehicleId)
@@ -137,16 +141,30 @@ func UpdateVehicle(vehicleID string, model models.UpdateVehicleRequest) error {
 	toUpdate.SeparateTanks = model.SeparateTanks
 	toUpdate.Notes = model.Notes
 	toUpdate.IsArchived = model.IsArchived
+	toUpdate.UsesHours = model.UsesHours
 	if model.Photo != nil {
 		toUpdate.Photo = *model.Photo
 	}
 	if model.TankCapacities != nil {
 		toUpdate.TankCapacities = tankCapacities(model.TankCapacities)
 	}
+	setOwnership(toUpdate, model.CreateVehicleRequest)
 	//}).Error
 
 	return db.DB.Omit(clause.Associations).Save(toUpdate).Error
 }
+func setOwnership(vehicle *db.Vehicle, model models.CreateVehicleRequest) {
+	if model.PurchasePrice != nil {
+		vehicle.PurchasePrice = *model.PurchasePrice
+	}
+	if model.PurchaseOdo != nil {
+		vehicle.PurchaseOdo = *model.PurchaseOdo
+	}
+	if model.SalePrice != nil {
+		vehicle.SalePrice = *model.SalePrice
+	}
+}
+
 func GetAllVehicles() (*[]db.Vehicle, error) {
 	return db.GetAllVehicles("")
 }
@@ -175,10 +193,11 @@ func CreateFillup(model models.CreateFillupRequest) (*db.Fillup, error) {
 		HasMissedFillup: model.HasMissedFillup,
 		Comments:        model.Comments,
 		FillingStation:  model.FillingStation,
+		ChargeLocation:  model.ChargeLocation,
 		UserID:          model.UserID,
 		Date:            model.Date,
 		Currency:        user.Currency,
-		DistanceUnit:    user.DistanceUnit,
+		DistanceUnit:    db.EntryDistanceUnit(model.VehicleID, user.DistanceUnit),
 		FuelSubType:     model.FuelSubType,
 		Source:          "API",
 	}
@@ -214,11 +233,12 @@ func CreateExpense(model models.CreateExpenseRequest) (*db.Expense, error) {
 		Amount:       model.Amount,
 		OdoReading:   model.OdoReading,
 		ExpenseType:  model.ExpenseType,
+		Category:     model.Category,
 		Comments:     model.Comments,
 		UserID:       model.UserID,
 		Date:         model.Date,
 		Currency:     user.Currency,
-		DistanceUnit: user.DistanceUnit,
+		DistanceUnit: db.EntryDistanceUnit(model.VehicleID, user.DistanceUnit),
 		Source:       "API",
 	}
 
@@ -235,6 +255,12 @@ func CreateExpense(model models.CreateExpenseRequest) (*db.Expense, error) {
 			return nil, errIDInUse
 		}
 		return existing, nil
+	}
+	// Only for a new expense: sending it again must not move the reminder twice.
+	if model.ReminderID != "" {
+		if err := CompleteReminderWithExpense(model.ReminderID, &expense, model.UserID); err != nil {
+			return nil, err
+		}
 	}
 
 	return &expense, nil
@@ -253,7 +279,7 @@ func UpdateFillup(fillupId string, model models.UpdateFillupRequest) error {
 	}
 	// Listing the columns also saves empty values, e.g. a removed comment.
 	return db.DB.Model(&toUpdate).Select("VehicleID", "FuelUnit", "FuelQuantity", "PerUnitPrice", "TotalAmount", "Discount",
-		"OdoReading", "IsTankFull", "HasMissedFillup", "Comments", "FillingStation", "UserID", "FuelSubType", "Date",
+		"OdoReading", "IsTankFull", "HasMissedFillup", "Comments", "FillingStation", "ChargeLocation", "UserID", "FuelSubType", "Date",
 	).Updates(db.Fillup{
 		VehicleID:       model.VehicleID,
 		FuelUnit:        *model.FuelUnit,
@@ -266,6 +292,7 @@ func UpdateFillup(fillupId string, model models.UpdateFillupRequest) error {
 		HasMissedFillup: model.HasMissedFillup,
 		Comments:        model.Comments,
 		FillingStation:  model.FillingStation,
+		ChargeLocation:  model.ChargeLocation,
 		UserID:          model.UserID,
 		FuelSubType:     model.FuelSubType,
 		Date:            model.Date,
@@ -282,11 +309,12 @@ func UpdateExpense(fillupId string, model models.UpdateExpenseRequest) error {
 			return err
 		}
 	}
-	return db.DB.Model(&toUpdate).Select("VehicleID", "Amount", "OdoReading", "ExpenseType", "Comments", "UserID", "Date").Updates(db.Expense{
+	return db.DB.Model(&toUpdate).Select("VehicleID", "Amount", "OdoReading", "ExpenseType", "Category", "Comments", "UserID", "Date").Updates(db.Expense{
 		VehicleID:   model.VehicleID,
 		Amount:      model.Amount,
 		OdoReading:  model.OdoReading,
 		ExpenseType: model.ExpenseType,
+		Category:    model.Category,
 		Comments:    model.Comments,
 		UserID:      model.UserID,
 		Date:        model.Date,
@@ -300,14 +328,25 @@ func DeleteExpenseById(expenseId string) error {
 	return db.DeleteExpenseById(expenseId)
 }
 
-func CreateVehicleAttachment(vehicleId, attachmentId, title, entryId string) error {
-	model := &db.VehicleAttachment{
-		AttachmentID: attachmentId,
-		VehicleID:    vehicleId,
-		Title:        title,
-		EntryID:      entryId,
-	}
-	return db.DB.Create(model).Error
+// CreateVehicleAttachment links the file to the vehicle; a document with an
+// expiry date also gets a reminder for that day.
+func CreateVehicleAttachment(vehicleId, attachmentId string, data models.CreateVehicleAttachmentModel, userId string) error {
+	return db.DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(&db.VehicleAttachment{
+			AttachmentID: attachmentId,
+			VehicleID:    vehicleId,
+			Title:        data.Title,
+			EntryID:      data.EntryID,
+			DocType:      data.DocType,
+			ExpiresOn:    data.ExpiresOn,
+		}).Error; err != nil {
+			return err
+		}
+		if data.ExpiresOn == "" {
+			return nil
+		}
+		return tx.Create(&db.Reminder{VehicleID: vehicleId, Title: data.Title, DueDate: data.ExpiresOn, UserID: userId}).Error
+	})
 }
 func GetVehicleAttachments(vehicleId string) (*[]db.Attachment, error) {
 

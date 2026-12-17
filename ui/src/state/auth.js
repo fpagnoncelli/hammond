@@ -32,9 +32,10 @@ export const useAuthStore = defineStore('auth', {
       setDefaultAuthHeaders(newValue)
       if (changed && newValue) syncPush()
     },
-    logIn({ username, password } = {}) {
+    // With two-step login on, a missing code fails with status 401 and totpRequired.
+    logIn({ username, password, code = '' } = {}) {
       if (this.loggedIn) return this.validate()
-      return axios.post('/api/login', { email: username, password }).then((response) => {
+      return axios.post('/api/login', { email: username, password, code }).then((response) => {
         const user = response.data
         this.setCurrentUser(user)
         useVehiclesStore().fetchMasters()
@@ -50,8 +51,9 @@ export const useAuthStore = defineStore('auth', {
           enabled: !!response.data.enabled,
           providerName: response.data.providerName || '',
           passwordLogin: response.data.passwordLogin !== false,
+          passwordReset: !!response.data.passwordReset,
         }))
-        .catch(() => ({ enabled: false, providerName: '', passwordLogin: true }))
+        .catch(() => ({ enabled: false, providerName: '', passwordLogin: true, passwordReset: false }))
     },
     // Trades the one-time code from the OIDC callback for the same session
     // a password login returns.
