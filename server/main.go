@@ -49,7 +49,7 @@ func main() {
 	controllers.RegisterOIDCController(router)
 	controllers.RegisterCalendarController(router)
 
-	router.Use(controllers.AuthMiddleware(true), controllers.RecordChanges)
+	router.Use(controllers.AuthMiddleware, controllers.RecordChanges)
 	controllers.RegisterUserController(router)
 	controllers.RegisterMastersController(router)
 	controllers.RegisterAuthController(router)

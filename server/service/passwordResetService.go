@@ -78,7 +78,7 @@ func RequestPasswordReset(email string) {
 	}
 }
 
-// ResetPassword sets the new password and makes every link of the user unusable.
+// ResetPassword sets the new password, if the link is still valid.
 func ResetPassword(token, password string) error {
 	var reset db.PasswordReset
 	if err := db.DB.Where("hash = ? AND expires_at > ?", hashResetToken(token), time.Now()).First(&reset).Error; err != nil {
@@ -93,11 +93,5 @@ func ResetPassword(token, password string) error {
 	if err != nil || user.IsDisabled || user.ManagedBy != "" {
 		return ErrResetToken
 	}
-	if err := user.SetPassword(password); err != nil {
-		return err
-	}
-	if err := db.DB.Model(user).Update("password", user.Password).Error; err != nil {
-		return err
-	}
-	return db.DB.Where("user_id = ?", user.ID).Delete(&db.PasswordReset{}).Error
+	return UpdatePassword(user, password)
 }

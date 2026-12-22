@@ -226,7 +226,7 @@ func oidcExchange(c *gin.Context) {
 }
 
 func loginResponse(user *db.User) models.LoginResponse {
-	token, refreshToken := common.GenToken(user.ID, user.Role)
+	token, refreshToken := common.GenToken(user)
 	return models.LoginResponse{
 		Name:         user.Name,
 		Email:        user.Email,

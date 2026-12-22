@@ -63,17 +63,22 @@ func GetAllUsers() (*[]db.User, error) {
 	return users, err
 }
 
-func UpdatePassword(id, password string) (bool, error) {
-	user, err := GetUserById(id)
-	if err != nil {
-		return false, err
+// UpdatePassword also closes every session of the user and drops the pending reset links.
+func UpdatePassword(user *db.User, password string) error {
+	if err := user.SetPassword(password); err != nil {
+		return err
 	}
-	user.SetPassword(password)
-	err = db.UpdateUser(user)
-	if err != nil {
-		return false, err
-	}
-	return true, nil
+	user.TokenVersion++
+	return db.DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Model(user).Select("password", "token_version").Updates(user).Error; err != nil {
+			return err
+		}
+		return dropResetLinks(tx, user.ID)
+	})
+}
+
+func dropResetLinks(tx *gorm.DB, userId string) error {
+	return tx.Where("user_id = ?", userId).Delete(&db.PasswordReset{}).Error
 }
 
 var (
@@ -100,13 +105,17 @@ func UpdateUser(id string, model models.UpdateUserRequest) error {
 	if other, err := db.FindOneUser(&db.User{Email: email}); err == nil && other.ID != id {
 		return ErrEmailTaken
 	}
-	user.Name, user.Email, user.Role = model.Name, email, *model.Role
-	if model.Password != "" {
-		if err := user.SetPassword(model.Password); err != nil {
+	if email != user.Email {
+		// They were sent to the old address.
+		if err := dropResetLinks(db.DB, id); err != nil {
 			return err
 		}
 	}
-	return db.UpdateUser(user)
+	user.Name, user.Email, user.Role = model.Name, email, *model.Role
+	if err := db.UpdateUser(user); err != nil || model.Password == "" {
+		return err
+	}
+	return UpdatePassword(user, model.Password)
 }
 
 // DeleteUser refuses users who own vehicles, which would be left without owner.

@@ -18,7 +18,7 @@ func setupDB(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := d.AutoMigrate(&db.User{}, &db.Setting{}); err != nil {
+	if err := d.AutoMigrate(&db.User{}, &db.Setting{}, &db.PasswordReset{}); err != nil {
 		t.Fatal(err)
 	}
 	db.DB = d

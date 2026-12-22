@@ -1,15 +1,12 @@
 package controllers
 
 import (
-	"fmt"
 	"net/http"
 	"strings"
 
 	"hammond/common"
-	"hammond/db"
 	"hammond/service"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/gin-gonic/gin"
 )
 
@@ -52,50 +49,18 @@ func LimitBody(c *gin.Context) {
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
 }
 
-// A helper to write user_id and user_model to the context
-func UpdateContextUserModel(c *gin.Context, my_user_id string) {
-	var myUserModel db.User
-	if my_user_id != "" {
-
-		db.DB.First(&myUserModel, map[string]string{
-			"ID": my_user_id,
-		})
+// AuthMiddleware lets through the requests of a logged in user or of an API key.
+func AuthMiddleware(c *gin.Context) {
+	token := requestToken(c)
+	if key, _ := stripBearerPrefixFromTokenString(c.GetHeader("Authorization")); strings.HasPrefix(key, service.ApiKeyPrefix) {
+		authenticateApiKey(c, key)
+		return
 	}
-	c.Set("userId", my_user_id)
-	c.Set("userModel", myUserModel)
-}
-
-// You can custom middlewares yourself as the doc: https://github.com/gin-gonic/gin#custom-middleware
-//  r.Use(AuthMiddleware(true))
-func AuthMiddleware(auto401 bool) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		UpdateContextUserModel(c, "")
-		raw := requestToken(c)
-		if key, _ := stripBearerPrefixFromTokenString(c.GetHeader("Authorization")); strings.HasPrefix(key, service.ApiKeyPrefix) {
-			authenticateApiKey(c, key)
-			return
-		}
-		token, err := jwt.Parse(raw, func(token *jwt.Token) (interface{}, error) {
-			if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-				return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
-			}
-			return common.JWTSecret(), nil
-		})
-		if err != nil {
-			if auto401 {
-				c.AbortWithStatus(http.StatusUnauthorized)
-			}
-			return
-		}
-		if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
-			my_user_id, _ := claims["id"].(string)
-			UpdateContextUserModel(c, my_user_id)
-			// A token outlives the account it was issued for: deleted and
-			// disabled users must not keep their access until it expires.
-			user := c.MustGet("userModel").(db.User)
-			if auto401 && (user.ID == "" || user.IsDisabled) {
-				c.AbortWithStatus(http.StatusUnauthorized)
-			}
-		}
+	user, err := common.TokenUser(token, common.AccessToken)
+	if err != nil {
+		c.AbortWithStatus(http.StatusUnauthorized)
+		return
 	}
+	c.Set("userId", user.ID)
+	c.Set("userModel", *user)
 }

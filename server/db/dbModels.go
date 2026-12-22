@@ -37,6 +37,8 @@ type User struct {
 	TotpSecret   string `json:"-"`
 	TotpRecovery string `json:"-"` // hashes of the unused recovery codes
 	TotpLastStep int64  `json:"-"` // a code is accepted only once
+	// Raised with every new password: tokens of another version are refused.
+	TokenVersion int `json:"-" gorm:"not null;default:0"`
 }
 
 func (b *User) MarshalJSON() ([]byte, error) {

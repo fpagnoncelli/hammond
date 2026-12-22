@@ -111,10 +111,12 @@ func TestTwoStepLogin(t *testing.T) {
 
 	var setup struct{ Secret string }
 	_ = json.Unmarshal(a.want(200, bob, "POST", "/me/totp/setup", nil).Body.Bytes(), &setup)
-	a.want(422, bob, "POST", "/me/totp/enable", gin.H{"code": "000000"})
+	a.want(422, bob, "POST", "/me/totp/enable", gin.H{"code": "000000", "password": "password1"})
 	code := service.TotpCode(setup.Secret, time.Now())
+	a.want(422, bob, "POST", "/me/totp/enable", gin.H{"code": code})
+	a.want(403, bob, "POST", "/me/totp/enable", gin.H{"code": code, "password": "wrong"})
 	var enabled struct{ RecoveryCodes []string }
-	_ = json.Unmarshal(a.want(200, bob, "POST", "/me/totp/enable", gin.H{"code": code}).Body.Bytes(), &enabled)
+	_ = json.Unmarshal(a.want(200, bob, "POST", "/me/totp/enable", gin.H{"code": code, "password": "password1"}).Body.Bytes(), &enabled)
 	if len(enabled.RecoveryCodes) != 10 {
 		t.Fatalf("recovery codes: %v", enabled.RecoveryCodes)
 	}

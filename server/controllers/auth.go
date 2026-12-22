@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -11,12 +10,12 @@ import (
 	"hammond/models"
 	"hammond/service"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/gin-gonic/gin"
 )
 
 func RegisterAnonController(router *gin.RouterGroup) {
 	router.POST("/login", userLogin)
+	router.POST("/refresh", refresh)
 	router.POST("/auth/initialize", initializeSystem)
 	router.POST("/auth/forgot", forgotPassword)
 	router.POST("/auth/reset", resetPassword)
@@ -24,7 +23,6 @@ func RegisterAnonController(router *gin.RouterGroup) {
 }
 func RegisterAuthController(router *gin.RouterGroup) {
 
-	router.POST("/refresh", refresh)
 	router.GET("/me", me)
 	router.POST("/register", ShouldBeAdmin(), userRegister)
 	router.POST("/changePassword", changePassword)
@@ -122,65 +120,25 @@ func userLogin(c *gin.Context) {
 			return
 		}
 	}
-	UpdateContextUserModel(c, user.ID)
-	token, refreshToken := common.GenToken(user.ID, user.Role)
-	response := models.LoginResponse{
-		Name:         user.Name,
-		Email:        user.Email,
-		Token:        token,
-		RefreshToken: refreshToken,
-		Role:         user.RoleDetail().Key,
-	}
-	c.JSON(http.StatusOK, response)
+	c.JSON(http.StatusOK, loginResponse(user))
 }
 
+// refresh renews a session with the refresh token alone: the other one may have
+// expired in the meantime.
 func refresh(c *gin.Context) {
-	type tokenReqBody struct {
+	var request struct {
 		RefreshToken string `json:"refreshToken"`
 	}
-	tokenReq := tokenReqBody{}
-	c.Bind(&tokenReq)
-
-	token, err := jwt.Parse(tokenReq.RefreshToken, func(token *jwt.Token) (interface{}, error) {
-		// Don't forget to validate the alg is what you expect:
-		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
-		}
-
-		// hmacSampleSecret is a []byte containing your secret, e.g. []byte("my_secret_key")
-		return common.JWTSecret(), nil
-	})
-	if err != nil || token == nil {
+	_ = c.ShouldBindJSON(&request)
+	user, err := common.TokenUser(request.RefreshToken, common.RefreshToken)
+	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{})
 		return
 	}
-	if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
-		id, _ := claims["id"].(string)
-		// Get the user record from database or
-		// run through your business logic to verify if the user can log in
-		user, err := service.GetUserById(id)
-		if err == nil && !user.IsDisabled {
-
-			token, refreshToken := common.GenToken(user.ID, user.Role)
-
-			response := models.LoginResponse{
-				Name:         user.Name,
-				Email:        user.Email,
-				Token:        token,
-				RefreshToken: refreshToken,
-				Role:         user.RoleDetail().Key,
-			}
-			c.JSON(http.StatusOK, response)
-		} else {
-
-			c.JSON(http.StatusUnauthorized, gin.H{})
-		}
-	} else {
-
-		c.JSON(http.StatusUnauthorized, gin.H{})
-	}
+	c.JSON(http.StatusOK, loginResponse(user))
 }
 
+// changePassword closes the other sessions of the user, and returns new tokens for this one.
 func changePassword(c *gin.Context) {
 	var request models.ChangePasswordRequest
 	if err := c.ShouldBind(&request); err != nil {
@@ -204,9 +162,11 @@ func changePassword(c *gin.Context) {
 		return
 	}
 
-	user.SetPassword(request.NewPassword)
-	success, _ := service.UpdatePassword(user.ID, request.NewPassword)
-	c.JSON(http.StatusOK, success)
+	if err := service.UpdatePassword(user, request.NewPassword); err != nil {
+		c.JSON(http.StatusInternalServerError, common.NewError("changePassword", err))
+		return
+	}
+	c.JSON(http.StatusOK, loginResponse(user))
 }
 
 func totpUser(c *gin.Context) (*db.User, bool) {
@@ -235,14 +195,19 @@ func startTotp(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"secret": secret, "uri": uri})
 }
 
+// enableTotp needs the password, so whoever finds an open session cannot lock the user out.
 func enableTotp(c *gin.Context) {
-	var request models.TotpCodeRequest
+	var request models.EnableTotpRequest
 	if err := c.ShouldBindJSON(&request); err != nil {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 		return
 	}
 	user, ok := totpUser(c)
 	if !ok {
+		return
+	}
+	if user.CheckPassword(request.Password) != nil {
+		c.JSON(http.StatusForbidden, common.NewError("totp", errors.New("incorrect old password")))
 		return
 	}
 	codes, err := service.EnableTotp(user, strings.TrimSpace(request.Code))

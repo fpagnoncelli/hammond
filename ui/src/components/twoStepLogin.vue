@@ -10,7 +10,7 @@ export default {
     me: { type: Object, required: true },
   },
   data() {
-    return { setup: null, code: '', recoveryCodes: [], busy: false }
+    return { setup: null, code: '', password: '', recoveryCodes: [], busy: false }
   },
   computed: {
     qr() {
@@ -27,10 +27,10 @@ export default {
         })
         .catch(toastError)
     },
-    send(path, done) {
+    send(path, data, done) {
       this.busy = true
       axios
-        .post(path, { code: this.code.trim() })
+        .post(path, { code: this.code.trim(), ...data })
         .then(({ data }) => {
           this.code = ''
           done(data)
@@ -42,14 +42,15 @@ export default {
         })
     },
     enable() {
-      this.send('/api/me/totp/enable', (data) => {
+      this.send('/api/me/totp/enable', { password: this.password }, (data) => {
         this.setup = null
+        this.password = ''
         this.recoveryCodes = data.recoveryCodes
         toastSuccess(this.$t('totp.enabled'))
       })
     },
     disable() {
-      this.send('/api/me/totp/disable', () => {
+      this.send('/api/me/totp/disable', {}, () => {
         this.recoveryCodes = []
         toastSuccess(this.$t('totp.disabled'))
       })
@@ -83,9 +84,14 @@ export default {
           >{{ $t('totp.manual') }} <code>{{ setup.secret }}</code></small
         >
       </p>
+      <o-field :label="$t('password')">
+        <o-input v-model="password" type="password" password-reveal autocomplete="current-password" />
+      </o-field>
       <o-field :label="$t('totp.code')" grouped>
         <o-input v-model="code" inputmode="numeric" autocomplete="one-time-code" />
-        <o-button variant="primary" :disabled="busy || !code" @click="enable">{{ $t('totp.enable') }}</o-button>
+        <o-button variant="primary" :disabled="busy || !code || !password" @click="enable">{{
+          $t('totp.enable')
+        }}</o-button>
       </o-field>
     </template>
     <o-button v-else variant="primary" outlined @click="start">{{ $t('totp.start') }}</o-button>
