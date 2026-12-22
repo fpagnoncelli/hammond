@@ -1,0 +1,7 @@
+Date,Odometer,FuelConsumed,Cost,FuelEconomy,IsFillToFull,MissedFuelUp,Notes,Tags,extrafield_Station
+1/5/2025,10250,11.204,42.15,0,True,False,,,Shell
+1/19/2025,10560,10.1,38.38,30.693069306930693069306930693,True,False,,commute,
+2/2/2025,10700,5.5,21.45,0,False,False,"Half tank, cash",,
+2/20/2025,11050,9.8,36.26,0,True,True,"He said ""fill it""
+second line",,
+3/1/2025,0,8.25,30.11,0,True,False,,,

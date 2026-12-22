@@ -1,0 +1,7 @@
+Date,Odometer,FuelConsumed,Cost,FuelEconomy,IsFillToFull,MissedFuelUp,Notes,Tags
+5‏‏/1‏‏/2025,40100,41٫2,72٫10,0,True,False,"First, full",
+20‏‏/1‏‏/2025,40650,38٫5,67٫38,14٫285714285714285714285714286,True,False,"Highway, ""quoted"" note",
+3‏‏/2‏‏/2025,41010,15٫0,26٫25,0,False,False,Partial,
+15‏‏/2‏‏/2025,41480,30٫4,53٫20,18٫28193832599118942731277533,True,False,,
+10‏‏/3‏‏/2025,42300,44٫0,77٫00,0,True,True,"Missed one before, comma, in note",
+28‏‏/3‏‏/2025,42820,37٫25,65٫19,13٫959731543624161073825503356,True,False,Last,
