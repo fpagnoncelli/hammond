@@ -137,9 +137,6 @@ export default [
     path: '/api-docs',
     name: 'api-docs',
     component: lazyLoadView(() => import('@views/apiDocs.vue')),
-    meta: {
-      authRequired: true,
-    },
   },
   {
     path: '/settings',

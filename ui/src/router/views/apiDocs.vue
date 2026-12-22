@@ -1,9 +1,7 @@
 <script>
-import Layout from '@layouts/main.vue'
-
-// The API reference, from the description the server publishes.
+// The API reference, a full page like any Swagger UI, from the description the
+// server publishes. Open to everyone: the calls still need an API key.
 export default {
-  components: { Layout },
   head() {
     return { title: this.$t('apikeys.docs') }
   },
@@ -12,15 +10,13 @@ export default {
       import('swagger-ui-dist/swagger-ui-es-bundle.js'),
       import('swagger-ui-dist/swagger-ui.css'),
     ])
-    SwaggerUIBundle({ url: '/api/openapi.yaml', domNode: this.$refs.docs })
+    SwaggerUIBundle({ url: '/api/openapi.yaml', domNode: this.$refs.docs, deepLinking: true })
   },
 }
 </script>
 
 <template>
-  <Layout>
-    <div ref="docs" class="api-docs"></div>
-  </Layout>
+  <div ref="docs" class="api-docs"></div>
 </template>
 
 <style>
@@ -28,7 +24,6 @@ export default {
 .api-docs {
   background: #fff;
   color: #3b4151;
-  border-radius: 6px;
-  padding: 0.5rem;
+  min-height: 100vh;
 }
 </style>
