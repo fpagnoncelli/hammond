@@ -7,8 +7,8 @@ node_modules/
 
 # Dev/Build Artifacts
 /dist/
-/tests/e2e/videos/
-/tests/e2e/screenshots/
+/playwright-report/
+/test-results/
 /tests/unit/coverage/
 jsconfig.json
 

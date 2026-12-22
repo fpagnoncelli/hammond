@@ -375,6 +375,8 @@ After the command is done running, run `npm run dev`. After some output, the
 frontend should be accessible at `http://localhost:5173`; it forwards `/api` to
 the server on port 3000 (set `API_BASE_URL` to use another one).
 `npm test` runs the unit tests and `npm run lint` the linter.
+`npm run test:browser` tries the main screens in a real browser: it needs Go and,
+the first time, `npx playwright install chromium`.
 
 You should be greeted with a setup wizard the first time you run the project.
 

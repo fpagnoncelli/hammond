@@ -54,12 +54,8 @@ export default {
     },
   },
   watch: {
-    // Suggest the reminder named like the expense, until the user picks one.
-    'expenseModel.expenseType'(type) {
-      if (this.reminderChosen || this.expense.id) return
-      const name = (type || '').trim().toLowerCase()
-      this.expenseModel.reminderId = this.reminders.find((r) => name && r.title.trim().toLowerCase() === name)?.id || ''
-    },
+    'expenseModel.expenseType': 'suggestReminder',
+    reminders: 'suggestReminder',
     quickEntry(newOne, old) {
       if (old == null && newOne !== null) {
         this.processQuickEntry = true
@@ -89,6 +85,12 @@ export default {
       if (category && !this.expenseModel.expenseType) {
         this.expenseModel.expenseType = this.$t('categories.' + category)
       }
+    },
+    // Suggest the reminder named like the expense, until the user picks one.
+    suggestReminder() {
+      if (this.reminderChosen || this.expense.id) return
+      const name = (this.expenseModel.expenseType || '').trim().toLowerCase()
+      this.expenseModel.reminderId = this.reminders.find((r) => name && r.title.trim().toLowerCase() === name)?.id || ''
     },
     formatDate,
     getEmptyExpense() {
