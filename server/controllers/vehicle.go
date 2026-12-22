@@ -101,7 +101,12 @@ func getAllVehicles(c *gin.Context) {
 
 }
 func getMyVehicles(c *gin.Context) {
-	vehicles, err := service.GetUserVehicles(c.MustGet("userId").(string))
+	var query models.VehiclesQuery
+	if err := c.ShouldBindQuery(&query); err != nil {
+		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+		return
+	}
+	vehicles, err := service.GetUserVehiclesNewest(c.MustGet("userId").(string), query.Entries)
 	if err != nil {
 		c.JSON(http.StatusUnprocessableEntity, common.NewError("getMyVehicles", err))
 		return

@@ -11,6 +11,11 @@ import (
 type SearchByIdQuery struct {
 	Id string `binding:"required" uri:"id" json:"id" form:"id"`
 }
+
+// VehiclesQuery limits the fillups and expenses returned with each vehicle; 0 for all.
+type VehiclesQuery struct {
+	Entries int `form:"entries" binding:"min=0"`
+}
 type SubItemQuery struct {
 	Id    string `binding:"required" uri:"id" json:"id" form:"id"`
 	SubId string `binding:"required" uri:"subId" json:"subId" form:"subId"`

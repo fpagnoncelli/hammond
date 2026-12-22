@@ -180,16 +180,27 @@ func UnshareVehicle(vehicleId, userId string) error {
 	return result.Error
 }
 
-func GetUserVehicles(id string) (*[]Vehicle, error) {
+// newest keeps the first rows of each vehicle in the given order; all of them when limit is 0.
+func newest(tx *gorm.DB, table, order string, limit int) *gorm.DB {
+	if limit > 0 {
+		ranked := DB.Table(table).Select("id, ROW_NUMBER() OVER (PARTITION BY vehicle_id ORDER BY " + order + ") AS position")
+		tx = tx.Where("id IN (?)", DB.Table("(?) AS ranked", ranked).Select("id").Where("position <= ?", limit))
+	}
+	return tx.Order(order)
+}
+
+// GetUserVehicles returns the vehicles of a user, each with its newest fillups
+// and expenses, up to entries of both; 0 for all of them.
+func GetUserVehicles(id string, entries int) (*[]Vehicle, error) {
 	var toReturn []Vehicle
 	user, err := GetUserById(id)
 	if err != nil {
 		return nil, err
 	}
 	err = DB.Preload("Fillups", func(db *gorm.DB) *gorm.DB {
-		return db.Order("fillups.date DESC, fillups.odo_reading DESC")
+		return newest(db, "fillups", "date DESC, odo_reading DESC", entries)
 	}).Preload("Expenses", func(db *gorm.DB) *gorm.DB {
-		return db.Order("expenses.date DESC")
+		return newest(db, "expenses", "date DESC", entries)
 	}).Model(user).Select("vehicles.*,user_vehicles.is_owner").Association("Vehicles").Find(&toReturn)
 	if err != nil {
 		return nil, err

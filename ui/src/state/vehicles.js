@@ -3,6 +3,11 @@ import { defineStore } from 'pinia'
 import { parseISO } from 'date-fns'
 import { useAuthStore } from './auth'
 
+// The fillups and expenses that come with each vehicle of the list: the newest
+// ones. Pages that need the others load them.
+const listEntries = 20
+let loading = null
+
 export const useVehiclesStore = defineStore('vehicles', {
   state: () => ({
     vehicles: [],
@@ -38,10 +43,24 @@ export const useVehiclesStore = defineStore('vehicles', {
       })
     },
     fetchVehicles() {
-      return axios.get('/api/me/vehicles').then((response) => {
-        this.vehicles = response.data
-        return response.data
-      })
+      const request = axios
+        .get('/api/me/vehicles', { params: { entries: listEntries } })
+        .then((response) => {
+          this.vehicles = response.data
+          return response.data
+        })
+        .finally(() => {
+          if (loading === request) loading = null
+        })
+      loading = request
+      return request
+    },
+    // The list when a page opens: the request already on its way, if any.
+    loadVehicles() {
+      return loading || this.fetchVehicles()
+    },
+    fetchFillups({ vehicleId }) {
+      return axios.get(`/api/vehicles/${vehicleId}/fillups`).then((response) => response.data)
     },
     fetchQuickEntries({ force } = {}) {
       if (this.quickEntries && !force) {
@@ -55,7 +74,7 @@ export const useVehiclesStore = defineStore('vehicles', {
     async fetchVehicleById({ vehicleId }) {
       // The list is also there offline, single vehicles may not be.
       if (!this.vehicles.length) {
-        await this.fetchVehicles()
+        await this.loadVehicles()
       }
       const matchedVehicle = this.vehicles.find((vehicle) => vehicle.id === vehicleId)
       if (matchedVehicle) {

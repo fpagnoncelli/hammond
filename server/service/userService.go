@@ -6,6 +6,8 @@ import (
 
 	"hammond/db"
 	"hammond/models"
+
+	"gorm.io/gorm"
 )
 
 func CreateUser(userModel *models.RegisterRequest, role db.Role) error {
@@ -38,7 +40,9 @@ func CreateUser(userModel *models.RegisterRequest, role db.Role) error {
 
 func GetUserById(id string) (*db.User, error) {
 	var myUserModel db.User
-	tx := db.DB.Preload("Vehicles").First(&myUserModel, map[string]string{
+	// Without the photos of the vehicles, which are large.
+	noPhoto := func(tx *gorm.DB) *gorm.DB { return tx.Omit("photo") }
+	tx := db.DB.Preload("Vehicles", noPhoto).First(&myUserModel, map[string]string{
 		"ID": id,
 	})
 	setManaged(&myUserModel)

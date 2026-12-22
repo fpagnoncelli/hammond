@@ -170,7 +170,12 @@ func GetAllVehicles() (*[]db.Vehicle, error) {
 }
 
 func GetUserVehicles(id string) (*[]db.Vehicle, error) {
-	return db.GetUserVehicles(id)
+	return db.GetUserVehicles(id, 0)
+}
+
+// GetUserVehiclesNewest is GetUserVehicles with only the newest fillups and expenses of each.
+func GetUserVehiclesNewest(id string, entries int) (*[]db.Vehicle, error) {
+	return db.GetUserVehicles(id, entries)
 }
 
 func CreateFillup(model models.CreateFillupRequest) (*db.Fillup, error) {
