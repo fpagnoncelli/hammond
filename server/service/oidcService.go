@@ -364,7 +364,6 @@ func FindOrCreateOIDCUser(claims *OIDCClaims) (*db.User, error) {
 		Role:         db.USER,
 		Currency:     setting.Currency,
 		DistanceUnit: setting.DistanceUnit,
-		DateFormat:   "MM/dd/yyyy",
 		OidcIssuer:   claims.Issuer,
 		OidcSubject:  claims.Subject,
 	}

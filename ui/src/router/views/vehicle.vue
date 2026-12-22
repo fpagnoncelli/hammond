@@ -21,7 +21,7 @@ import { downloadCsv, entriesToCsv } from '@utils/csv-export'
 import { dateRangeStart } from '@utils/date-range'
 import { entryYears, searchEntries } from '@utils/search'
 import { formatDate } from '@utils/format-date'
-import { averageMileage, byTank, mileageUnit, mileageUnits, tankRange } from '@utils/mileage'
+import { averageMileage, byTank, mileageFuelUnit, mileageUnit, mileageUnits, tankRange } from '@utils/mileage'
 import { confirmDialog, openModal, toastError, toastSuccess } from '@utils/notify'
 
 const hiddenMobile = { class: 'is-hidden-mobile' }
@@ -104,7 +104,7 @@ export default {
       return byTank(this.vehicle, this.mileages).flatMap(({ name, entries }, i) => {
         const value = this.formatMileage(averageMileage(entries, this.mileageOption), entries[0])
         if (i > 0 && value === '-') return []
-        const range = tankRange(this.vehicle, name, entries)
+        const range = tankRange(this.vehicle, name, entries, this.mileageOption, this.me.distanceUnitDetail.key)
         const unit = this.vehicle.usesHours ? this.$t('hourshort') : this.$t('unit.short.' + this.me.distanceUnitDetail.key)
         return [
           { label: `${this.$t('avgconsumption')} ${name}`, value },
@@ -151,12 +151,13 @@ export default {
     formatNumber(value) {
       return value.toLocaleString(undefined, { maximumFractionDigits: 2 })
     },
-    // Engine-hour vehicles: fuel per hour, from the server's "per 100 km" figure.
+    // Engine-hour vehicles: fuel per hour, from the server's figure for the option.
     formatMileage(value, entry) {
       if (!value) return '-'
       if (this.vehicle.usesHours) {
         const perHour = this.mileageOption === 'litre_100km' ? value / 100 : 1 / value
-        return `${this.formatNumber(perHour)} ${this.$t('unit.short.' + entry.fuelUnitDetail.key)}/${this.$t('hourshort')}`
+        const unit = mileageFuelUnit(this.mileageOption, entry.fuelUnitDetail.key)
+        return `${this.formatNumber(perHour)} ${this.$t('unit.short.' + unit)}/${this.$t('hourshort')}`
       }
       return `${this.formatNumber(value)} ${mileageUnit(this.mileageOption, entry.fuelUnitDetail.key)}`
     },

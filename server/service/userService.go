@@ -16,7 +16,6 @@ func CreateUser(userModel *models.RegisterRequest, role db.Role) error {
 		Role:         role,
 		Currency:     setting.Currency,
 		DistanceUnit: setting.DistanceUnit,
-		DateFormat:   "MM/dd/yyyy",
 	}
 
 	if _, err := db.FindOneUser(&db.User{Email: toCreate.Email}); err == nil {

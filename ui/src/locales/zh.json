@@ -38,6 +38,7 @@
     "currency": "货币",
     "distanceunit": "长度单位",
     "dateformat": "日期格式",
+    "dateformatauto": "自动（跟随浏览器）",
     "createnow": "立即创建",
     "yourvehicles": "您的车辆",
     "menu": {

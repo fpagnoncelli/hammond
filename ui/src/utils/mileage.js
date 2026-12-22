@@ -28,12 +28,28 @@ export function byTank(vehicle, entries) {
   return [...tanks.values()].sort((a, b) => b.entries.length - a.entries.length)
 }
 
-// How far a full tank goes, from its capacity and the average consumption.
-export function tankRange(vehicle, tankName, entries) {
+const kmInMile = 1.609344
+const litresIn = { litre: 1, gallon: 4.54609, usgallon: 3.785412 }
+
+// The unit of the fuel in the mileages: volumes are converted for the option.
+export function mileageFuelUnit(option, fuelUnit) {
+  return litresIn[fuelUnit] ? { mpg: 'usgallon', mpg_uk: 'gallon' }[option] || 'litre' : fuelUnit
+}
+
+// How far a full tank goes, from its capacity and the average consumption,
+// in `distanceUnit` ('kilometers' or 'miles') or in hours.
+export function tankRange(vehicle, tankName, entries, option, distanceUnit) {
   const capacity = (vehicle.tankCapacities || {})[vehicle.separateTanks ? tankOf({ fuelSubType: tankName }) : '']
   const total = (key) => entries.reduce((sum, entry) => sum + entry[key], 0)
   const [distance, fuel] = [total('distance'), total('fuel')]
-  return capacity && distance && fuel ? (capacity * distance) / fuel : null
+  if (!capacity || !distance || !fuel) return null
+  // The capacity is in the unit of the fillups.
+  const fuelUnit = entries[0].fuelUnitDetail.key
+  const tank = (capacity * (litresIn[fuelUnit] || 1)) / (litresIn[mileageFuelUnit(option, fuelUnit)] || 1)
+  const range = (tank * distance) / fuel
+  const inMiles = option === 'mpg' || option === 'mpg_uk'
+  if (vehicle.usesHours || inMiles === (distanceUnit === 'miles')) return range
+  return inMiles ? range * kmInMile : range / kmInMile
 }
 
 // Average over all the distance driven, not the average of the single fillups.

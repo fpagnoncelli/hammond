@@ -38,6 +38,7 @@
     "currency": "Valuta",
     "distanceunit": "Enota razdalje",
     "dateformat": "Format datuma",
+    "dateformatauto": "Samodejno (kot brskalnik)",
     "createnow": "Ustvari zdaj",
     "yourvehicles": "Vaša vozila",
     "menu": {

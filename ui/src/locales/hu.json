@@ -38,6 +38,7 @@
     "currency": "Pénznem",
     "distanceunit": "Távolság mértékegysége",
     "dateformat": "Dátum formátuma",
+    "dateformatauto": "Automatikus (a böngésző szerint)",
     "createnow": "Létrehozás most",
     "yourvehicles": "Járműveid",
     "menu": {
