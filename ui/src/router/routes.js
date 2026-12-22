@@ -47,7 +47,7 @@ export default [
       tmp: {},
       async beforeResolve(routeTo) {
         try {
-          routeTo.meta.tmp.vehicles = await useVehiclesStore().fetchVehicles()
+          routeTo.meta.tmp.vehicles = await useVehiclesStore().loadVehicles()
           await useUsersStore().fetchMe()
         } catch (ex) {
           console.log(ex)

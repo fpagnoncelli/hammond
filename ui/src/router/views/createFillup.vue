@@ -37,6 +37,8 @@ export default {
       showMore: !!(this.fillup.discount || this.fillup.fillingStation || this.fillup.comments),
       quickEntry: null,
       users: [],
+      // All the fillups of the selected vehicle, once loaded.
+      history: null,
       fuelSubTypes: [],
       selectedVehicle: this.vehicle,
       fillupModel: this.fillup,
@@ -64,7 +66,7 @@ export default {
     // Earlier fillups of the same tank, newest first.
     sameTank() {
       const { separateTanks, fillups } = this.selectedVehicle
-      return (fillups || []).filter((fillup) => !separateTanks || tankOf(fillup) === tankOf(this.fillupModel))
+      return (this.history || fillups || []).filter((fillup) => !separateTanks || tankOf(fillup) === tankOf(this.fillupModel))
     },
     maybeMissed() {
       const { id, odoReading, hasMissedFillup } = this.fillupModel
@@ -76,7 +78,9 @@ export default {
     },
     stationOptions() {
       const unit = this.$t('unit.short.' + this.fuelUnitKey)
-      return knownStations(this.vehicles, this.selectedVehicle, this.fillupModel).map(({ name, last }) => ({
+      const { id } = this.selectedVehicle
+      const vehicles = this.vehicles.map((v) => (v.id === id && this.history ? { ...v, fillups: this.history } : v))
+      return knownStations(vehicles, this.selectedVehicle, this.fillupModel).map(({ name, last }) => ({
         value: name,
         label: last
           ? `${name} · ${formatCurrency(last.perUnitPrice, last.currency, 3)}/${unit} (${formatDate(last.date)})`
@@ -88,6 +92,18 @@ export default {
     },
   },
   watch: {
+    selectedVehicle: {
+      immediate: true,
+      handler({ id }) {
+        this.history = null
+        useVehiclesStore()
+          .fetchFillups({ vehicleId: id })
+          .then((fillups) => {
+            if (id === this.selectedVehicle.id) this.history = fillups
+          })
+          .catch(() => {}) // offline: the newest ones are enough
+      },
+    },
     // Litres for one tank may be kWh for the other.
     'fillupModel.fuelSubType'() {
       if (!this.fillupModel.id && this.selectedVehicle.separateTanks && this.sameTank.length) {
@@ -250,6 +266,7 @@ export default {
           clearable
         />
       </o-field>
+      <!-- Oruga's message on blur would move the page under the first click: the browser checks this one. -->
       <o-field
         :label="$t('quantity') + `*`"
         addons
@@ -265,6 +282,7 @@ export default {
           expanded
           required
           autofocus
+          :use-html5-validation="false"
           @update:model-value="calculate()"
         ></o-input>
         <o-select v-model="fillupModel.fuelUnit" :placeholder="$t('fuelunit')" required>

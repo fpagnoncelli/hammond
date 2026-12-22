@@ -306,6 +306,42 @@ func TestEngineHours(t *testing.T) {
 	}
 }
 
+func TestVehicleListWithNewestEntries(t *testing.T) {
+	a := newTestApp(t)
+	anna := a.user("anna", db.USER)
+	for _, name := range []string{"car", "van"} {
+		body := vehicleBody(name)
+		body["photo"] = "data:image/jpeg;base64,AAAA"
+		vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", body))
+		for _, day := range []string{"03", "01", "05", "04", "02"} {
+			date := "2026-12-" + day + "T00:00:00Z"
+			a.want(201, anna, "POST", "/vehicles/"+vehicle+"/fillups", map[string]any{"vehicleId": vehicle, "userId": anna.ID,
+				"fuelUnit": 0, "fuelQuantity": 30, "totalAmount": 50, "odoReading": 1000, "isTankFull": true, "date": date})
+			a.want(201, anna, "POST", "/vehicles/"+vehicle+"/expenses", map[string]any{"vehicleId": vehicle, "userId": anna.ID,
+				"amount": 9, "expenseType": "toll", "date": date})
+		}
+	}
+	for query, want := range map[string]int{"": 5, "?entries=0": 5, "?entries=2": 2, "?entries=50": 5} {
+		var got []db.Vehicle
+		w := a.want(200, anna, "GET", "/me/vehicles"+query, nil)
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || len(got) != 2 {
+			t.Fatalf("%s: %s", query, w.Body)
+		}
+		for _, v := range got {
+			if len(v.Fillups) != want || len(v.Expenses) != want || v.Fillups[0].Date.Day() != 5 || v.Fillups[1].Date.Day() != 4 || v.Expenses[0].Date.Day() != 5 {
+				t.Errorf("%s, %s: %d fillups and %d expenses, want the newest %d", query, v.Nickname, len(v.Fillups), len(v.Expenses), want)
+			}
+			if v.Photo == "" {
+				t.Errorf("%s: no photo", v.Nickname)
+			}
+		}
+	}
+	a.want(422, anna, "GET", "/me/vehicles?entries=-1", nil)
+	if w := a.want(200, anna, "GET", "/me", nil); strings.Contains(w.Body.String(), "base64") {
+		t.Error("/me carries the photos of the vehicles")
+	}
+}
+
 func TestEngineHoursConsumption(t *testing.T) {
 	a := newTestApp(t)
 	anna := a.user("anna", db.USER)

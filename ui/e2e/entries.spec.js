@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.js'
+import { expect, save, test } from './fixtures.js'
 
 test('adds a fillup, with the total worked out', async ({ page, vehicle }) => {
   await page.goto(`/vehicles/${vehicle.id}`)
@@ -7,12 +7,25 @@ test('adds a fillup, with the total worked out', async ({ page, vehicle }) => {
   await page.getByLabel('Price per L').fill('1.75')
   await expect(page.getByLabel('Total Amount Paid')).toHaveValue('70')
   await page.getByLabel('Odometer').fill('12000')
-  await page.getByRole('button', { name: 'Save' }).click()
+  await save(page)
 
   await expect(page).toHaveURL(`/vehicles/${vehicle.id}`)
   const row = page.getByRole('row').filter({ hasText: '12000 km' })
   await expect(row).toContainText('40 L')
   await expect(row).toContainText('€70.00')
+})
+
+test('keeps the first click in a new fillup', async ({ page, vehicle }) => {
+  await page.goto(`/vehicles/${vehicle.id}`)
+  await page.getByRole('button', { name: 'Add Fillup' }).click()
+  await expect(page.getByRole('spinbutton', { name: 'Quantity' })).toBeFocused()
+  await page.getByText('Fill more details').click()
+  await expect(page.getByLabel('Comments')).toBeVisible()
+
+  // The quantity is still required.
+  await save(page)
+  await expect(page.getByRole('spinbutton', { name: 'Quantity' })).toBeFocused()
+  await expect(page).toHaveURL(/fillup/)
 })
 
 test('adds an expense that completes a reminder', async ({ page, vehicle }) => {
@@ -35,7 +48,7 @@ test('adds an expense that completes a reminder', async ({ page, vehicle }) => {
   await expect(page.getByLabel('Completes the reminder').locator('option:checked')).toHaveText('Service')
   await page.getByLabel('Total Amount Paid').fill('180')
   await page.getByLabel('Odometer').fill('14500')
-  await page.getByRole('button', { name: 'Save' }).click()
+  await save(page)
 
   await expect(page).toHaveURL(`/vehicles/${vehicle.id}`)
   // In the expenses and in the maintenance history.

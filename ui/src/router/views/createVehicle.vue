@@ -27,6 +27,7 @@ export default {
       vehicleModel: this.getEmptyVehicle(this.vehicle),
       // What the photo was made from, to crop it in full quality.
       photoFile: null,
+      fuelSubTypes: [],
     }
   },
   head() {
@@ -40,8 +41,8 @@ export default {
     tanks() {
       if (!this.vehicleModel.separateTanks) return [{ key: '', name: '' }]
       const tanks = new Map()
-      for (const fillup of this.vehicle.fillups || []) {
-        if (tankOf(fillup)) tanks.set(tankOf(fillup), fillup.fuelSubType.trim())
+      for (const fuelSubType of this.fuelSubTypes) {
+        if (tankOf({ fuelSubType })) tanks.set(tankOf({ fuelSubType }), fuelSubType.trim())
       }
       for (const key of Object.keys(this.vehicleModel.tankCapacities)) {
         if (key && !tanks.has(key)) tanks.set(key, key)
@@ -52,6 +53,12 @@ export default {
     ...mapState(useVehiclesStore, ['fuelUnitMasters', 'fuelTypeMasters', 'vehicles']),
   },
   async mounted() {
+    if (this.vehicle.id) {
+      useVehiclesStore()
+        .fetchFuelSubtypesByVehicleId({ vehicleId: this.vehicle.id })
+        .then((data) => (this.fuelSubTypes = data || []))
+        .catch((err) => console.log(err))
+    }
     if (!this.vehicle.photo) return
     const blob = await (await fetch(this.vehicle.photo)).blob()
     this.photoFile ||= new File([blob], 'photo.jpg', { type: blob.type })

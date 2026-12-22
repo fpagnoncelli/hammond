@@ -39,6 +39,9 @@ export default {
     return {
       fillups: this.vehicle.fillups || [],
       expenses: this.vehicle.expenses || [],
+      // Until then, fillups and expenses are only the newest ones.
+      allFillups: false,
+      allExpenses: false,
       attachments: [],
       showAttachmentForm: false,
       file: null,
@@ -96,6 +99,9 @@ export default {
     // Start of the mileage chart, recomputed only when the range changes.
     startDate() {
       return dateRangeStart(this.dateRangeOption)
+    },
+    complete() {
+      return this.allFillups && this.allExpenses
     },
     fuelUnitShort() {
       return this.$t('unit.short.' + this.vehicle.fuelUnitDetail.key)
@@ -189,6 +195,7 @@ export default {
       })
     },
     fuelPrices(currency) {
+      if (!this.allFillups) return []
       const fillups = this.fillups.filter((fillup) => fillup.currency === currency)
       const total = (entries, key) => entries.reduce((sum, entry) => sum + entry[key], 0)
       return byTank(this.vehicle, fillups).map(({ name, entries }) => ({
@@ -246,6 +253,7 @@ export default {
         .get(`/api/vehicles/${this.vehicle.id}/fillups`)
         .then((response) => {
           this.fillups = response.data
+          this.allFillups = true
         })
         .catch((err) => console.log(err))
     },
@@ -254,6 +262,7 @@ export default {
         .get(`/api/vehicles/${this.vehicle.id}/expenses`)
         .then((response) => {
           this.expenses = response.data
+          this.allExpenses = true
         })
         .catch((err) => console.log(err))
     },
@@ -661,8 +670,8 @@ export default {
       </o-table>
     </div>
     <OdoReadings :vehicle-id="vehicle.id" :hours="vehicle.usesHours" :me="me" @changed="readings = $event" />
-    <YearlyCosts :fillups="fillups" :expenses="expenses" :me="me" :readings="readings" :vehicle="vehicle" />
-    <MaintenanceHistory :expenses="expenses" :me="me" :vehicle="vehicle" />
+    <YearlyCosts v-if="complete" :fillups="fillups" :expenses="expenses" :me="me" :readings="readings" :vehicle="vehicle" />
+    <MaintenanceHistory v-if="allExpenses" :expenses="expenses" :me="me" :vehicle="vehicle" />
     <ChangeLog :vehicle-id="vehicle.id" />
     <div class="box">
       <div class="columns">
@@ -672,7 +681,7 @@ export default {
         <div class="column">
           <div class="columns is-pulled-right is-medium">
             <div class="column">
-              <o-button :title="$t('exportcsvhint')" @click="exportCsv">CSV</o-button>
+              <o-button :title="$t('exportcsvhint')" :disabled="!complete" @click="exportCsv">CSV</o-button>
               <o-button
                 class="ml-2"
                 tag="router-link"
@@ -696,7 +705,7 @@ export default {
         </div>
       </div>
       <MileageChart v-if="!vehicle.usesHours" :vehicle="vehicle" :since="startDate" :user="me" :height="300" :mileage-option="mileageOption" />
-      <SpendCharts class="mt-5" :vehicle="vehicle" :fillups="fillups" :expenses="expenses" :since="startDate" />
+      <SpendCharts v-if="complete" class="mt-5" :vehicle="vehicle" :fillups="fillups" :expenses="expenses" :since="startDate" />
     </div>
   </Layout>
 </template>

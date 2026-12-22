@@ -39,6 +39,7 @@ components:
         HasMissedFillup: {type: boolean}
         fuelSubType: {type: string, description: "For example LPG on a car with separate tanks."}
         fillingStation: {type: string}
+        chargeLocation: {type: string, enum: ["", home, public], description: Where an electric vehicle was charged.}
         comments: {type: string}
     Expense:
       type: object
@@ -51,6 +52,7 @@ components:
         amount: {type: number}
         odoReading: {type: integer}
         expenseType: {type: string}
+        category: {type: string, enum: ["", service, repair, tyres, inspection, insurance, tax, parking, toll, cleaning, other]}
         reminderId: {type: string, format: uuid, description: "Optional, on create: a reminder of the vehicle this expense completes."}
         comments: {type: string}
     Reminder:
@@ -77,23 +79,39 @@ components:
     ok: {description: OK, content: {application/json: {schema: {type: object}}}}
 paths:
   /me: {get: {summary: The key's user, responses: {"200": {$ref: "#/components/responses/ok"}}}}
-  /me/vehicles: {get: {summary: Vehicles of the user, responses: {"200": {$ref: "#/components/responses/ok"}}}}
-  /me/stats: {get: {summary: Totals of the user, responses: {"200": {$ref: "#/components/responses/ok"}}}}
-  /me/reminders: {get: {summary: Reminders of all active vehicles, with their status, responses: {"200": {$ref: "#/components/responses/ok"}}}}
+  /me/vehicles:
+    get:
+      summary: Vehicles of the user, with their fillups and expenses
+      parameters: [{name: entries, in: query, description: "Only the newest fillups and expenses of each vehicle, up to this many of both", schema: {type: integer, minimum: 0}}]
+      responses: {"200": {$ref: "#/components/responses/ok"}}
+  /me/stats:
+    get:
+      summary: Totals of the user between two dates
+      parameters:
+        - {name: start, in: query, required: true, schema: {type: string, format: date-time}}
+        - {name: end, in: query, required: true, schema: {type: string, format: date-time}}
+      responses: {"200": {$ref: "#/components/responses/ok"}}
+  /me/reminders: {get: {summary: "Reminders of all active vehicles, with their status", responses: {"200": {$ref: "#/components/responses/ok"}}}}
   /me/quickEntries: {get: {summary: Quick entries of the user, responses: {"200": {$ref: "#/components/responses/ok"}}}}
   /vehicles/{id}:
     get: {summary: A vehicle, parameters: [{$ref: "#/components/parameters/vehicle"}], responses: {"200": {$ref: "#/components/responses/ok"}}}
   /vehicles/{id}/stats:
     get: {summary: Totals of a vehicle, parameters: [{$ref: "#/components/parameters/vehicle"}], responses: {"200": {$ref: "#/components/responses/ok"}}}
   /vehicles/{id}/mileage:
-    get: {summary: Consumption over time, parameters: [{$ref: "#/components/parameters/vehicle"}], responses: {"200": {$ref: "#/components/responses/ok"}}}
+    get:
+      summary: Consumption over time
+      parameters:
+        - {$ref: "#/components/parameters/vehicle"}
+        - {name: since, in: query, schema: {type: string, format: date-time}}
+        - {name: mileageOption, in: query, schema: {type: string, enum: [litre_100km, km_litre, mpg, mpg_uk]}}
+      responses: {"200": {$ref: "#/components/responses/ok"}}
   /vehicles/{id}/fuelSubTypes:
     get: {summary: Fuel subtypes used, parameters: [{$ref: "#/components/parameters/vehicle"}], responses: {"200": {$ref: "#/components/responses/ok"}}}
   /vehicles/{id}/attachments:
     get: {summary: Attachments of a vehicle, parameters: [{$ref: "#/components/parameters/vehicle"}], responses: {"200": {$ref: "#/components/responses/ok"}}}
   /vehicles/{id}/fillups:
     parameters: [{$ref: "#/components/parameters/vehicle"}]
-    get: {summary: Fillups, newest first, responses: {"200": {$ref: "#/components/responses/ok"}}}
+    get: {summary: "Fillups, newest first", responses: {"200": {$ref: "#/components/responses/ok"}}}
     post:
       summary: Add a fillup (read and write key)
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Fillup"}}}}
@@ -108,7 +126,7 @@ paths:
     delete: {summary: Delete a fillup (read and write key), responses: {"200": {$ref: "#/components/responses/ok"}}}
   /vehicles/{id}/expenses:
     parameters: [{$ref: "#/components/parameters/vehicle"}]
-    get: {summary: Expenses, newest first, responses: {"200": {$ref: "#/components/responses/ok"}}}
+    get: {summary: "Expenses, newest first", responses: {"200": {$ref: "#/components/responses/ok"}}}
     post:
       summary: Add an expense (read and write key)
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Expense"}}}}

@@ -35,7 +35,7 @@ self.addEventListener('fetch', (event) => {
   }
   if (request.method !== 'GET' || origin !== location.origin) return
 
-  if (dataPaths.test(pathname) && !search) {
+  if (dataPaths.test(pathname) && (!search || pathname === '/api/me/vehicles')) {
     event.respondWith(serverFirst(event, request, true))
   } else if (pathname.startsWith('/assets/')) {
     event.respondWith(caches.match(request).then((cached) => cached || fetch(request)))

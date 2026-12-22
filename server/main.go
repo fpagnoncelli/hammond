@@ -35,6 +35,7 @@ func main() {
 	// Registered before setupSettings so probes never touch the settings table.
 	registerHealth(r)
 
+	r.Use(compress())
 	r.Use(setupSettings())
 	r.Use(location.Default())
 	registerFrontend(r, "./dist")
