@@ -26,4 +26,14 @@ export default {
   color: #3b4151;
   min-height: 100vh;
 }
+
+/* The app's styles for pre and code (dark theme) would cover Swagger's own. */
+.api-docs pre,
+.api-docs code {
+  background: transparent;
+  padding: 0;
+}
+.api-docs .info .title small pre {
+  color: #fff;
+}
 </style>
