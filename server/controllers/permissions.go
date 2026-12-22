@@ -3,6 +3,7 @@ package controllers
 import (
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 
 	"hammond/common"
@@ -74,7 +75,7 @@ func canChange(c *gin.Context, vehicleId string) bool {
 		return allowed(c, "vehicle", false, err)
 	}
 	if access == db.AccessFull || (access == db.AccessFillups && strings.Contains(path, "/fillups")) {
-		c.Set("changedVehicleId", vehicleId)
+		recordChange(c, vehicleId)
 		return true
 	}
 	c.AbortWithStatusJSON(http.StatusForbidden, common.NewError("permission", errors.New("this vehicle is shared with you read-only")))
@@ -128,11 +129,11 @@ func requireOwnQuickEntry(c *gin.Context) {
 }
 
 // canSaveEntry checks the ids in the body of a fillup or expense: the vehicle
-// must be one the caller uses, and the person it is assigned to must use that
+// must be one the caller may change, and the person it is assigned to must use that
 // vehicle too. Someone the vehicle is no longer shared with can stay on the
 // entries they already have.
 func canSaveEntry(c *gin.Context, vehicleId, userId string) bool {
-	if !canUseVehicle(c, vehicleId) {
+	if !canUseVehicle(c, vehicleId) || !canChange(c, vehicleId) {
 		return false
 	}
 	if userId == c.GetString("entryUserId") {
@@ -142,12 +143,20 @@ func canSaveEntry(c *gin.Context, vehicleId, userId string) bool {
 	return allowed(c, "user", ok, err)
 }
 
+// recordChange tells RecordChanges about a vehicle the request changes. Moving
+// an entry changes two.
+func recordChange(c *gin.Context, vehicleId string) {
+	if changed := c.GetStringSlice("changedVehicleIds"); !slices.Contains(changed, vehicleId) {
+		c.Set("changedVehicleIds", append(changed, vehicleId))
+	}
+}
+
 // RecordChanges writes a change log entry after every successful change of a
 // vehicle's data (see canChange). Deleting the vehicle deletes its log.
 func RecordChanges(c *gin.Context) {
 	c.Next()
-	vehicleId := c.GetString("changedVehicleId")
-	if vehicleId == "" || c.Writer.Status() >= 300 {
+	vehicleIds := c.GetStringSlice("changedVehicleIds")
+	if len(vehicleIds) == 0 || c.Writer.Status() >= 300 {
 		return
 	}
 	path := c.FullPath()
@@ -162,5 +171,7 @@ func RecordChanges(c *gin.Context) {
 		entity, action = "import", "create"
 	}
 	user := c.MustGet("userModel").(db.User)
-	db.DB.Create(&db.ChangeLog{VehicleID: vehicleId, UserID: user.ID, UserName: user.Name, Action: action, Entity: entity})
+	for _, vehicleId := range vehicleIds {
+		db.DB.Create(&db.ChangeLog{VehicleID: vehicleId, UserID: user.ID, UserName: user.Name, Action: action, Entity: entity})
+	}
 }

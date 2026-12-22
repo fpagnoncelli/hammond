@@ -145,7 +145,8 @@ func getAttachmentFile(c *gin.Context) {
 			return
 		}
 		c.Header("X-Content-Type-Options", "nosniff")
-		if opensInBrowser(file) {
+		if contentType := inlineTypes[strings.ToLower(filepath.Ext(file))]; contentType != "" {
+			c.Header("Content-Type", contentType)
 			c.File(file)
 		} else {
 			c.FileAttachment(file, attachment.OriginalName)
@@ -155,15 +156,20 @@ func getAttachmentFile(c *gin.Context) {
 	}
 }
 
-// opensInBrowser tells which attachments are shown in the browser. The others are
+// inlineTypes are the attachments shown in the browser. The others are
 // downloaded: an uploaded HTML or SVG file opened here would run its scripts as
-// Hammond, with the session of whoever opened it.
-func opensInBrowser(path string) bool {
-	switch strings.ToLower(filepath.Ext(path)) {
-	case ".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".bmp", ".heic", ".pdf":
-		return true
-	}
-	return false
+// Hammond, with the session of whoever opened it. The type is always set, or it
+// would be guessed from the content, which can be HTML under any name.
+var inlineTypes = map[string]string{
+	".jpg":  "image/jpeg",
+	".jpeg": "image/jpeg",
+	".png":  "image/png",
+	".gif":  "image/gif",
+	".webp": "image/webp",
+	".avif": "image/avif",
+	".bmp":  "image/bmp",
+	".heic": "image/heic",
+	".pdf":  "application/pdf",
 }
 
 func getFileBytes(c *gin.Context, fileVariable string) ([]byte, error) {

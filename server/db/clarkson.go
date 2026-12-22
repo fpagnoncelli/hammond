@@ -1,12 +1,36 @@
 package db
 
 import (
+	"errors"
 	"time"
 
+	driver "github.com/go-sql-driver/mysql"
 	"gorm.io/driver/mysql"
 
 	"gorm.io/gorm"
 )
+
+// clarksonConfig reads the address given at the first setup, by someone who is
+// not logged in: the option that lets that server read our files stays off.
+func clarksonConfig(address string) (*driver.Config, error) {
+	config, err := driver.ParseDSN(address)
+	if err != nil {
+		return nil, err
+	}
+	if config.Net != "tcp" {
+		return nil, errors.New("only tcp connections are supported")
+	}
+	config.AllowAllFiles = false
+	return config, nil
+}
+
+func openClarkson(address string) (*gorm.DB, error) {
+	config, err := clarksonConfig(address)
+	if err != nil {
+		return nil, err
+	}
+	return gorm.Open(mysql.New(mysql.Config{DSNConfig: config}), &gorm.Config{})
+}
 
 func CanMigrate(connectionString string) (bool, interface{}, error) {
 
@@ -15,7 +39,7 @@ func CanMigrate(connectionString string) (bool, interface{}, error) {
 		return canInitialize, nil, err
 	}
 
-	cdb, err := gorm.Open(mysql.Open(connectionString), &gorm.Config{})
+	cdb, err := openClarkson(connectionString)
 	if err != nil {
 		return false, nil, err
 	}
@@ -53,7 +77,7 @@ func MigrateClarkson(connectionString string) (bool, error) {
 	}
 
 	//dsn := "user:pass@tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local"
-	cdb, err := gorm.Open(mysql.Open(connectionString), &gorm.Config{})
+	cdb, err := openClarkson(connectionString)
 	if err != nil {
 		return false, nil
 	}

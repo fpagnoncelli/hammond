@@ -40,7 +40,7 @@ func newTestApp(t *testing.T) *testApp {
 	db.Migrate()
 
 	r := gin.New()
-	router := r.Group("/api")
+	router := r.Group("/api", LimitBody)
 	RegisterAnonController(router)
 	RegisterCalendarController(router)
 	router.Use(AuthMiddleware(true), RecordChanges)
