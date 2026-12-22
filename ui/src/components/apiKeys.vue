@@ -73,7 +73,7 @@ export default {
     <h1 class="subtitle">{{ $t('apikeys.title') }}</h1>
     <p class="help mb-4">
       {{ $t('apikeys.intro') }}
-      <router-link to="/api-docs">{{ $t('apikeys.docs') }}</router-link>
+      <a href="/api-docs" target="_blank" rel="noopener">{{ $t('apikeys.docs') }}</a>
     </p>
     <div v-if="created" class="mb-5">
       <p class="has-text-weight-semibold mb-2">{{ $t('apikeys.created') }}</p>
