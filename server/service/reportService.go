@@ -24,6 +24,16 @@ func GetMileageByVehicleId(vehicleId string, since time.Time, mileageOption stri
 	if err != nil {
 		return nil, err
 	}
+	if vehicle.UsesHours {
+		// Engine hours are never converted: read them in the unit of the option.
+		unit := db.KILOMETERS
+		if isMpg(mileageOption) {
+			unit = db.MILES
+		}
+		for i := range *data {
+			(*data)[i].DistanceUnit = unit
+		}
+	}
 	if vehicle.SeparateTanks {
 		return computeMileageByTank(*data, mileageOption), nil
 	}

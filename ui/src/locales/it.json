@@ -38,6 +38,7 @@
     "currency": "Valuta",
     "distanceunit": "Unità di distanza",
     "dateformat": "Formato data",
+    "dateformatauto": "Automatico (come il browser)",
     "createnow": "Crea ora",
     "yourvehicles": "I tuoi veicoli",
     "menu": {

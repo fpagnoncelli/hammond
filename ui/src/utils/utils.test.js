@@ -4,9 +4,10 @@ import { dateRangeStart } from './date-range'
 import { createPinia, setActivePinia } from 'pinia'
 import { useUsersStore } from '@state/users'
 import Papa from 'papaparse'
+import { format } from 'date-fns'
 import { entriesToCsv } from './csv-export'
-import { formatDate, formatDateTime } from './format-date'
-import { averageMileage, byTank, looksMissed, mileageUnit, tankRange } from './mileage'
+import { formatDate, formatDateTime, localeFormat } from './format-date'
+import { averageMileage, byTank, looksMissed, mileageFuelUnit, mileageUnit, tankRange } from './mileage'
 import { csvToFillups } from './generic-import'
 
 describe('formatCurrency', () => {
@@ -30,6 +31,20 @@ describe('format-date', () => {
     expect(formatDate('2017-12-11T10:00:00')).toBe('11/12/2017')
     expect(formatDateTime('2017-12-11T10:00:00')).toBe('11/12/2017 10:00')
   })
+
+  it('follows the language and region of the browser', () => {
+    const formats = {
+      'en-US': '12/09/2026',
+      'en-GB': '09/12/2026',
+      'de-DE': '09.12.2026',
+      'fr-CA': '2026-12-09',
+      'bg-BG': '09.12.2026 г.',
+      'th-TH': '09/12/2026',
+    }
+    for (const [locale, text] of Object.entries(formats)) {
+      expect(format(new Date(2026, 11, 9), localeFormat(locale)).replace(/\s/g, ' ')).toBe(text)
+    }
+  })
 })
 
 describe('mileage', () => {
@@ -46,6 +61,9 @@ describe('mileage', () => {
     expect(mileageUnit('litre_100km', 'litre')).toBe('L/100km')
     expect(mileageUnit('litre_100km', 'kilowatthour')).toBe('kWh/100km')
     expect(mileageUnit('mpg', 'kilowatthour')).toBe('mi/kWh')
+    expect(mileageFuelUnit('mpg', 'litre')).toBe('usgallon')
+    expect(mileageFuelUnit('km_litre', 'gallon')).toBe('litre')
+    expect(mileageFuelUnit('mpg', 'kilowatthour')).toBe('kilowatthour')
   })
 
   it('notices a missing fillup', () => {
@@ -169,13 +187,36 @@ describe('csvToFillups', () => {
 
 describe('tankRange', () => {
   const entries = [
-    { distance: 500, fuel: 25 },
-    { distance: 300, fuel: 15 },
+    { distance: 500, fuel: 25, fuelUnitDetail: { key: 'litre' } },
+    { distance: 300, fuel: 15, fuelUnitDetail: { key: 'litre' } },
   ]
   it('uses the capacity of the right tank', () => {
-    expect(tankRange({ tankCapacities: { '': 40 } }, '', entries)).toBe(800)
-    expect(tankRange({ separateTanks: true, tankCapacities: { gpl: 30 } }, ' GPL', entries)).toBe(600)
-    expect(tankRange({ separateTanks: true, tankCapacities: { gpl: 30 } }, 'Petrol', entries)).toBeNull()
-    expect(tankRange({}, '', entries)).toBeNull()
+    const range = (vehicle, tank) => tankRange(vehicle, tank, entries, 'litre_100km', 'kilometers')
+    expect(range({ tankCapacities: { '': 40 } }, '')).toBe(800)
+    expect(range({ separateTanks: true, tankCapacities: { gpl: 30 } }, ' GPL')).toBe(600)
+    expect(range({ separateTanks: true, tankCapacities: { gpl: 30 } }, 'Petrol')).toBeNull()
+    expect(range({}, '')).toBeNull()
+  })
+
+  it('does not depend on how the consumption is shown', () => {
+    // 500 miles with 10 US gallons, as the server gives them for each option.
+    const mileages = {
+      mpg: { distance: 500, fuel: 10 },
+      mpg_uk: { distance: 500, fuel: 8.32674 },
+      litre_100km: { distance: 804.672, fuel: 37.85412 },
+      km_litre: { distance: 804.672, fuel: 37.85412 },
+    }
+    for (const [option, mileage] of Object.entries(mileages)) {
+      const range = (capacity, key, unit) =>
+        tankRange({ tankCapacities: { '': capacity } }, '', [{ ...mileage, fuelUnitDetail: { key } }], option, unit)
+      expect(range(13, 'usgallon', 'miles')).toBeCloseTo(650, 2)
+      expect(range(49.21036, 'litre', 'miles')).toBeCloseTo(650, 2)
+      expect(range(49.21036, 'litre', 'kilometers')).toBeCloseTo(1046.07, 2)
+    }
+  })
+
+  it('keeps engine hours as they are', () => {
+    const mileages = [{ distance: 10, fuel: 5, fuelUnitDetail: { key: 'usgallon' } }]
+    expect(tankRange({ usesHours: true, tankCapacities: { '': 20 } }, '', mileages, 'mpg', 'kilometers')).toBe(40)
   })
 })

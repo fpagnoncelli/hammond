@@ -124,7 +124,8 @@ export default {
             </o-select>
           </o-field>
           <o-field :label="$t('dateformat')">
-            <o-select v-model="settingsModel.dateFormat" :placeholder="$t('dateformat')" required expanded>
+            <o-select v-model="settingsModel.dateFormat" expanded>
+              <option value="">{{ $t('dateformatauto') }}</option>
               <option v-for="option in dateFormatMasters" :key="option" :value="option">
                 {{ `${option}` }}
               </option>

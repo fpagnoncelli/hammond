@@ -38,6 +38,7 @@
     "currency": "Valuta",
     "distanceunit": "Afstandsenhed",
     "dateformat": "Datoformat",
+    "dateformatauto": "Automatisk (som browseren)",
     "createnow": "Opret nu",
     "yourvehicles": "Dine køretøjer",
     "menu": {

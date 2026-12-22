@@ -43,6 +43,11 @@ var migrations = []localMigration{
 		Name:  "2026_12_11_00_00_CurrencyCode_Expenses",
 		Query: "UPDATE expenses SET currency = UPPER(SUBSTR(currency, INSTR(currency, '(') + 1, 3)) WHERE currency LIKE '%(___)%'",
 	},
+	{
+		// This was the default: without a format, dates follow the browser.
+		Name:  "2026_12_22_00_00_AutomaticDateFormat",
+		Query: "UPDATE users SET date_format = '' WHERE date_format = 'MM/dd/yyyy'",
+	},
 }
 
 func RunMigrations() {

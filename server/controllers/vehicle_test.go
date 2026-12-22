@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"hammond/db"
+	"hammond/models"
 
 	"github.com/gin-gonic/gin"
 )
@@ -302,6 +303,29 @@ func TestEngineHours(t *testing.T) {
 	db.DB.First(&got, "vehicle_id = ?", vehicle)
 	if got.DistanceUnit != db.KILOMETERS || got.ChargeLocation != "home" {
 		t.Errorf("hours must be stored unconverted, with the charge location: %+v", got)
+	}
+}
+
+func TestEngineHoursConsumption(t *testing.T) {
+	a := newTestApp(t)
+	anna := a.user("anna", db.USER)
+	body := vehicleBody("tractor")
+	body["usesHours"] = true
+	vehicle := idOf(t, a.want(201, anna, "POST", "/vehicles", body))
+	for hours, date := range map[int]string{100: "2026-12-01T00:00:00Z", 110: "2026-12-10T00:00:00Z"} {
+		a.want(201, anna, "POST", "/vehicles/"+vehicle+"/fillups", map[string]any{"vehicleId": vehicle, "userId": anna.ID,
+			"fuelUnit": db.US_GALLON, "fuelQuantity": 5, "totalAmount": 20, "odoReading": hours, "isTankFull": true, "date": date})
+	}
+	// 5 US gallons in 10 hours.
+	for option, want := range map[string]float32{"mpg": 2, "mpg_uk": 2.402, "litre_100km": 189.271, "km_litre": 0.528} {
+		var got []models.MileageModel
+		w := a.want(200, anna, "GET", "/vehicles/"+vehicle+"/mileage?since=2020-01-01T00:00:00Z&mileageOption="+option, nil)
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || len(got) != 1 {
+			t.Fatalf("%s: %s", option, w.Body)
+		}
+		if diff := got[0].Mileage - want; diff < -0.001 || diff > 0.001 {
+			t.Errorf("%s: got %v, want %v", option, got[0].Mileage, want)
+		}
 	}
 }
 
