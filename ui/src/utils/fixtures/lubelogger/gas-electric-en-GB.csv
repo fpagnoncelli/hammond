@@ -1,0 +1,6 @@
+Date,Odometer,FuelConsumed,Cost,FuelEconomy,IsFillToFull,MissedFuelUp,StartingSoc,EndingSoc,Notes,Tags
+02/03/2025,5000,36.000,9.00,0,True,False,20,80,Home,
+09/03/2025,5200,30.0000,21.60,15.000,True,False,30,90,Rapid,
+16/03/2025,5310,24.0000,3.00,21.818181818181818181818181818,False,False,50,70,,
+23/03/2025,5400,0,5.00,0,True,False,0,0,No charge levels,
+30/03/2025,5600,18.0000,9.00,9.000,True,False,40,100,,

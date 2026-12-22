@@ -1,0 +1,4 @@
+Date,Odometer,FuelConsumed,Cost,FuelEconomy,IsFillToFull,MissedFuelUp,StartingSoc,EndingSoc,Notes,Tags
+01/04/2025,5100,20,6.00,0,True,False,20,80,,
+01/15/2025,5300,24.0,7.20,8.333333333333333333333333333,True,False,20,80,,
+01/29/2025,5520,22.000000000000000000000000000,6.60,10,True,False,20,80,,
