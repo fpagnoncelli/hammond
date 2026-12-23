@@ -76,7 +76,14 @@ func DeleteVehicle(vehicleId string) error {
 	db.DeleteRemindersByVehicleId(vehicleId)
 	db.DeleteOdoReadingsByVehicleId(vehicleId)
 	db.DB.Where("vehicle_id = ?", vehicleId).Delete(&db.ChangeLog{})
-	return db.DeleteVehicleById(vehicleId)
+	files, err := db.DeleteVehicleById(vehicleId)
+	if err != nil {
+		return err
+	}
+	for _, file := range files {
+		removeFile(file)
+	}
+	return nil
 }
 
 func ShareVehicle(vehicleId, userId, access string) error {

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"strings"
+	"sync"
 
 	"hammond/common"
 	"hammond/db"
@@ -55,7 +56,14 @@ func userRegister(c *gin.Context) {
 
 	c.JSON(http.StatusCreated, gin.H{"success": true})
 }
+// Only one caller may become the initial admin: a mutex keeps the
+// check-then-create below atomic even when two requests race an empty
+// database, which a bare read-then-write could not prevent.
+var initializeMu sync.Mutex
+
 func initializeSystem(c *gin.Context) {
+	initializeMu.Lock()
+	defer initializeMu.Unlock()
 
 	canInitialize, err := service.CanInitializeSystem()
 	if !canInitialize {
