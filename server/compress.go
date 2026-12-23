@@ -19,8 +19,10 @@ func isCompressible(c *gin.Context) bool {
 		return false
 	}
 	if isAPIPath(p) {
-		// Downloads keep their size, and are mostly compressed already.
-		return !strings.HasPrefix(p, "/api/attachments/") && !strings.HasPrefix(p, "/api/backups/")
+		// Downloads keep their size, and are mostly compressed already. The
+		// calendar has a Content-Length, and gzip marks as compressed, without
+		// compressing it, a short response that has one.
+		return !strings.HasPrefix(p, "/api/calendar/") && !strings.HasPrefix(p, "/api/attachments/") && !strings.HasPrefix(p, "/api/backups/")
 	}
 	switch path.Ext(p) {
 	case "", ".html", ".js", ".css", ".json", ".svg":

@@ -11,6 +11,20 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+func TestPanicIsAnError(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	r.Use(compress(), gin.RecoveryWithWriter(io.Discard))
+	r.POST("/api/import", func(c *gin.Context) { panic("short row") })
+	req := httptest.NewRequest("POST", "/api/import", nil)
+	req.Header.Set("Accept-Encoding", "gzip")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("got %d, want 500", w.Code)
+	}
+}
+
 func TestCompress(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
@@ -34,6 +48,7 @@ func TestCompress(t *testing.T) {
 		{"/hammond.png", "", "", false},
 		{"/api/attachments/58c183f2/file", "", "", false},
 		{"/api/backups/hammond.tar.gz", "", "", false},
+		{"/api/calendar/hmd_key.ics", "", "", false},
 		{"/assets/home-abc.js", "Range", "bytes=0-10", false},
 		{"/assets/home-abc.js", "Accept-Encoding", "identity", false},
 	}
