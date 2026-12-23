@@ -16,6 +16,7 @@ export default {
       testSuccess: false,
       connectionError: '',
       isWorking: false,
+      importedUsers: [],
       registerModel: {
         name: '',
         email: '',
@@ -48,14 +49,7 @@ export default {
       }
     },
     showSuccessModal() {
-      let message = ''
-      if (this.migrationMode === 'clarkson') {
-        message = this.$t('init.clarkson.success')
-      }
-      if (this.migrationMode === 'fresh') {
-        message = this.$t('init.fresh.success')
-      }
-      toastSuccess(message, { duration: 10000, position: 'bottom' })
+      toastSuccess(this.$t('init.fresh.success'), { duration: 10000, position: 'bottom' })
       setTimeout(() => {
         this.$router.push({ name: 'login' }).catch((err) => console.log('error:', err))
       }, 10000)
@@ -103,12 +97,9 @@ export default {
       this.isWorking = true
       axios
         .post('/api/clarkson/migrate', { url: this.url })
-        .then(() => {
-          useAuthStore()
-            .systemInitialized()
-            .then(() => {
-              this.showSuccessModal()
-            })
+        .then(({ data }) => {
+          this.importedUsers = data.users
+          useAuthStore().systemInitialized()
         })
         .catch((ex) => {
           this.testSuccess = false
@@ -142,7 +133,22 @@ export default {
         <o-button variant="primary" @click="migrationMode = 'fresh'">{{ $t('init.freshinstall') }}</o-button>
       </o-field>
     </div>
-    <div v-if="migrationMode === 'clarkson'" class="box content">
+    <div v-if="importedUsers.length" class="box content">
+      <h1 class="title">{{ $t('init.migrateclarkson') }}</h1>
+      <p role="status">{{ $t('init.clarkson.success') }}</p>
+      <table class="table">
+        <tbody>
+          <tr v-for="user in importedUsers" :key="user.email">
+            <td>{{ user.email }}</td>
+            <td>
+              <code>{{ user.password }}</code>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <o-button variant="primary" tag="router-link" to="/login">{{ $t('menu.login') }}</o-button>
+    </div>
+    <div v-else-if="migrationMode === 'clarkson'" class="box content">
       <h1 class="title">{{ $t('init.migrateclarkson') }}</h1>
       <!-- eslint-disable-next-line vue/no-v-html -- translation text from our own locale files -->
       <p v-html="$t('init.clarkson.desc')"></p>

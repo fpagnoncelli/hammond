@@ -26,26 +26,55 @@ func RandString(n int) string {
 	return string(b)
 }
 
-// A Util function to generate jwt_token which can be used in the request header
-func GenToken(id string, role db.Role) (string, string) {
-	jwt_token := jwt.New(jwt.GetSigningMethod("HS256"))
-	// Set some claims
-	jwt_token.Claims = jwt.MapClaims{
-		"id":   id,
-		"role": role,
-		"exp":  time.Now().Add(time.Hour * 24 * 3).Unix(),
+const (
+	AccessToken  = "access"
+	RefreshToken = "refresh"
+)
+
+type tokenClaims struct {
+	UserID  string `json:"id"`
+	Type    string `json:"typ"`
+	Version int    `json:"ver"`
+	jwt.RegisteredClaims
+}
+
+// GenToken returns the token sent with every request and the one that renews it.
+func GenToken(user *db.User) (token, refreshToken string) {
+	sign := func(tokenType string, validity time.Duration) string {
+		signed, _ := jwt.NewWithClaims(jwt.SigningMethodHS256, tokenClaims{
+			UserID:           user.ID,
+			Type:             tokenType,
+			Version:          user.TokenVersion,
+			RegisteredClaims: jwt.RegisteredClaims{ExpiresAt: jwt.NewNumericDate(time.Now().Add(validity))},
+		}).SignedString(JWTSecret())
+		return signed
 	}
-	// Sign and get the complete encoded token as a string
-	token, _ := jwt_token.SignedString(JWTSecret())
+	return sign(AccessToken, 3*24*time.Hour), sign(RefreshToken, 20*24*time.Hour)
+}
 
-	refreshToken := jwt.New(jwt.SigningMethodHS256)
-	rtClaims := refreshToken.Claims.(jwt.MapClaims)
-	rtClaims["id"] = id
-	rtClaims["exp"] = time.Now().Add(time.Hour * 24 * 20).Unix()
+var errToken = errors.New("invalid token")
 
-	rt, _ := refreshToken.SignedString(JWTSecret())
-
-	return token, rt
+// TokenUser returns the user of a valid token of the given type. A token outlives
+// the account it was issued for: deleted and disabled users lose their access at
+// once, and so do the sessions opened before the password was changed.
+func TokenUser(token, tokenType string) (*db.User, error) {
+	var claims tokenClaims
+	_, err := jwt.ParseWithClaims(token, &claims, func(*jwt.Token) (any, error) { return JWTSecret(), nil },
+		jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired())
+	if err != nil {
+		return nil, err
+	}
+	var user db.User
+	if claims.UserID == "" || claims.Type != tokenType {
+		return nil, errToken
+	}
+	if err := db.DB.First(&user, "id = ?", claims.UserID).Error; err != nil {
+		return nil, err
+	}
+	if user.IsDisabled || user.TokenVersion != claims.Version {
+		return nil, errToken
+	}
+	return &user, nil
 }
 
 // My own Error type that will help return my customized Error info

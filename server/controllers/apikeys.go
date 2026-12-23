@@ -90,9 +90,9 @@ func RegisterApiKeyController(router *gin.RouterGroup) {
 	router.DELETE("/me/apikeys/:id", deleteApiKey)
 }
 
-// getCalendar takes the key in the address: calendar apps cannot send headers.
+// getCalendar takes a token in the address: calendar apps cannot send headers.
 func getCalendar(c *gin.Context) {
-	apiKey, _, err := service.UseApiKey(strings.TrimSuffix(c.Param("key"), ".ics"))
+	apiKey, err := service.UseCalendarToken(strings.TrimSuffix(c.Param("key"), ".ics"))
 	if err != nil {
 		abortNotFound(c, "calendar")
 		return
@@ -126,7 +126,7 @@ func createApiKey(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, common.NewError("apiKeys", err))
 		return
 	}
-	c.JSON(http.StatusCreated, gin.H{"key": key, "apiKey": apiKey})
+	c.JSON(http.StatusCreated, gin.H{"key": key, "apiKey": apiKey, "calendar": service.CalendarToken(apiKey)})
 }
 
 func deleteApiKey(c *gin.Context) {

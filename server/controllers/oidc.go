@@ -25,6 +25,8 @@ const (
 	oidcCookieName = "hammond_oidc"
 	oidcCookiePath = "/api/auth/oidc"
 	oidcCookieAge  = 600 // seconds to complete the login at the provider
+	// Ties the one-time code of a login to the browser that made it.
+	oidcCodeCookieName = "hammond_oidc_code"
 )
 
 func RegisterOIDCController(router *gin.RouterGroup) {
@@ -86,10 +88,10 @@ func parseOIDCState(v string) (oidcState, error) {
 	return oidcState{State: parts[0], Nonce: parts[1], Verifier: parts[2], RedirectURL: string(redirect)}, nil
 }
 
-func setOIDCCookie(c *gin.Context, value string, maxAge int) {
+func setOIDCCookie(c *gin.Context, name, value string, maxAge int) {
 	secure := location.Get(c).Scheme == "https"
 	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     oidcCookieName,
+		Name:     name,
 		Value:    value,
 		Path:     oidcCookiePath,
 		MaxAge:   maxAge,
@@ -124,7 +126,7 @@ func oidcLogin(c *gin.Context) {
 		Verifier:    oauth2.GenerateVerifier(),
 		RedirectURL: redirectURL,
 	}
-	setOIDCCookie(c, signOIDCState(st), oidcCookieAge)
+	setOIDCCookie(c, oidcCookieName, signOIDCState(st), oidcCookieAge)
 	authURL := conf.AuthCodeURL(st.State,
 		oauth2.S256ChallengeOption(st.Verifier),
 		oauth2.SetAuthURLParam("nonce", st.Nonce),
@@ -138,7 +140,7 @@ func oidcCallback(c *gin.Context) {
 		return
 	}
 	cookie, err := c.Cookie(oidcCookieName)
-	setOIDCCookie(c, "", -1) // single use
+	setOIDCCookie(c, oidcCookieName, "", -1) // single use
 	if err != nil {
 		oidcFail(c, "invalid_state", err)
 		return
@@ -201,7 +203,9 @@ func oidcCallback(c *gin.Context) {
 		return
 	}
 
-	c.Redirect(http.StatusFound, "/login/oidc?code="+url.QueryEscape(service.NewLoginCode(user.ID)))
+	loginCode, browser := service.NewLoginCode(user.ID)
+	setOIDCCookie(c, oidcCodeCookieName, browser, int(service.LoginCodeTTL.Seconds()))
+	c.Redirect(http.StatusFound, "/login/oidc?code="+url.QueryEscape(loginCode))
 }
 
 func oidcExchange(c *gin.Context) {
@@ -212,7 +216,9 @@ func oidcExchange(c *gin.Context) {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 		return
 	}
-	userID, ok := service.RedeemLoginCode(req.Code)
+	browser, _ := c.Cookie(oidcCodeCookieName)
+	setOIDCCookie(c, oidcCodeCookieName, "", -1)
+	userID, ok := service.RedeemLoginCode(req.Code, browser)
 	if !ok {
 		c.JSON(http.StatusUnauthorized, common.NewError("oidc", errors.New("invalid or expired login code")))
 		return
@@ -226,7 +232,7 @@ func oidcExchange(c *gin.Context) {
 }
 
 func loginResponse(user *db.User) models.LoginResponse {
-	token, refreshToken := common.GenToken(user.ID, user.Role)
+	token, refreshToken := common.GenToken(user)
 	return models.LoginResponse{
 		Name:         user.Name,
 		Email:        user.Email,

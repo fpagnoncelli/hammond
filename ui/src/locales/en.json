@@ -344,8 +344,8 @@
         "freshinstall": "Fresh Install",
         "freshinstalldesc": "If you want a fresh install of Hammond, press the following button.",
         "clarkson": {
-            "desc": "<p>You need to make sure that this deployment of Hammond can access the MySQL database used by Clarkson.</p><p>If that is not directly possible, you can make a copy of that database somewhere accessible from this instance.</p><p>Once that is done, enter the connection string to the MySQL instance in the following format.</p><p>All the users imported from Clarkson will have their username as their email in Clarkson database and pasword set to<span class='' style='font-weight:bold'>hammond</span></p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
-            "success": "We have successfully migrated the data from Clarkson. You will be redirected to the login screen shortly where you can login using your existing email and password : hammond"
+            "desc": "<p>You need to make sure that this deployment of Hammond can access the MySQL database used by Clarkson.</p><p>If that is not directly possible, you can make a copy of that database somewhere accessible from this instance.</p><p>Once that is done, enter the connection string to the MySQL instance in the following format.</p><p>All the users imported from Clarkson will have their username as their email in Clarkson database and a new password, shown at the end</p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
+            "success": "The data from Clarkson has been migrated. These are the new passwords: write them down now, they will not be shown again."
         },
         "fresh": {
             "setupadminuser": "Setup Admin Users",
@@ -536,6 +536,7 @@
         "importvalue": "Row {row}: the value of \"{field}\" is not valid",
         "importvehicle": "Row {row}: no vehicle in Hammond has this name",
         "wrong_email_or_password": "Wrong email or password.",
+        "too_many_wrong_passwords_try_again_later": "Too many wrong passwords. Try again in a few minutes.",
         "this_user_is_disabled": "This user is disabled.",
         "password_login_is_disabled": "Password login is turned off, use single sign-on.",
         "incorrect_old_password": "The old password is wrong.",

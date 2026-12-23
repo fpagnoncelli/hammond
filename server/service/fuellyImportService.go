@@ -16,6 +16,12 @@ func FuellyParseAll(content []byte, userId string) ([]db.Fillup, []db.Expense, [
 	records, err := reader.ReadAll()
 
 	var errors []string
+	if err == nil && len(records) > 0 && len(records[0]) < 18 {
+		err = fmt.Errorf("this is not a Fuelly export: 18 columns are expected")
+	}
+	if err != nil {
+		return nil, nil, []string{err.Error()}
+	}
 	user, err := GetUserById(userId)
 	if err != nil {
 		errors = append(errors, err.Error())
@@ -28,14 +34,19 @@ func FuellyParseAll(content []byte, userId string) ([]db.Fillup, []db.Expense, [
 		return nil, nil, errors
 	}
 
-	if err != nil {
-		errors = append(errors, err.Error())
-		return nil, nil, errors
-	}
-
-	var vehicleMap map[string]db.Vehicle = make(map[string]db.Vehicle)
+	// Only the vehicles the user may change, by the type of entry.
+	writable := map[string]map[string][]db.Vehicle{"Gas": {}, "Service": {}}
 	for _, vehicle := range *vehicles {
-		vehicleMap[vehicle.Nickname] = vehicle
+		access, err := db.GetVehicleAccess(vehicle.ID, userId)
+		if err != nil {
+			return nil, nil, []string{err.Error()}
+		}
+		if access == db.AccessFull || access == db.AccessFillups {
+			writable["Gas"][vehicle.Nickname] = append(writable["Gas"][vehicle.Nickname], vehicle)
+		}
+		if access == db.AccessFull {
+			writable["Service"][vehicle.Nickname] = append(writable["Service"][vehicle.Nickname], vehicle)
+		}
 	}
 
 	var fillups []db.Fillup
@@ -49,9 +60,15 @@ func FuellyParseAll(content []byte, userId string) ([]db.Fillup, []db.Expense, [
 		}
 
 		var vehicle db.Vehicle
-		var ok bool
-		if vehicle, ok = vehicleMap[record[4]]; !ok {
-			errors = append(errors, "Found an unmapped vehicle entry at row "+strconv.Itoa(index+1))
+		if named, known := writable[record[0]]; known {
+			switch matches := named[record[4]]; len(matches) {
+			case 0:
+				errors = append(errors, "Found an unmapped vehicle entry at row "+strconv.Itoa(index+1))
+			case 1:
+				vehicle = matches[0]
+			default:
+				errors = append(errors, "Found an ambiguous vehicle name at row "+strconv.Itoa(index+1))
+			}
 		}
 		dateStr := record[2] + " " + record[3]
 		date, err := time.ParseInLocation(layout, dateStr, time.Local)

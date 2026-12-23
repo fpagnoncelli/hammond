@@ -23,7 +23,7 @@ beforeEach(() => {
   axios.post.mockImplementation(async (path, data) =>
     path === url ? fillups(data) : { data: useAuthStore().currentUser }
   )
-  useAuthStore().currentUser = { email: 'ann@example.test', token: 't', refreshToken: 'r' }
+  useAuthStore().setCurrentUser({ email: 'ann@example.test', token: 't', refreshToken: 'r' })
 })
 
 async function saveOffline(totalAmount) {

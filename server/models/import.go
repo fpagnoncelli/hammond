@@ -1,10 +1,45 @@
 package models
 
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+)
+
+const MaxImportRows = 50000
+
+var ErrTooManyRows = errors.New("too many rows, split the file")
+
+// ImportRows stops reading at MaxImportRows: a small file of empty rows would
+// otherwise fill the memory.
+type ImportRows[T any] []T
+
+func (rows *ImportRows[T]) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		return nil
+	}
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	if start, err := decoder.Token(); err != nil || start != json.Delim('[') {
+		return errors.New("a list of rows is expected")
+	}
+	for decoder.More() {
+		if len(*rows) == MaxImportRows {
+			return ErrTooManyRows
+		}
+		var row T
+		if err := decoder.Decode(&row); err != nil {
+			return err
+		}
+		*rows = append(*rows, row)
+	}
+	return nil
+}
+
 type ImportData struct {
-	Data      []ImportFillup  `json:"data"`
-	Expenses  []ImportExpense `json:"expenses"`
-	VehicleId string          `json:"vehicleId" binding:"required"`
-	TimeZone  string          `json:"timezone" binding:"required"`
+	Data      ImportRows[ImportFillup]  `json:"data"`
+	Expenses  ImportRows[ImportExpense] `json:"expenses"`
+	VehicleId string                    `json:"vehicleId" binding:"required"`
+	TimeZone  string                    `json:"timezone" binding:"required"`
 }
 
 type ImportFillup struct {

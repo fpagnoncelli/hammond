@@ -44,6 +44,11 @@ type TotpCodeRequest struct {
 	Code string `json:"code" binding:"required,max=20"`
 }
 
+type EnableTotpRequest struct {
+	TotpCodeRequest
+	Password string `json:"password" binding:"required,max=255"`
+}
+
 type RegisterRequest struct {
 	Name         string           `form:"name" json:"name"`
 	Email        string           `form:"email" json:"email" binding:"required,email"`

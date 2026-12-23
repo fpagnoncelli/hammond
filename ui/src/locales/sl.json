@@ -344,8 +344,8 @@
         "freshinstall": "Sveža namestitev",
         "freshinstalldesc": "Če želite novo namestitev Hammonda, pritisnite naslednji gumb.",
         "clarkson": {
-            "desc": "<p>Zagotoviti morate, da lahko ta uvedba Hammonda dostopa do baze podatkov MySQL, ki jo uporablja Clarkson.</p><p>Če to ni neposredno mogoče, lahko naredite kopijo te zbirke podatkov nekje, kjer je dostopna iz tega primerka.</p><p>Ko je to storjeno, vnesite povezovalni niz v primerek MySQL v naslednji obliki.</p><p>Vsi uporabniki, uvoženi iz Clarksona, bodo imeli svoje uporabniško ime kot e-pošto v bazi podatkov Clarkson in geslo nastavljeno na<span class='' style='font-weight:bold'>hammond</span></p><code>uporabnik:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4</code><br/><br/>",
-            "success": "Uspešno smo prenesli podatke iz Clarksona. "
+            "desc": "<p>Zagotoviti morate, da lahko ta uvedba Hammonda dostopa do baze podatkov MySQL, ki jo uporablja Clarkson.</p><p>Če to ni neposredno mogoče, lahko naredite kopijo te zbirke podatkov nekje, kjer je dostopna iz tega primerka.</p><p>Ko je to storjeno, vnesite povezovalni niz v primerek MySQL v naslednji obliki.</p><p>Vsi uporabniki, uvoženi iz Clarksona, bodo imeli svoje uporabniško ime kot e-pošto v bazi podatkov Clarkson in novo geslo, prikazano na koncu</p><code>uporabnik:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4</code><br/><br/>",
+            "success": "Podatki iz Clarksona so preneseni. To so nova gesla: zapišite si jih zdaj, ne bodo več prikazana."
         },
         "fresh": {
             "setupadminuser": "Nastavitev skrbniških uporabnikov",
@@ -536,6 +536,7 @@
         "importvalue": "Vrstica {row}: vrednost polja \"{field}\" ni veljavna",
         "importvehicle": "Vrstica {row}: nobeno vozilo v Hammondu nima tega imena",
         "wrong_email_or_password": "Napačen email ali geslo.",
+        "too_many_wrong_passwords_try_again_later": "Preveč napačnih gesel. Poskusite znova čez nekaj minut.",
         "this_user_is_disabled": "Ta uporabnik je onemogočen.",
         "password_login_is_disabled": "Prijava z geslom je izklopljena, uporabite enotno prijavo (SSO).",
         "incorrect_old_password": "Staro geslo je napačno.",

@@ -344,8 +344,8 @@
         "freshinstall": "Nuova installazione",
         "freshinstalldesc": "Se vuoi una nuova installazione di Hammond, premi il pulsante qui sotto.",
         "clarkson": {
-            "desc": "<p>Assicurati che questa installazione di Hammond possa raggiungere il database MySQL usato da Clarkson.</p><p>Se non è possibile direttamente, puoi copiare il database in un posto raggiungibile da questa istanza.</p><p>Fatto questo, inserisci la stringa di connessione all'istanza MySQL nel formato seguente.</p><p>Tutti gli utenti importati da Clarkson avranno come nome utente la loro email nel database di Clarkson e come password <span class='' style='font-weight:bold'>hammond</span></p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
-            "success": "Abbiamo migrato i dati da Clarkson. Tra poco verrai reindirizzato alla pagina di accesso, dove potrai entrare con la tua email e la password: hammond"
+            "desc": "<p>Assicurati che questa installazione di Hammond possa raggiungere il database MySQL usato da Clarkson.</p><p>Se non è possibile direttamente, puoi copiare il database in un posto raggiungibile da questa istanza.</p><p>Fatto questo, inserisci la stringa di connessione all'istanza MySQL nel formato seguente.</p><p>Tutti gli utenti importati da Clarkson avranno come nome utente la loro email nel database di Clarkson e una nuova password, mostrata alla fine</p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
+            "success": "I dati di Clarkson sono stati importati. Queste sono le nuove password: annotale adesso, non verranno più mostrate."
         },
         "fresh": {
             "setupadminuser": "Configura l'utente amministratore",
@@ -536,6 +536,7 @@
         "importvalue": "Riga {row}: il valore di \"{field}\" non è valido",
         "importvehicle": "Riga {row}: nessun veicolo in Hammond ha questo nome",
         "wrong_email_or_password": "Email o password errata.",
+        "too_many_wrong_passwords_try_again_later": "Troppe password sbagliate. Riprova tra qualche minuto.",
         "this_user_is_disabled": "Questo utente è disattivato.",
         "password_login_is_disabled": "L'accesso con password è disattivato, usa il single sign-on.",
         "incorrect_old_password": "La password attuale è errata.",

@@ -17,7 +17,6 @@ func CanInitializeSystem() (bool, error) {
 		return false, err
 	}
 	if len(*users) != 0 {
-		// db.MigrateClarkson("root:password@tcp(192.168.0.117:3306)/clarkson?charset=utf8mb4&parseTime=True&loc=Local")
 		return false,
 			fmt.Errorf("there are already users in the database. Migration can only be done on an empty database")
 	}
@@ -601,6 +600,12 @@ func GetApiKeys(userId string) (keys []ApiKey, err error) {
 func GetApiKeyByHash(hash string) (*ApiKey, error) {
 	var key ApiKey
 	err := DB.Where("hash = ?", hash).First(&key).Error
+	return &key, err
+}
+
+func GetApiKeyById(id string) (*ApiKey, error) {
+	var key ApiKey
+	err := DB.Where("id = ?", id).First(&key).Error
 	return &key, err
 }
 

@@ -344,8 +344,8 @@
         "freshinstall": "Świeża instalacja",
         "freshinstalldesc": "Jeśli chcesz świeżą instalację Hammond, naciśnij następujący przycisk.",
         "clarkson": {
-            "desc": "<p>Musisz upewnić się, że ta instalacja Hammond może uzyskać dostęp do bazy danych MySQL używanej przez Clarkson.</p><p>Jeśli to nie jest bezpośrednio możliwe, możesz zrobić kopię tej bazy danych gdzieś dostępnej z tej instancji.</p><p>Gdy to zostanie zrobione, wprowadź link połączenia do instancji MySQL w następującym formacie.</p><p>Wszyscy użytkownicy zaimportowani z Clarkson będą mieli swoją nazwę użytkownika jako swój email w bazie danych Clarkson, a hasło ustawione na<span class='' style='font-weight:bold'>hammond</span></p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
-            "success": "Pomyślnie przenieśliśmy dane z Clarkson. Zostaniesz przekierowany na ekran logowania, gdzie możesz zalogować się za pomocą swojego istniejącego emaila i hasła: hammond"
+            "desc": "<p>Musisz upewnić się, że ta instalacja Hammond może uzyskać dostęp do bazy danych MySQL używanej przez Clarkson.</p><p>Jeśli to nie jest bezpośrednio możliwe, możesz zrobić kopię tej bazy danych gdzieś dostępnej z tej instancji.</p><p>Gdy to zostanie zrobione, wprowadź link połączenia do instancji MySQL w następującym formacie.</p><p>Wszyscy użytkownicy zaimportowani z Clarkson będą mieli swoją nazwę użytkownika jako swój email w bazie danych Clarkson, oraz nowe hasło, pokazane na końcu</p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
+            "success": "Dane z Clarkson zostały przeniesione. Oto nowe hasła: zapisz je teraz, nie zostaną pokazane ponownie."
         },
         "fresh": {
             "setupadminuser": "Ustaw administratorów",
@@ -536,6 +536,7 @@
         "importvalue": "Wiersz {row}: wartość pola \"{field}\" jest nieprawidłowa",
         "importvehicle": "Wiersz {row}: żaden pojazd w Hammond nie ma tej nazwy",
         "wrong_email_or_password": "Błędny email lub hasło.",
+        "too_many_wrong_passwords_try_again_later": "Zbyt wiele błędnych haseł. Spróbuj ponownie za kilka minut.",
         "this_user_is_disabled": "Ten użytkownik jest wyłączony.",
         "password_login_is_disabled": "Logowanie hasłem jest wyłączone, użyj logowania jednokrotnego (SSO).",
         "incorrect_old_password": "Stare hasło jest błędne.",

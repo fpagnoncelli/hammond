@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -11,12 +10,12 @@ import (
 	"hammond/models"
 	"hammond/service"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/gin-gonic/gin"
 )
 
 func RegisterAnonController(router *gin.RouterGroup) {
 	router.POST("/login", userLogin)
+	router.POST("/refresh", refresh)
 	router.POST("/auth/initialize", initializeSystem)
 	router.POST("/auth/forgot", forgotPassword)
 	router.POST("/auth/reset", resetPassword)
@@ -24,7 +23,6 @@ func RegisterAnonController(router *gin.RouterGroup) {
 }
 func RegisterAuthController(router *gin.RouterGroup) {
 
-	router.POST("/refresh", refresh)
 	router.GET("/me", me)
 	router.POST("/register", ShouldBeAdmin(), userRegister)
 	router.POST("/changePassword", changePassword)
@@ -92,15 +90,9 @@ func userLogin(c *gin.Context) {
 		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("password login is disabled")))
 		return
 	}
-	user, err := service.GetUserByEmail(strings.ToLower(loginRequest.Email))
-
+	user, err := service.CheckPassword(loginRequest.Email, loginRequest.Password)
 	if err != nil {
-		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("wrong email or password")))
-		return
-	}
-
-	if user.CheckPassword(loginRequest.Password) != nil {
-		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("wrong email or password")))
+		wrongPassword(c, err)
 		return
 	}
 
@@ -122,65 +114,45 @@ func userLogin(c *gin.Context) {
 			return
 		}
 	}
-	UpdateContextUserModel(c, user.ID)
-	token, refreshToken := common.GenToken(user.ID, user.Role)
-	response := models.LoginResponse{
-		Name:         user.Name,
-		Email:        user.Email,
-		Token:        token,
-		RefreshToken: refreshToken,
-		Role:         user.RoleDetail().Key,
-	}
-	c.JSON(http.StatusOK, response)
+	c.JSON(http.StatusOK, loginResponse(user))
 }
 
+func wrongPassword(c *gin.Context, err error) {
+	status := http.StatusForbidden
+	if errors.Is(err, service.ErrTooManyAttempts) {
+		status = http.StatusTooManyRequests
+	}
+	c.JSON(status, common.NewError("login", err))
+}
+
+// confirmPassword checks the password of a user who is already logged in.
+func confirmPassword(c *gin.Context, user *db.User, password string) bool {
+	_, err := service.CheckPassword(user.Email, password)
+	if errors.Is(err, service.ErrWrongPassword) {
+		err = errors.New("incorrect old password")
+	}
+	if err != nil {
+		wrongPassword(c, err)
+	}
+	return err == nil
+}
+
+// refresh renews a session with the refresh token alone: the other one may have
+// expired in the meantime.
 func refresh(c *gin.Context) {
-	type tokenReqBody struct {
+	var request struct {
 		RefreshToken string `json:"refreshToken"`
 	}
-	tokenReq := tokenReqBody{}
-	c.Bind(&tokenReq)
-
-	token, err := jwt.Parse(tokenReq.RefreshToken, func(token *jwt.Token) (interface{}, error) {
-		// Don't forget to validate the alg is what you expect:
-		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
-		}
-
-		// hmacSampleSecret is a []byte containing your secret, e.g. []byte("my_secret_key")
-		return common.JWTSecret(), nil
-	})
-	if err != nil || token == nil {
+	_ = c.ShouldBindJSON(&request)
+	user, err := common.TokenUser(request.RefreshToken, common.RefreshToken)
+	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{})
 		return
 	}
-	if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
-		id, _ := claims["id"].(string)
-		// Get the user record from database or
-		// run through your business logic to verify if the user can log in
-		user, err := service.GetUserById(id)
-		if err == nil && !user.IsDisabled {
-
-			token, refreshToken := common.GenToken(user.ID, user.Role)
-
-			response := models.LoginResponse{
-				Name:         user.Name,
-				Email:        user.Email,
-				Token:        token,
-				RefreshToken: refreshToken,
-				Role:         user.RoleDetail().Key,
-			}
-			c.JSON(http.StatusOK, response)
-		} else {
-
-			c.JSON(http.StatusUnauthorized, gin.H{})
-		}
-	} else {
-
-		c.JSON(http.StatusUnauthorized, gin.H{})
-	}
+	c.JSON(http.StatusOK, loginResponse(user))
 }
 
+// changePassword closes the other sessions of the user, and returns new tokens for this one.
 func changePassword(c *gin.Context) {
 	var request models.ChangePasswordRequest
 	if err := c.ShouldBind(&request); err != nil {
@@ -199,14 +171,15 @@ func changePassword(c *gin.Context) {
 		return
 	}
 
-	if user.CheckPassword(request.OldPassword) != nil {
-		c.JSON(http.StatusForbidden, common.NewError("changePassword", errors.New("incorrect old password")))
+	if !confirmPassword(c, user, request.OldPassword) {
 		return
 	}
 
-	user.SetPassword(request.NewPassword)
-	success, _ := service.UpdatePassword(user.ID, request.NewPassword)
-	c.JSON(http.StatusOK, success)
+	if err := service.UpdatePassword(user, request.NewPassword); err != nil {
+		c.JSON(http.StatusInternalServerError, common.NewError("changePassword", err))
+		return
+	}
+	c.JSON(http.StatusOK, loginResponse(user))
 }
 
 func totpUser(c *gin.Context) (*db.User, bool) {
@@ -235,14 +208,18 @@ func startTotp(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"secret": secret, "uri": uri})
 }
 
+// enableTotp needs the password, so whoever finds an open session cannot lock the user out.
 func enableTotp(c *gin.Context) {
-	var request models.TotpCodeRequest
+	var request models.EnableTotpRequest
 	if err := c.ShouldBindJSON(&request); err != nil {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
 		return
 	}
 	user, ok := totpUser(c)
 	if !ok {
+		return
+	}
+	if !confirmPassword(c, user, request.Password) {
 		return
 	}
 	codes, err := service.EnableTotp(user, strings.TrimSpace(request.Code))

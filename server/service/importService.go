@@ -43,6 +43,9 @@ func WriteToDB(fillups []db.Fillup, expenses []db.Expense) []string {
 
 func DrivvoImport(content []byte, userId string, vehicleId string, importLocation bool) []string {
 	var errors []string
+	if tooManyRows(content) {
+		return []string{models.ErrTooManyRows.Error()}
+	}
 	user, err := GetUserById(userId)
 	if err != nil {
 		errors = append(errors, err.Error())
@@ -98,13 +101,26 @@ func DrivvoImport(content []byte, userId string, vehicleId string, importLocatio
 	return WriteToDB(fillups, allExpenses)
 }
 
-func FuellyImport(content []byte, userId string) []string {
+// FuellyImport returns the vehicles it wrote to.
+func FuellyImport(content []byte, userId string) (vehicleIds []string, errors []string) {
+	if tooManyRows(content) {
+		return nil, []string{models.ErrTooManyRows.Error()}
+	}
 	fillups, expenses, errors := FuellyParseAll(content, userId)
 	if len(errors) != 0 {
-		return errors
+		return nil, errors
 	}
+	for _, fillup := range fillups {
+		vehicleIds = append(vehicleIds, fillup.VehicleID)
+	}
+	for _, expense := range expenses {
+		vehicleIds = append(vehicleIds, expense.VehicleID)
+	}
+	return vehicleIds, WriteToDB(fillups, expenses)
+}
 
-	return WriteToDB(fillups, expenses)
+func tooManyRows(csv []byte) bool {
+	return bytes.Count(csv, []byte("\n")) > models.MaxImportRows
 }
 
 func GenericImport(content models.ImportData, userId string) []string {

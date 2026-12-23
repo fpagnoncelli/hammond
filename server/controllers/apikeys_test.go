@@ -84,6 +84,21 @@ func TestCalendar(t *testing.T) {
 		t.Fatalf("calendar = %d: %s", w.Code, body)
 	}
 	a.want(404, nil, "GET", "/calendar/hmd_wrong.ics", nil)
+
+	// The token of the calendar opens nothing else, and stops with its key.
+	var created struct {
+		Calendar string
+		ApiKey   db.ApiKey
+	}
+	json.Unmarshal(a.want(201, anna, "POST", "/me/apikeys", map[string]any{"name": "cal", "canWrite": true}).Body.Bytes(), &created)
+	a.want(200, nil, "GET", "/calendar/"+created.Calendar+".ics", nil)
+	a.want(404, nil, "GET", "/calendar/"+created.Calendar+"0.ics", nil)
+	a.want(404, nil, "GET", "/calendar/"+created.ApiKey.ID+".ics", nil)
+	if w := a.withKey(created.Calendar, "GET", "/me/vehicles", nil); w.Code != 401 {
+		t.Errorf("the calendar token reads vehicles: %d", w.Code)
+	}
+	a.want(200, anna, "DELETE", "/me/apikeys/"+created.ApiKey.ID, nil)
+	a.want(404, nil, "GET", "/calendar/"+created.Calendar+".ics", nil)
 	if w := a.want(200, nil, "GET", "/openapi.yaml", nil); !strings.Contains(w.Body.String(), "/vehicles/{id}/fillups") {
 		t.Error("no API description")
 	}

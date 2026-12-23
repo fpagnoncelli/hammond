@@ -22,10 +22,13 @@ func fuellyImport(c *gin.Context) {
 		c.JSON(http.StatusUnprocessableEntity, err)
 		return
 	}
-	errors := service.FuellyImport(bytes, c.MustGet("userId").(string))
+	vehicleIds, errors := service.FuellyImport(bytes, c.MustGet("userId").(string))
 	if len(errors) > 0 {
 		c.JSON(http.StatusUnprocessableEntity, gin.H{"errors": errors})
 		return
+	}
+	for _, id := range vehicleIds {
+		recordChange(c, id)
 	}
 	c.JSON(http.StatusOK, gin.H{})
 }

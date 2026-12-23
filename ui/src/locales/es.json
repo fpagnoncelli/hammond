@@ -344,8 +344,8 @@
         "freshinstall": "Instalación nueva",
         "freshinstalldesc": "Si quieres una instalación nueva de Hammond, pulsa este botón.",
         "clarkson": {
-            "desc": "<p>Esta instalación de Hammond debe poder acceder a la base de datos MySQL de Clarkson.</p><p>Si no es posible directamente, haz una copia de esa base de datos en un lugar accesible desde aquí.</p><p>Después, introduce la cadena de conexión a MySQL con este formato.</p><p>Todos los usuarios importados de Clarkson tendrán como correo su nombre de usuario de Clarkson y como contraseña <span class='' style='font-weight:bold'>hammond</span></p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
-            "success": "Los datos de Clarkson se han migrado. En breve irás a la página de inicio de sesión, donde puedes entrar con tu correo y la contraseña: hammond"
+            "desc": "<p>Esta instalación de Hammond debe poder acceder a la base de datos MySQL de Clarkson.</p><p>Si no es posible directamente, haz una copia de esa base de datos en un lugar accesible desde aquí.</p><p>Después, introduce la cadena de conexión a MySQL con este formato.</p><p>Todos los usuarios importados de Clarkson tendrán como correo su nombre de usuario de Clarkson y una contraseña nueva, que se muestra al final</p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
+            "success": "Los datos de Clarkson se han migrado. Estas son las contraseñas nuevas: anótalas ahora, no se volverán a mostrar."
         },
         "fresh": {
             "setupadminuser": "Crear el administrador",
@@ -536,6 +536,7 @@
         "importvalue": "Fila {row}: el valor de \"{field}\" no es válido",
         "importvehicle": "Fila {row}: ningún vehículo de Hammond tiene este nombre",
         "wrong_email_or_password": "Correo o contraseña incorrectos.",
+        "too_many_wrong_passwords_try_again_later": "Demasiadas contraseñas incorrectas. Inténtalo de nuevo en unos minutos.",
         "this_user_is_disabled": "Este usuario está desactivado.",
         "password_login_is_disabled": "El acceso con contraseña está desactivado, usa el inicio de sesión único.",
         "incorrect_old_password": "La contraseña anterior es incorrecta.",

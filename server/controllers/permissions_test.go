@@ -40,10 +40,10 @@ func newTestApp(t *testing.T) *testApp {
 	db.Migrate()
 
 	r := gin.New()
-	router := r.Group("/api")
+	router := r.Group("/api", LimitBody)
 	RegisterAnonController(router)
 	RegisterCalendarController(router)
-	router.Use(AuthMiddleware(true), RecordChanges)
+	router.Use(AuthMiddleware, RecordChanges)
 	RegisterUserController(router)
 	RegisterMastersController(router)
 	RegisterAuthController(router)
@@ -78,7 +78,11 @@ func (a *testApp) do(u *db.User, method, path string, body any) *httptest.Respon
 
 func (a *testApp) send(u *db.User, req *http.Request) *httptest.ResponseRecorder {
 	if u != nil {
-		token, _ := common.GenToken(u.ID, u.Role)
+		// The token of a login made now.
+		current := *u
+		db.DB.Model(u).Select("token_version").Take(&current)
+		current.ID = u.ID
+		token, _ := common.GenToken(&current)
 		req.Header.Set("Authorization", token)
 	}
 	w := httptest.NewRecorder()
@@ -279,15 +283,15 @@ func TestInitializeEmptySystem(t *testing.T) {
 func TestDisabledAndDeletedUsersLoseAccess(t *testing.T) {
 	a := newTestApp(t)
 	admin, bob, gone := a.user("admin", db.ADMIN), a.user("bob", db.USER), a.user("gone", db.USER)
-	_, refreshToken := common.GenToken(bob.ID, bob.Role)
+	_, refreshToken := common.GenToken(bob)
 	a.want(200, bob, "GET", "/me", nil)
-	a.want(200, admin, "POST", "/refresh", gin.H{"refreshToken": refreshToken})
+	a.want(200, nil, "POST", "/refresh", gin.H{"refreshToken": refreshToken})
 
 	a.want(200, admin, "POST", "/users/"+bob.ID+"/disable", gin.H{})
 	db.DB.Delete(&db.User{}, "id = ?", gone.ID)
 	a.want(401, bob, "GET", "/me", nil)
 	a.want(401, gone, "GET", "/me/vehicles", nil)
-	a.want(401, admin, "POST", "/refresh", gin.H{"refreshToken": refreshToken})
+	a.want(401, nil, "POST", "/refresh", gin.H{"refreshToken": refreshToken})
 }
 
 func TestFilePermissions(t *testing.T) {

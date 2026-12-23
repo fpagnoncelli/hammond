@@ -7,6 +7,7 @@ import NotificationSettings from '@components/notificationSettings.vue'
 import ApiKeys from '@components/apiKeys.vue'
 import TwoStepLogin from '@components/twoStepLogin.vue'
 import { availableLanguages } from '@src/i18n'
+import { useAuthStore } from '@state/auth'
 import { useUtilsStore } from '@state/utils'
 import { useVehiclesStore } from '@state/vehicles'
 import { toastError, toastSuccess } from '@utils/notify'
@@ -75,7 +76,9 @@ export default {
           oldPassword: this.changePassModel.old,
           newPassword: this.changePassModel.new,
         })
-        .then(() => {
+        .then(({ data }) => {
+          // This session goes on until the logout, which turns the notifications off.
+          useAuthStore().setCurrentUser(data)
           toastSuccess(this.$t('passwordchanged'))
           this.$router.push({ name: 'logout' }).catch((err) => console.log('error:', err))
         })

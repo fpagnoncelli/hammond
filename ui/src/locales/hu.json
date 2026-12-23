@@ -344,8 +344,8 @@
         "freshinstall": "Tiszta telepítés",
         "freshinstalldesc": "Ha szeretné a Hammond tiszta telepítését, nyomja meg a következő gombot.",
         "clarkson": {
-            "desc": "<p>Biztosítania kell, hogy ez a Hammond telepítés el tudja érni a  Clarkson által készített MySQL adatbázist.</p><p>Ha ez nem megoldható, készíthet egy másolatot az adatbázisról, és elhelyzheti olyan helyre amely elérhető innen.</p><p>Amikor ezzel kész van, Állítsa me a connection String-et a MySQL-hez a következő formátumban.</p><p>Az összes Clarkson-ból migrált felhasználónak az e-mail címük lesz a felhasználó nevük, és a jelszavuk <span class='' style='font-weight:bold'>hammond</span> lesz</p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
-            "success": "Sikeresen migráltuk az adatot Clarkson-ból. Hamarosan át lesz irányítva a bejelentkezési oldalra, ahol használhatja a meglévő fiókját, és jelszavát: hammond"
+            "desc": "<p>Biztosítania kell, hogy ez a Hammond telepítés el tudja érni a  Clarkson által készített MySQL adatbázist.</p><p>Ha ez nem megoldható, készíthet egy másolatot az adatbázisról, és elhelyzheti olyan helyre amely elérhető innen.</p><p>Amikor ezzel kész van, Állítsa me a connection String-et a MySQL-hez a következő formátumban.</p><p>Az összes Clarkson-ból migrált felhasználónak az e-mail címük lesz a felhasználó nevük, és új jelszót kapnak, amely a végén jelenik meg</p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
+            "success": "A Clarkson adatai átkerültek. Ezek az új jelszavak: írja fel őket most, többé nem jelennek meg."
         },
         "fresh": {
             "setupadminuser": "Adminisztrátor felhasználó beállítása",
@@ -536,6 +536,7 @@
         "importvalue": "{row}. sor: a(z) \"{field}\" értéke érvénytelen",
         "importvehicle": "{row}. sor: nincs ilyen nevű jármű a Hammondban",
         "wrong_email_or_password": "Hibás email vagy jelszó.",
+        "too_many_wrong_passwords_try_again_later": "Túl sok hibás jelszó. Próbálja újra néhány perc múlva.",
         "this_user_is_disabled": "Ez a felhasználó le van tiltva.",
         "password_login_is_disabled": "A jelszavas bejelentkezés ki van kapcsolva, használja az egyszeri bejelentkezést (SSO).",
         "incorrect_old_password": "A régi jelszó hibás.",

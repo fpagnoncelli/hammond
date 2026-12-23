@@ -56,14 +56,15 @@ func migrate(c *gin.Context) {
 			return
 		}
 
-		success, err := db.MigrateClarkson(request.Url)
-		if !success {
-			c.JSON(http.StatusBadRequest, err)
+		users, err := db.MigrateClarkson(request.Url)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, common.NewError("clarkson", err))
 			return
 		}
 
 		c.JSON(http.StatusOK, gin.H{
-			"success": success,
+			"success": true,
+			"users":   users,
 		})
 	} else {
 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
