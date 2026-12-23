@@ -280,6 +280,39 @@ func TestInitializeEmptySystem(t *testing.T) {
 	a.want(403, nil, "POST", "/auth/initialize", first)
 }
 
+// Two requests racing an empty database must not both become admin.
+func TestInitializeIsNotRacy(t *testing.T) {
+	a := newTestApp(t)
+	one := gin.H{"name": "one", "email": "one@example.test", "password": "password1", "currency": "EUR", "distanceUnit": 1}
+	two := gin.H{"name": "two", "email": "two@example.test", "password": "password1", "currency": "EUR", "distanceUnit": 1}
+
+	codes := make(chan int, 2)
+	start := make(chan struct{})
+	for _, body := range []gin.H{one, two} {
+		go func(body gin.H) {
+			<-start
+			codes <- a.do(nil, "POST", "/auth/initialize", body).Code
+		}(body)
+	}
+	close(start)
+	first, second := <-codes, <-codes
+
+	successes := 0
+	for _, code := range []int{first, second} {
+		if code == 201 {
+			successes++
+		} else if code != 403 {
+			t.Errorf("unexpected status %d", code)
+		}
+	}
+	if successes != 1 {
+		t.Errorf("%d requests succeeded, want exactly 1", successes)
+	}
+	if n := count(t, &db.User{}); n != 1 {
+		t.Errorf("%d users were created, want 1", n)
+	}
+}
+
 func TestDisabledAndDeletedUsersLoseAccess(t *testing.T) {
 	a := newTestApp(t)
 	admin, bob, gone := a.user("admin", db.ADMIN), a.user("bob", db.USER), a.user("gone", db.USER)

@@ -405,6 +405,51 @@ func TestChangeLog(t *testing.T) {
 	}
 }
 
+// Deleting a vehicle must not leave its shares or attachments reachable.
+func TestDeleteVehicleRemovesSharesAndAttachments(t *testing.T) {
+	a := newTestApp(t)
+	anna, bob := a.user("anna", db.USER), a.user("bob", db.USER)
+	car := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("car")))
+	v := "/vehicles/" + car
+	a.want(200, anna, "POST", v+"/users/"+bob.ID, gin.H{"access": "read"})
+	if w := a.upload(anna, v+"/attachments", "doc.pdf", map[string]string{"title": "doc"}); w.Code != 200 {
+		t.Fatalf("upload: %d %s", w.Code, w.Body)
+	}
+	var file db.Attachment
+	if db.DB.First(&file).Error != nil {
+		t.Fatal("no attachment row")
+	}
+	filePath := "/attachments/" + file.ID + "/file"
+	a.want(200, bob, "GET", filePath, nil)
+
+	a.want(200, anna, "DELETE", v, nil)
+
+	a.want(404, bob, "GET", filePath, nil)
+	if n := count(t, &db.UserVehicle{}); n != 0 {
+		t.Errorf("%d user_vehicles rows left, want 0", n)
+	}
+	if n := count(t, &db.Attachment{}); n != 0 {
+		t.Errorf("%d attachment rows left, want 0", n)
+	}
+	if n := count(t, &db.VehicleAttachment{}); n != 0 {
+		t.Errorf("%d vehicle_attachments rows left, want 0", n)
+	}
+}
+
+// A short but uniform Drivvo refuelings CSV must fail cleanly, not panic.
+func TestDrivvoImportRejectsShortRows(t *testing.T) {
+	a := newTestApp(t)
+	anna := a.user("anna", db.USER)
+	car := idOf(t, a.want(201, anna, "POST", "/vehicles", vehicleBody("car")))
+	short := "a,b,c,d,e\n1,2,3,4,5\n"
+	w := a.sendFile(anna, "/import/drivvo", "short.csv", short, map[string]string{
+		"vehicleID": car, "importLocation": "true",
+	})
+	if w.Code != 422 {
+		t.Fatalf("short Drivvo CSV: %d %s, want 422", w.Code, w.Body)
+	}
+}
+
 func TestDocumentExpiry(t *testing.T) {
 	a := newTestApp(t)
 	anna := a.user("anna", db.USER)
