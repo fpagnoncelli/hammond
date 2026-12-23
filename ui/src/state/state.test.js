@@ -75,6 +75,25 @@ describe('auth store', () => {
     expect(auth.currentUser).toEqual(user)
   })
 
+  it.each([
+    ['closed', null],
+    ['renewed', { token: 'new', refreshToken: 'r2', email: 'a' }],
+  ])('keeps a session %s by another tab during a refresh', async (_, saved) => {
+    for (const answer of [
+      () => axios.post.mockResolvedValueOnce({ data: { token: 'late', refreshToken: 'r3', email: 'a' } }),
+      () => axios.post.mockRejectedValueOnce(Object.assign(new Error('401'), { response: { status: 401 } })),
+    ]) {
+      const auth = useAuthStore()
+      auth.setCurrentUser({ token: 'old', refreshToken: 'r', email: 'a' })
+      answer()
+      const validated = auth.validate()
+      window.localStorage.setItem('auth.currentUser', JSON.stringify(saved))
+      await expect(validated).resolves.toEqual(saved)
+      expect(auth.currentUser).toEqual(saved)
+      expect(JSON.parse(window.localStorage.getItem('auth.currentUser'))).toEqual(saved)
+    }
+  })
+
   it('reads the OIDC settings, and falls back to password login without them', async () => {
     const auth = useAuthStore()
     axios.get.mockResolvedValueOnce({ data: { enabled: true, providerName: 'Keycloak', passwordLogin: false } })

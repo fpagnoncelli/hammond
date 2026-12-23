@@ -197,10 +197,10 @@ paths:
     get: {summary: A quick entry, parameters: [{name: id, in: path, required: true, schema: {type: string}}], responses: {"200": {$ref: "#/components/responses/ok"}}}
   /attachments/{id}/file:
     get: {summary: Download an attachment, parameters: [{name: id, in: path, required: true, schema: {type: string}}], responses: {"200": {description: The file}}}
-  /calendar/{key}.ics:
+  /calendar/{token}.ics:
     get:
       summary: Dated reminders as an iCalendar feed
-      description: The key goes in the address, because calendar apps cannot send it otherwise. Any key works.
+      description: Calendar apps cannot send a key, so the address has a token of its own, shown when a key is created. It opens nothing else.
       security: []
-      parameters: [{name: key, in: path, required: true, schema: {type: string}}]
+      parameters: [{name: token, in: path, required: true, schema: {type: string}}]
       responses: {"200": {description: iCalendar, content: {text/calendar: {}}}}

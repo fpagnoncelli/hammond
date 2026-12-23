@@ -20,6 +20,18 @@ export const useAuthStore = defineStore('auth', {
       setDefaultAuthHeaders(this.currentUser)
       this.validate()
       if (this.currentUser) syncPush()
+      window.addEventListener('storage', ({ key }) => {
+        if (key !== 'auth.currentUser' && key !== null) return
+        const email = this.currentUser?.email
+        // Another user, or none: start again with their data.
+        if (this.readSaved()?.email !== email) window.location.reload()
+      })
+    },
+    // Takes over the session another tab has renewed or closed.
+    readSaved() {
+      this.currentUser = getSavedState('auth.currentUser')
+      setDefaultAuthHeaders(this.currentUser)
+      return this.currentUser
     },
     setCurrentUser(newValue) {
       // Data kept for offline use (see src/sw.js) belongs to the previous user.
@@ -74,9 +86,13 @@ export const useAuthStore = defineStore('auth', {
     // with new data from the API.
     validate() {
       if (!this.currentUser) return Promise.resolve(null)
+      const { refreshToken } = this.currentUser
+      // Logged out, or renewed by another tab, while waiting for the answer.
+      const isOutdated = () => getSavedState('auth.currentUser')?.refreshToken !== refreshToken
       return axios
-        .post('/api/refresh', { refreshToken: this.currentUser.refreshToken })
+        .post('/api/refresh', { refreshToken })
         .then((response) => {
+          if (isOutdated()) return this.readSaved()
           const user = response.data
           this.setCurrentUser(user)
           return user
@@ -84,6 +100,7 @@ export const useAuthStore = defineStore('auth', {
         .catch((error) => {
           // Offline, or Hammond is restarting: the session is still good.
           if (error.response?.status !== 401) return this.currentUser
+          if (isOutdated()) return this.readSaved()
           this.setCurrentUser(null)
           return null
         })

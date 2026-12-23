@@ -1,6 +1,7 @@
 package db
 
 import (
+	"crypto/rand"
 	"errors"
 	"time"
 
@@ -70,16 +71,22 @@ func CanMigrate(connectionString string) (bool, interface{}, error) {
 	return true, data, nil
 }
 
-func MigrateClarkson(connectionString string) (bool, error) {
+// ImportedUser has the password made for a user of Clarkson, shown only once.
+type ImportedUser struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+func MigrateClarkson(connectionString string) (imported []ImportedUser, err error) {
 	canInitialize, err := CanInitializeSystem()
 	if !canInitialize {
-		return canInitialize, err
+		return nil, err
 	}
 
 	//dsn := "user:pass@tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local"
 	cdb, err := openClarkson(connectionString)
 	if err != nil {
-		return false, nil
+		return nil, err
 	}
 
 	/////Models
@@ -149,6 +156,16 @@ func MigrateClarkson(connectionString string) (bool, error) {
 	newUserIdsMap := make(map[string]User)
 	oldUserIdsMap := make(map[string]CUser)
 
+	// Nobody was here before. After an error the passwords are lost with the
+	// answer, so everything goes and the migration can be tried again.
+	defer func() {
+		if err != nil {
+			for _, model := range []any{&User{}, &UserVehicle{}, &Vehicle{}, &Fillup{}, &Expense{}} {
+				DB.Where("1 = 1").Delete(model)
+			}
+		}
+	}()
+
 	var allUsers []CUser
 	cdb.Table("Users").Find(&allUsers)
 	for _, v := range allUsers {
@@ -163,10 +180,14 @@ func MigrateClarkson(connectionString string) (bool, error) {
 			Role:         role,
 			Name:         v.Username,
 		}
-		user.SetPassword("hammond")
+		password := rand.Text()[:16]
+		if err := user.SetPassword(password); err != nil {
+			return nil, err
+		}
+		imported = append(imported, ImportedUser{Email: user.Email, Password: password})
 		err = CreateUser(&user)
 		if err != nil {
-			return false, err
+			return nil, err
 		}
 
 		newUserIdsMap[v.ID] = user
@@ -199,7 +220,7 @@ func MigrateClarkson(connectionString string) (bool, error) {
 
 		tx := DB.Create(&vehicle)
 		if tx.Error != nil {
-			return false, tx.Error
+			return nil, tx.Error
 		}
 		association := UserVehicle{
 			UserID:    newUserIdsMap[model.User].ID,
@@ -210,7 +231,7 @@ func MigrateClarkson(connectionString string) (bool, error) {
 		tx = DB.Create(&association)
 
 		if tx.Error != nil {
-			return false, err
+			return nil, tx.Error
 		}
 
 		newVehicleIdsMap[model.ID] = vehicle
@@ -238,10 +259,10 @@ func MigrateClarkson(connectionString string) (bool, error) {
 
 		tx := DB.Create(&fillup)
 		if tx.Error != nil {
-			return false, tx.Error
+			return nil, tx.Error
 		}
 
 	}
 
-	return true, nil
+	return imported, nil
 }

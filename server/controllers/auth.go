@@ -90,15 +90,9 @@ func userLogin(c *gin.Context) {
 		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("password login is disabled")))
 		return
 	}
-	user, err := service.GetUserByEmail(strings.ToLower(loginRequest.Email))
-
+	user, err := service.CheckPassword(loginRequest.Email, loginRequest.Password)
 	if err != nil {
-		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("wrong email or password")))
-		return
-	}
-
-	if user.CheckPassword(loginRequest.Password) != nil {
-		c.JSON(http.StatusForbidden, common.NewError("login", errors.New("wrong email or password")))
+		wrongPassword(c, err)
 		return
 	}
 
@@ -121,6 +115,26 @@ func userLogin(c *gin.Context) {
 		}
 	}
 	c.JSON(http.StatusOK, loginResponse(user))
+}
+
+func wrongPassword(c *gin.Context, err error) {
+	status := http.StatusForbidden
+	if errors.Is(err, service.ErrTooManyAttempts) {
+		status = http.StatusTooManyRequests
+	}
+	c.JSON(status, common.NewError("login", err))
+}
+
+// confirmPassword checks the password of a user who is already logged in.
+func confirmPassword(c *gin.Context, user *db.User, password string) bool {
+	_, err := service.CheckPassword(user.Email, password)
+	if errors.Is(err, service.ErrWrongPassword) {
+		err = errors.New("incorrect old password")
+	}
+	if err != nil {
+		wrongPassword(c, err)
+	}
+	return err == nil
 }
 
 // refresh renews a session with the refresh token alone: the other one may have
@@ -157,8 +171,7 @@ func changePassword(c *gin.Context) {
 		return
 	}
 
-	if user.CheckPassword(request.OldPassword) != nil {
-		c.JSON(http.StatusForbidden, common.NewError("changePassword", errors.New("incorrect old password")))
+	if !confirmPassword(c, user, request.OldPassword) {
 		return
 	}
 
@@ -206,8 +219,7 @@ func enableTotp(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if user.CheckPassword(request.Password) != nil {
-		c.JSON(http.StatusForbidden, common.NewError("totp", errors.New("incorrect old password")))
+	if !confirmPassword(c, user, request.Password) {
 		return
 	}
 	codes, err := service.EnableTotp(user, strings.TrimSpace(request.Code))

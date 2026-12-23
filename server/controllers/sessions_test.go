@@ -94,3 +94,19 @@ func TestNewPasswordClosesSessions(t *testing.T) {
 	byAdmin("bob2@example.test", "password5")
 	closed(old)
 }
+
+func TestWrongPasswordsAreLimited(t *testing.T) {
+	a := newTestApp(t)
+	admin, eve := a.user("admin", db.ADMIN), a.user("eve", db.USER)
+	a.want(200, admin, "PUT", "/users/"+eve.ID, gin.H{"name": "eve", "email": eve.Email, "role": db.USER, "password": "password1"})
+	for range 9 {
+		a.want(403, nil, "POST", "/login", gin.H{"email": eve.Email, "password": "wrong"})
+	}
+	a.login(eve.Email, "password1") // starts again from zero
+	for range 5 {
+		a.want(403, nil, "POST", "/login", gin.H{"email": "EVE@example.test", "password": "wrong"})
+		a.want(403, eve, "POST", "/changePassword", gin.H{"oldPassword": "wrong", "newPassword": "password2"})
+	}
+	a.want(429, nil, "POST", "/login", gin.H{"email": eve.Email, "password": "password1"})
+	a.want(429, eve, "POST", "/changePassword", gin.H{"oldPassword": "password1", "newPassword": "password2"})
+}

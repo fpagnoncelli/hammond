@@ -10,12 +10,13 @@ export default {
       name: '',
       canWrite: false,
       created: null,
+      calendar: null,
       working: false,
     }
   },
   computed: {
     calendarUrl() {
-      return this.created && `${window.location.origin}/api/calendar/${this.created}.ics`
+      return `${window.location.origin}/api/calendar/${this.calendar}.ics`
     },
   },
   mounted() {
@@ -38,6 +39,7 @@ export default {
           canWrite: this.canWrite,
         })
         this.created = response.data.key
+        this.calendar = response.data.calendar
         this.name = ''
         this.canWrite = false
         this.load()

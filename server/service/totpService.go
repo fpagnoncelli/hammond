@@ -13,7 +13,6 @@ import (
 	"fmt"
 	"net/url"
 	"strings"
-	"sync"
 	"time"
 
 	"hammond/db"
@@ -64,37 +63,7 @@ func hashRecovery(code string) string {
 }
 
 // Wrong codes per user: after 5 in a row, codes are refused for 15 minutes.
-var totpFailures = struct {
-	sync.Mutex
-	byUser map[string]struct {
-		count int
-		until time.Time
-	}
-}{byUser: map[string]struct {
-	count int
-	until time.Time
-}{}}
-
-func totpLocked(userId string) bool {
-	totpFailures.Lock()
-	defer totpFailures.Unlock()
-	return time.Now().Before(totpFailures.byUser[userId].until)
-}
-
-func totpFailed(userId string, ok bool) {
-	totpFailures.Lock()
-	defer totpFailures.Unlock()
-	if ok {
-		delete(totpFailures.byUser, userId)
-		return
-	}
-	f := totpFailures.byUser[userId]
-	f.count++
-	if f.count >= 5 {
-		f.count, f.until = 0, time.Now().Add(15*time.Minute)
-	}
-	totpFailures.byUser[userId] = f
-}
+var totpAttempts = newAttempts(5, 15*time.Minute)
 
 // StartTotp creates a new secret, not yet enabled, and returns it with the
 // otpauth:// address that authenticator apps read from a QR code.
@@ -145,7 +114,7 @@ func EnableTotp(user *db.User, code string) ([]string, error) {
 // CheckTotp accepts a code from the app (each only once) or a recovery code
 // (removed once used).
 func CheckTotp(user *db.User, code string) error {
-	if totpLocked(user.ID) {
+	if !totpAttempts.allow(user.ID) {
 		return ErrTotpLocked
 	}
 	code = strings.TrimSpace(code)
@@ -153,7 +122,7 @@ func CheckTotp(user *db.User, code string) error {
 		// Only if no other login used this step in the meantime.
 		tx := db.DB.Model(&db.User{}).Where("id = ? AND totp_last_step < ?", user.ID, step).Update("totp_last_step", step)
 		if tx.Error == nil && tx.RowsAffected == 1 {
-			totpFailed(user.ID, true)
+			totpAttempts.succeeded(user.ID)
 			return nil
 		}
 	}
@@ -173,11 +142,10 @@ func CheckTotp(user *db.User, code string) error {
 		tx := db.DB.Model(&db.User{}).Where("id = ? AND totp_recovery = ?", user.ID, user.TotpRecovery).
 			Update("totp_recovery", strings.Join(left, ","))
 		if tx.Error == nil && tx.RowsAffected == 1 {
-			totpFailed(user.ID, true)
+			totpAttempts.succeeded(user.ID)
 			return nil
 		}
 	}
-	totpFailed(user.ID, false)
 	return ErrTotpCode
 }
 

@@ -103,14 +103,14 @@ func TestOIDCAutoRegisterAndDisabled(t *testing.T) {
 }
 
 func TestLoginCodeSingleUse(t *testing.T) {
-	code := NewLoginCode("u1")
-	if id, ok := RedeemLoginCode(code); !ok || id != "u1" {
+	code, browser := NewLoginCode("u1")
+	if id, ok := RedeemLoginCode(code, browser); !ok || id != "u1" {
 		t.Fatal("first redeem failed")
 	}
-	if _, ok := RedeemLoginCode(code); ok {
+	if _, ok := RedeemLoginCode(code, browser); ok {
 		t.Fatal("code reused")
 	}
-	if _, ok := RedeemLoginCode("nope"); ok {
+	if _, ok := RedeemLoginCode("nope", browser); ok {
 		t.Fatal("unknown code accepted")
 	}
 }
@@ -272,5 +272,17 @@ func TestOIDCRole(t *testing.T) {
 	withConfig(t, OIDCConfig{Issuer: "https://idp", ClientID: "c"})
 	if u := login("bob"); u.Role != db.ADMIN || u.ManagedRole {
 		t.Errorf("role %v, managed %v", u.Role, u.ManagedRole)
+	}
+}
+
+func TestLoginCodeNeedsItsBrowser(t *testing.T) {
+	for _, browser := range []string{"", "other"} {
+		code, own := NewLoginCode("u1")
+		if _, ok := RedeemLoginCode(code, browser); ok {
+			t.Errorf("accepted from the browser %q", browser)
+		}
+		if _, ok := RedeemLoginCode(code, own); ok {
+			t.Error("still valid after a wrong attempt")
+		}
 	}
 }

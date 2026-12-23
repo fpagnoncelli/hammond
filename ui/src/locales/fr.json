@@ -344,8 +344,8 @@
         "freshinstall": "Nouvelle Installation",
         "freshinstalldesc": "Si vous voulez une nouvelle installation de Hammond, appuyez sur le bouton suivant.",
         "clarkson": {
-            "desc": "<p>Vous devez vous assurer que ce déploiement de Hammond peut accéder à la base de données MySQL utilisée par Clarkson.</p><p>Si ce n'est pas directement possible, vous pouvez faire une copie de cette base de données autre part qui est accessible à partir de cette instance.</p><p>Une fois cela fait, entrez la chaîne de connexion à l'instance MySQL au format suivant.</p><p>Tous les utilisateurs importés de Clarkson auront leur nom d'utilisateur comme e-mail dans la base de données Clarkson et le mot de passe défini sur <span class='' style='font-weight:bold'>hammond</span></p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
-            "success": "Nous avons migré avec succès les données depuis Clarkson. Vous serez bientôt redirigé vers l'écran de connexion où vous pourrez vous connecter en utilisant votre adresse e-mail et votre mot de passe existants : hammond"
+            "desc": "<p>Vous devez vous assurer que ce déploiement de Hammond peut accéder à la base de données MySQL utilisée par Clarkson.</p><p>Si ce n'est pas directement possible, vous pouvez faire une copie de cette base de données autre part qui est accessible à partir de cette instance.</p><p>Une fois cela fait, entrez la chaîne de connexion à l'instance MySQL au format suivant.</p><p>Tous les utilisateurs importés de Clarkson auront leur nom d'utilisateur comme e-mail dans la base de données Clarkson et un nouveau mot de passe, affiché à la fin</p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
+            "success": "Les données de Clarkson ont été migrées. Voici les nouveaux mots de passe : notez-les maintenant, ils ne seront plus affichés."
         },
         "fresh": {
             "setupadminuser": "Configurer le compte administrateur",
@@ -536,6 +536,7 @@
         "importvalue": "Ligne {row} : la valeur de « {field} » n'est pas valide",
         "importvehicle": "Ligne {row} : aucun véhicule dans Hammond ne porte ce nom",
         "wrong_email_or_password": "Email ou mot de passe incorrect.",
+        "too_many_wrong_passwords_try_again_later": "Trop de mots de passe erronés. Réessayez dans quelques minutes.",
         "this_user_is_disabled": "Cet utilisateur est désactivé.",
         "password_login_is_disabled": "La connexion par mot de passe est désactivée, utilisez l'authentification unique.",
         "incorrect_old_password": "L'ancien mot de passe est incorrect.",

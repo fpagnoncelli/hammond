@@ -3,6 +3,7 @@ package service
 import (
 	"errors"
 	"strings"
+	"time"
 
 	"hammond/db"
 	"hammond/models"
@@ -61,6 +62,25 @@ func GetAllUsers() (*[]db.User, error) {
 		setManaged(&(*users)[i])
 	}
 	return users, err
+}
+
+// After 10 wrong passwords in a row, an address is refused for 5 minutes.
+var passwordAttempts = newAttempts(10, 5*time.Minute)
+
+var ErrWrongPassword = errors.New("wrong email or password")
+
+// CheckPassword returns the user with this email and password.
+func CheckPassword(email, password string) (*db.User, error) {
+	email = strings.ToLower(email)
+	if !passwordAttempts.allow(email) {
+		return nil, ErrTooManyAttempts
+	}
+	user, err := GetUserByEmail(email)
+	if err != nil || user.CheckPassword(password) != nil {
+		return nil, ErrWrongPassword
+	}
+	passwordAttempts.succeeded(email)
+	return user, nil
 }
 
 // UpdatePassword also closes every session of the user and drops the pending reset links.

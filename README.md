@@ -234,8 +234,9 @@ changes to them are announced in the release notes. Keys work for users who log 
 sign-on too.
 
 When a key is created, Hammond also shows a **calendar address** with the dated reminders of
-your vehicles, to add to any calendar app. Anyone with the address can see them: delete the key
-to stop it.
+your vehicles, to add to any calendar app. Anyone with the address can see them, but do nothing
+else: delete the key to stop it. The addresses of older versions still work, but contain the key
+itself: replace them.
 
 For example, the number of reminders to deal with in Home Assistant:
 
@@ -343,7 +344,7 @@ You will have to ensure that the Clarkson database is accessible from the Hammon
 
 You can check the connectivity from the screen as well.
 
-Note: All the users migrated from Clarkson will have their passwords changed to `hammond`
+Note: every user migrated from Clarkson gets a new password, shown once at the end of the migration.
 
 #### Fresh setup
 

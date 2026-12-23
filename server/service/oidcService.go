@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -394,6 +395,7 @@ func RandomToken(n int) string {
 // putting Hammond tokens in a URL.
 type loginCode struct {
 	userID  string
+	browser string // the secret in the cookie of the browser that logged in
 	expires time.Time
 }
 
@@ -402,10 +404,10 @@ var (
 	loginCodes   = map[string]loginCode{}
 )
 
-const loginCodeTTL = time.Minute
+const LoginCodeTTL = time.Minute
 
-func NewLoginCode(userID string) string {
-	code := RandomToken(32)
+func NewLoginCode(userID string) (code, browser string) {
+	code, browser = RandomToken(32), RandomToken(16)
 	now := time.Now()
 	loginCodesMu.Lock()
 	defer loginCodesMu.Unlock()
@@ -414,12 +416,12 @@ func NewLoginCode(userID string) string {
 			delete(loginCodes, k)
 		}
 	}
-	loginCodes[code] = loginCode{userID: userID, expires: now.Add(loginCodeTTL)}
-	return code
+	loginCodes[code] = loginCode{userID: userID, browser: browser, expires: now.Add(LoginCodeTTL)}
+	return code, browser
 }
 
 // RedeemLoginCode returns the user ID for a code and invalidates it.
-func RedeemLoginCode(code string) (string, bool) {
+func RedeemLoginCode(code, browser string) (string, bool) {
 	loginCodesMu.Lock()
 	defer loginCodesMu.Unlock()
 	lc, ok := loginCodes[code]
@@ -427,7 +429,7 @@ func RedeemLoginCode(code string) (string, bool) {
 		return "", false
 	}
 	delete(loginCodes, code)
-	if time.Now().After(lc.expires) {
+	if time.Now().After(lc.expires) || subtle.ConstantTimeCompare([]byte(lc.browser), []byte(browser)) != 1 {
 		return "", false
 	}
 	return lc.userID, true

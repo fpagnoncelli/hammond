@@ -344,8 +344,8 @@
         "freshinstall": "Frische Installation",
         "freshinstalldesc": "Wenn du eine neue Installation von Hammond starten möchtest, klicke hier.",
         "clarkson": {
-            "desc": "<p>Zuerst musst du sicherstellen, dass das Deployment von Hammond die von Clarkson verwendete MySQL Datenbank erreichen kann.</p><p>Wenn dies nicht möglich ist kannst du eine Kopie erstellen die für Hammond erreichbar ist.</p><p>Wenn das erledigt ist, füge hier den Connection String im folgenden Format ein.</p><p>Alle aus Clarkson importierten Nutzer bekommen ihren Benutzernamen als E-Mail und das Passwort wird geändert zu <span class='' style='font-weight:bold'>hammond</span></p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
-            "success": "Deine Daten wurden erfolgreich von Clarkson migriert. Du wirst in kürze zur Anmeldung weitergeleitet wo du dich mit deiner E-Mail und dem passwort `hammond` anmelden kannst."
+            "desc": "<p>Zuerst musst du sicherstellen, dass das Deployment von Hammond die von Clarkson verwendete MySQL Datenbank erreichen kann.</p><p>Wenn dies nicht möglich ist kannst du eine Kopie erstellen die für Hammond erreichbar ist.</p><p>Wenn das erledigt ist, füge hier den Connection String im folgenden Format ein.</p><p>Alle aus Clarkson importierten Nutzer bekommen ihren Benutzernamen als E-Mail und ein neues Passwort, das am Ende angezeigt wird</p><code>user:pass{'@'}tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local</code><br/><br/>",
+            "success": "Die Daten wurden von Clarkson übernommen. Das sind die neuen Passwörter: Notiere sie jetzt, sie werden nicht noch einmal angezeigt."
         },
         "fresh": {
             "setupadminuser": "Erstelle einen Administrator",
@@ -536,6 +536,7 @@
         "importvalue": "Zeile {row}: Der Wert für \"{field}\" ist ungültig",
         "importvehicle": "Zeile {row}: Kein Fahrzeug in Hammond hat diesen Namen",
         "wrong_email_or_password": "E-Mail oder Passwort falsch.",
+        "too_many_wrong_passwords_try_again_later": "Zu viele falsche Passwörter. Versuche es in ein paar Minuten noch einmal.",
         "this_user_is_disabled": "Dieser Benutzer ist deaktiviert.",
         "password_login_is_disabled": "Die Anmeldung mit Passwort ist deaktiviert, bitte Single Sign-on verwenden.",
         "incorrect_old_password": "Das alte Passwort ist falsch.",

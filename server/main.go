@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -30,7 +31,12 @@ func main() {
 	}
 	r := gin.New()
 	// Attachment links carry the access token in the query string: keep it out of the log.
-	r.Use(gin.LoggerWithConfig(gin.LoggerConfig{SkipQueryString: true, SkipPaths: []string{healthLivePath, healthReadyPath}}))
+	r.Use(gin.LoggerWithConfig(gin.LoggerConfig{
+		SkipQueryString: true,
+		SkipPaths:       []string{healthLivePath, healthReadyPath},
+		// The address of a calendar is a secret.
+		Skip: func(c *gin.Context) bool { return strings.HasPrefix(c.Request.URL.Path, "/api/calendar/") },
+	}))
 	r.Use(gin.Recovery())
 	// Registered before setupSettings so probes never touch the settings table.
 	registerHealth(r)
@@ -38,6 +44,7 @@ func main() {
 	r.Use(compress())
 	r.Use(setupSettings())
 	r.Use(location.Default())
+	r.Use(securityHeaders("./dist"))
 	registerFrontend(r, "./dist")
 	// Shares are taken by the service worker; without it, just open the app.
 	r.POST("/share-target", func(c *gin.Context) { c.Redirect(http.StatusSeeOther, "/") })
