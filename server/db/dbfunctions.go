@@ -153,15 +153,27 @@ func ShareVehicle(vehicleId, userId, access string) error {
 	}
 	return DB.Model(&UserVehicle{}).Where("vehicle_id = ? AND user_id = ?", vehicleId, userId).Update("access", access).Error
 }
+// TransferVehicle moves ownership atomically: if the new owner's share was
+// removed between the caller's check and this call, the vehicle keeps its
+// current owner instead of being left with none.
 func TransferVehicle(vehicleId, ownerId, newUserID string) error {
-
-	tx := DB.Model(&UserVehicle{}).Where("vehicle_id = ? AND user_id = ?", vehicleId, ownerId).Update("is_owner", false)
-	if tx.Error != nil {
-		return tx.Error
-	}
-	tx = DB.Model(&UserVehicle{}).Where("vehicle_id = ? AND user_id = ?", vehicleId, newUserID).Update("is_owner", true)
-
-	return tx.Error
+	return DB.Transaction(func(tx *gorm.DB) error {
+		result := tx.Model(&UserVehicle{}).Where("vehicle_id = ? AND user_id = ?", vehicleId, ownerId).Update("is_owner", false)
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected != 1 {
+			return fmt.Errorf("the current owner is no longer shared with the vehicle")
+		}
+		result = tx.Model(&UserVehicle{}).Where("vehicle_id = ? AND user_id = ?", vehicleId, newUserID).Update("is_owner", true)
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected != 1 {
+			return fmt.Errorf("the new owner is no longer shared with the vehicle")
+		}
+		return nil
+	})
 }
 
 func UnshareVehicle(vehicleId, userId string) error {
@@ -268,10 +280,28 @@ func GetExpenseById(id string) (*Expense, error) {
 	return &obj, result.Error
 }
 
-func DeleteVehicleById(id string) error {
-
-	result := DB.Where("id=?", id).Delete(&Vehicle{})
-	return result.Error
+// DeleteVehicleById removes the vehicle together with every share and
+// attachment of it, so neither survives it; the caller still removes the
+// returned attachment files once this has committed.
+func DeleteVehicleById(id string) (files []string, err error) {
+	err = DB.Transaction(func(tx *gorm.DB) error {
+		attachments := tx.Model(&VehicleAttachment{}).Select("attachment_id").Where("vehicle_id = ?", id)
+		if err := tx.Model(&Attachment{}).Where("id IN (?)", attachments).Pluck("path", &files).Error; err != nil {
+			return err
+		}
+		for _, err := range []error{
+			tx.Where("id IN (?)", attachments).Delete(&Attachment{}).Error,
+			tx.Where("vehicle_id = ?", id).Delete(&VehicleAttachment{}).Error,
+			tx.Where("vehicle_id = ?", id).Delete(&UserVehicle{}).Error,
+			tx.Where("id = ?", id).Delete(&Vehicle{}).Error,
+		} {
+			if err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	return files, err
 }
 func DeleteFillupById(id string) error {
 	return DB.Transaction(func(tx *gorm.DB) error {

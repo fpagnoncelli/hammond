@@ -64,6 +64,10 @@ func DrivvoParseExpenses(content []byte, user *db.User, vehicle *db.Vehicle) ([]
 func DrivvoParseRefuelings(content []byte, user *db.User, vehicle *db.Vehicle, importLocation bool) ([]db.Fillup, []string) {
 	refuelingReader := csv.NewReader(bytes.NewReader(content))
 	refuelingReader.Comment = '#'
+	// Columns up to record[19] are read below; without this, a short but
+	// uniform file (every row, header included, with fewer columns) would
+	// parse without error and then panic on that fixed-index access.
+	refuelingReader.FieldsPerRecord = 20
 	refuelingRecords, err := refuelingReader.ReadAll()
 
 	var errors []string
