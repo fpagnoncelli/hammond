@@ -37,11 +37,12 @@ func main() {
 		// The address of a calendar is a secret.
 		Skip: func(c *gin.Context) bool { return strings.HasPrefix(c.Request.URL.Path, "/api/calendar/") },
 	}))
-	r.Use(gin.Recovery())
 	// Registered before setupSettings so probes never touch the settings table.
 	registerHealth(r)
 
 	r.Use(compress())
+	// Inside the compression, which would answer 200 after a panic.
+	r.Use(gin.Recovery())
 	r.Use(setupSettings())
 	r.Use(location.Default())
 	r.Use(securityHeaders("./dist"))
